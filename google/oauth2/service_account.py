@@ -287,9 +287,9 @@ class Credentials(
         cred = self.__class__(
             self._signer,
             service_account_email=self._service_account_email,
-            scopes=copy.copy(self._scopes),
-            default_scopes=copy.copy(self._default_scopes),
             token_uri=self._token_uri,
+            scopes=self._scopes,
+            default_scopes=self._default_scopes,
             subject=self._subject,
             project_id=self._project_id,
             quota_project_id=self._quota_project_id,
@@ -298,7 +298,7 @@ class Credentials(
             universe_domain=self._universe_domain,
             trust_boundary=self._trust_boundary,
         )
-        cred._cred_file_path = self._cred_file_path
+        cred._jwt_credentials = None
         return cred
 
     @_helpers.copy_docstring(credentials.Scoped)
