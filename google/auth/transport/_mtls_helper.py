@@ -137,7 +137,8 @@ def _get_workload_cert_and_key(
     return _read_cert_and_key_files(cert_path, key_path)
 
 
-def _get_cert_config_path(certificate_config_path=None, include_context_aware=True):
+def _get_cert_config_path(certificate_config_path=None,
+    include_context_aware=True):
     """Get the certificate configuration path based on the following order:
 
     1: Explicit override, if set
@@ -155,25 +156,17 @@ def _get_cert_config_path(certificate_config_path=None, include_context_aware=Tr
     Returns:
         The absolute path of the certificate config file, and None if the file does not exist.
     """
-
-    if certificate_config_path is None:
-        env_path = environ.get(environment_vars.GOOGLE_API_CERTIFICATE_CONFIG, None)
-        if env_path is not None and env_path != "":
-            certificate_config_path = env_path
-        else:
-            env_path = environ.get(
-                environment_vars.CLOUDSDK_CONTEXT_AWARE_CERTIFICATE_CONFIG_FILE_PATH,
-                None,
-            )
-            if include_context_aware and env_path is not None and env_path != "":
-                certificate_config_path = env_path
-            else:
-                certificate_config_path = CERTIFICATE_CONFIGURATION_DEFAULT_PATH
-
-    certificate_config_path = path.expanduser(certificate_config_path)
-    if not path.exists(certificate_config_path):
-        return None
-    return certificate_config_path
+    # 1. Check for explicit override
+    if certificate_config_path:
+        return _check_config_path(certificate_config_path)
+    
+    # 2. Check environment variable
+    env_cert_path = getenv(environment_vars.GOOGLE_API_CERTIFICATE_CONFIG)
+    if env_cert_path:
+        return _check_config_path(env_cert_path)
+    
+    # 3. Check well-known location
+    return _check_config_path(CERTIFICATE_CONFIGURATION_DEFAULT_PATH)
 
 
 def _get_workload_cert_and_key_paths(config_path, include_context_aware=True):
