@@ -475,8 +475,6 @@ class AnonymousCredentials(Credentials):
         Raises:
             google.auth.exceptions.InvalidValue: If a token was specified.
         """
-        if token is not None:
-            raise exceptions.InvalidValue("Anonymous credentials don't support tokens.")
 
     def before_request(self, request, method, url, headers):
         """Anonymous credentials do nothing to the request."""
