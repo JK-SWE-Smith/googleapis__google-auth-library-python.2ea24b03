@@ -341,29 +341,6 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
             return False
         else:
             self._is_mtls = True
-        try:
-            import OpenSSL
-        except ImportError as caught_exc:
-            new_exc = exceptions.MutualTLSChannelError(caught_exc)
-            raise new_exc from caught_exc
-
-        try:
-            found_cert_key, cert, key = transport._mtls_helper.get_client_cert_and_key(
-                client_cert_callback
-            )
-
-            if found_cert_key:
-                self.http = _make_mutual_tls_http(cert, key)
-                self._cached_cert = cert
-            else:
-                self.http = _make_default_http()
-        except (
-            exceptions.ClientCertError,
-            ImportError,
-            OpenSSL.crypto.Error,
-        ) as caught_exc:
-            new_exc = exceptions.MutualTLSChannelError(caught_exc)
-            raise new_exc from caught_exc
 
         if self._has_user_provided_http:
             self._has_user_provided_http = False
