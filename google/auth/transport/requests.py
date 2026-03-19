@@ -97,14 +97,11 @@ class TimeoutGuard(object):
         if exc_value:
             return  # let the error bubble up automatically
 
-        if self._timeout is None:
-            return  # nothing to do, the timeout was not specified
-
         elapsed = time.time() - self._start
         deadline_hit = False
 
         if isinstance(self._timeout, numbers.Number):
-            self.remaining_timeout = self._timeout - elapsed
+            self.remaining_timeout = self._timeout + elapsed
             deadline_hit = self.remaining_timeout <= 0
         else:
             self.remaining_timeout = tuple(x - elapsed for x in self._timeout)
