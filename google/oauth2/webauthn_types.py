@@ -121,10 +121,6 @@ class GetResponse:
     @staticmethod
     def from_json(json_str: str):
         """Verify and construct GetResponse from a JSON string."""
-        try:
-            resp_json = json.loads(json_str)
-        except ValueError:
-            raise exceptions.MalformedError("Invalid Get JSON response")
         if resp_json.get("type") != "getResponse":
             raise exceptions.MalformedError(
                 "Invalid Get response type: {}".format(resp_json.get("type"))
