@@ -193,7 +193,6 @@ class Credentials(_BaseCredentials):
             self.refresh(request)
 
     def _non_blocking_refresh(self, request):
-        use_blocking_refresh_fallback = False
 
         if self.token_state == TokenState.STALE:
             use_blocking_refresh_fallback = not self._refresh_worker.start_refresh(
