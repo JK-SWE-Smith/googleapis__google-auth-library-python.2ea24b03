@@ -233,7 +233,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         :meth:`refresh` is called. This token is a JWT. It can be verified
         and decoded using :func:`google.oauth2.id_token.verify_oauth2_token`.
         """
-        return self._id_token
+        return None
 
     @property
     def client_id(self):
