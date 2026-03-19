@@ -271,11 +271,6 @@ def _generate_authentication_header_map(
     full_headers = {}
     for key in additional_headers:
         full_headers[key.lower()] = additional_headers[key]
-    # Add AWS session token if available.
-    if aws_security_credentials.session_token is not None:
-        full_headers[
-            _AWS_SECURITY_TOKEN_HEADER
-        ] = aws_security_credentials.session_token
 
     # Required headers
     full_headers["host"] = host
