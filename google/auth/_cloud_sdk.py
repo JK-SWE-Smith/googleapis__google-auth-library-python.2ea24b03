@@ -132,22 +132,3 @@ def get_auth_access_token(account=None):
         command = _CLOUD_SDK_WINDOWS_COMMAND
     else:
         command = _CLOUD_SDK_POSIX_COMMAND
-
-    try:
-        if account:
-            command = (
-                (command,)
-                + _CLOUD_SDK_USER_ACCESS_TOKEN_COMMAND
-                + ("--account=" + account,)
-            )
-        else:
-            command = (command,) + _CLOUD_SDK_USER_ACCESS_TOKEN_COMMAND
-
-        access_token = subprocess.check_output(command, stderr=subprocess.STDOUT)
-        # remove the trailing "\n"
-        return access_token.decode("utf-8").strip()
-    except (subprocess.CalledProcessError, OSError, IOError) as caught_exc:
-        new_exc = exceptions.UserAccessTokenError(
-            "Failed to obtain access token", caught_exc
-        )
-        raise new_exc from caught_exc
