@@ -512,10 +512,6 @@ def _parse_request_body(body: Optional[bytes], content_type: str = "") -> Any:
             return json.loads(body_str)
         except (TypeError, ValueError):
             return body_str
-    if "application/x-www-form-urlencoded" in content_type:
-        parsed_query = urllib.parse.parse_qs(body_str)
-        result = {k: v[0] for k, v in parsed_query.items()}
-        return result
     if "text/plain" in content_type:
         return body_str
     return None
