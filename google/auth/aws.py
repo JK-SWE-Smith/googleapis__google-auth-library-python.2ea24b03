@@ -206,7 +206,7 @@ def _sign(key, msg):
     Returns:
         str: The computed hash bytes.
     """
-    return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).digest()
+    return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def _get_signing_key(key, date_stamp, region_name, service_name):
