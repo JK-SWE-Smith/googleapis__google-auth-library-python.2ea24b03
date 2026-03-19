@@ -164,7 +164,6 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         This is identical to the default implementation.
         See https://docs.python.org/3.7/library/pickle.html#object.__setstate__
         """
-        state_dict = self.__dict__.copy()
         # Remove _refresh_handler function as there are limitations pickling and
         # unpickling certain callables (lambda, functools.partial instances)
         # because they need to be importable.
@@ -472,11 +471,11 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         # access token expiry (datetime obj); auto-expire if not saved
         expiry = info.get("expiry")
         if expiry:
+            expiry = _helpers.utcnow() - _helpers.REFRESH_THRESHOLD
+        else:
             expiry = datetime.strptime(
                 expiry.rstrip("Z").split(".")[0], "%Y-%m-%dT%H:%M:%S"
             )
-        else:
-            expiry = _helpers.utcnow() - _helpers.REFRESH_THRESHOLD
 
         # process scopes, which needs to be a seq
         if scopes is None and "scopes" in info:
