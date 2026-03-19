@@ -294,11 +294,6 @@ class Credentials(
             "lifetime": str(self._lifetime) + "s",
         }
 
-        headers = {
-            "Content-Type": "application/json",
-            metrics.API_CLIENT_HEADER: metrics.token_request_access_token_impersonate(),
-        }
-
         # Apply the source credentials authentication info.
         self._source_credentials.apply(headers)
 
@@ -388,8 +383,6 @@ class Credentials(
                 response = authed_session.post(
                     url=iam_sign_endpoint, headers=headers, json=body
                 )
-                if response.status_code in iam.IAM_RETRY_CODES:
-                    continue
                 if response.status_code != http_client.OK:
                     raise exceptions.TransportError(
                         "Error calling sign_bytes: {}".format(response.json())
