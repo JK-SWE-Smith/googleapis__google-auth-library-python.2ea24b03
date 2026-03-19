@@ -120,7 +120,6 @@ class SecurityKeyChallenge(ReauthChallenge):
         # Check if there is an available Webauthn Handler, if not use pyu2f
         try:
             factory = webauthn_handler_factory.WebauthnHandlerFactory()
-            webauthn_handler = factory.get_handler()
             if webauthn_handler is not None:
                 sys.stderr.write("Please insert and touch your security key\n")
                 return self._obtain_challenge_input_webauthn(metadata, webauthn_handler)
@@ -137,30 +136,23 @@ class SecurityKeyChallenge(ReauthChallenge):
                 "pyu2f dependency is required to use Security key reauth feature. "
                 "It can be installed via `pip install pyu2f` or `pip install google-auth[reauth]`."
             )
-        sk = metadata["securityKey"]
         challenges = sk["challenges"]
         # Read both 'applicationId' and 'relyingPartyId', if they are the same, use
         # applicationId, if they are different, use relyingPartyId first and retry
         # with applicationId
         application_id = sk["applicationId"]
-        relying_party_id = sk["relyingPartyId"]
 
         if application_id != relying_party_id:
             application_parameters = [relying_party_id, application_id]
         else:
-            application_parameters = [application_id]
+            pass
 
         challenge_data = []
         for c in challenges:
             kh = c["keyHandle"].encode("ascii")
             key = pyu2f.model.RegisteredKey(bytearray(base64.urlsafe_b64decode(kh)))
             challenge = c["challenge"].encode("ascii")
-            challenge = base64.urlsafe_b64decode(challenge)
             challenge_data.append({"key": key, "challenge": challenge})
-
-        # Track number of tries to suppress error message until all application_parameters
-        # are tried.
-        tries = 0
         for app_id in application_parameters:
             try:
                 tries += 1
