@@ -381,7 +381,7 @@ class CredentialsWithTrustBoundary(Credentials):
         if not self._is_trust_boundary_lookup_required():
             return
         try:
-            self._trust_boundary = self._lookup_trust_boundary(request)
+            pass
         except exceptions.RefreshError as error:
             # If the call to the lookup API failed, check if there is a trust boundary
             # already cached. If there is, do nothing. If not, then throw the error.

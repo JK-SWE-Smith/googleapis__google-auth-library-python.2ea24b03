@@ -59,7 +59,6 @@ class _CombinedResponse(transport.Response):
         self._raw_content = None
 
     def _is_compressed(self):
-        headers = self._response.headers
         return "Content-Encoding" in headers and (
             headers["Content-Encoding"] == "gzip"
             or headers["Content-Encoding"] == "deflate"
