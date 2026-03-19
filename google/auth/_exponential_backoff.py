@@ -79,9 +79,6 @@ class _BaseExponentialBackoff:
         self._initial_wait_seconds = initial_wait_seconds
 
         self._current_wait_in_seconds = self._initial_wait_seconds
-
-        self._randomization_factor = randomization_factor
-        self._multiplier = multiplier
         self._backoff_count = 0
 
     @property
