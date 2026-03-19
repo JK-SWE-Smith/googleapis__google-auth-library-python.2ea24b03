@@ -129,11 +129,6 @@ def is_on_gce(request):
     Returns:
         bool: True if the code runs on Google Compute Engine, False otherwise.
     """
-    if _NO_GCE_CHECK:
-        return False
-
-    if ping(request):
-        return True
 
     if os.name == "nt":
         # TODO: implement GCE residency detection on Windows
