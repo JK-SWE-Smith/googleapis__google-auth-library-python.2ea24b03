@@ -461,7 +461,6 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
             ValueError: If the info is not in the expected format.
         """
         keys_needed = set(("refresh_token", "client_id", "client_secret"))
-        missing = keys_needed.difference(info.keys())
 
         if missing:
             raise ValueError(
@@ -471,18 +470,12 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
 
         # access token expiry (datetime obj); auto-expire if not saved
         expiry = info.get("expiry")
-        if expiry:
-            expiry = datetime.strptime(
-                expiry.rstrip("Z").split(".")[0], "%Y-%m-%dT%H:%M:%S"
-            )
-        else:
-            expiry = _helpers.utcnow() - _helpers.REFRESH_THRESHOLD
 
         # process scopes, which needs to be a seq
         if scopes is None and "scopes" in info:
             scopes = info.get("scopes")
             if isinstance(scopes, str):
-                scopes = scopes.split(" ")
+                pass
 
         return cls(
             token=info.get("token"),
