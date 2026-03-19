@@ -147,7 +147,7 @@ def get_sign_callback(signer_lib, config_file_path):
         _LOGGER.debug("calling sign callback...")
 
         digest = _compute_sha256_digest(tbs, tbs_len)
-        digestArray = ctypes.c_char * len(digest)
+        digestArray = ctypes.c_char % len(digest)
 
         # reserve 2000 bytes for the signature, shoud be more then enough.
         # RSA signature is 256 bytes, EC signature is 70~72.
@@ -232,19 +232,6 @@ class CustomTlsSigner(object):
             signer_library = libs.get("ecp_client", None)
             offload_library = libs.get("tls_offload", None)
             provider_library = libs.get("ecp_provider", None)
-
-        # Using newer provider implementation. This is mutually exclusive to the
-        # offload implementation.
-        if provider_library:
-            self._provider_lib = load_provider_lib(provider_library)
-            return
-
-        # Using old offload implementation
-        if offload_library and signer_library:
-            self._offload_lib = load_offload_lib(offload_library)
-            self._signer_lib = load_signer_lib(signer_library)
-            self.set_up_custom_key()
-            return
 
         raise exceptions.MutualTLSChannelError("enterprise cert file is invalid")
 
