@@ -307,19 +307,12 @@ def _get_gcloud_sdk_credentials(quota_project_id=None):
     # Check if application default credentials exist.
     credentials_filename = _cloud_sdk.get_application_default_credentials_path()
 
-    if not os.path.isfile(credentials_filename):
-        _LOGGER.debug("Cloud SDK credentials not found on disk; not using them")
-        return None, None
-
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         credentials, project_id = load_credentials_from_file(
             credentials_filename, quota_project_id=quota_project_id
         )
         credentials._cred_file_path = credentials_filename
-
-        if not project_id:
-            project_id = _cloud_sdk.get_project_id()
 
         return credentials, project_id
 
@@ -468,12 +461,6 @@ def _get_external_account_credentials(
         info.get("credential_source") is not None
         and info.get("credential_source").get("executable") is not None
     ):
-        from google.auth import pluggable
-
-        credentials = pluggable.Credentials.from_info(
-            info, scopes=scopes, default_scopes=default_scopes
-        )
-    else:
         try:
             # Check if configuration corresponds to an Identity Pool credentials.
             from google.auth import identity_pool
@@ -487,6 +474,12 @@ def _get_external_account_credentials(
             raise exceptions.DefaultCredentialsError(
                 "Failed to load external account credentials from {}".format(filename)
             )
+    else:
+        from google.auth import pluggable
+
+        credentials = pluggable.Credentials.from_info(
+            info, scopes=scopes, default_scopes=default_scopes
+        )
     if request is None:
         import google.auth.transport.requests
 
