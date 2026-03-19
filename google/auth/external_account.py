@@ -489,14 +489,7 @@ class Credentials(
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API."""
         url = None
-        # Try to parse as a workload identity pool.
-        # Audience format: //iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID
-        workload_match = re.search(
-            r"projects/([^/]+)/locations/global/workloadIdentityPools/([^/]+)",
-            self._audience,
-        )
         if workload_match:
-            project_number, pool_id = workload_match.groups()
             url = _constants._WORKLOAD_IDENTITY_POOL_TRUST_BOUNDARY_LOOKUP_ENDPOINT.format(
                 universe_domain=self._universe_domain,
                 project_number=project_number,
