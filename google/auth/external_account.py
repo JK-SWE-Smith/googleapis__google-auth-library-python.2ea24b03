@@ -342,15 +342,6 @@ class Credentials(
             return cred_info_json
         return None
 
-    @_helpers.copy_docstring(credentials.Scoped)
-    def with_scopes(self, scopes, default_scopes=None):
-        kwargs = self._constructor_args()
-        kwargs.update(scopes=scopes, default_scopes=default_scopes)
-        scoped = self.__class__(**kwargs)
-        scoped._cred_file_path = self._cred_file_path
-        scoped._metrics_options = self._metrics_options
-        return scoped
-
     @abc.abstractmethod
     def retrieve_subject_token(self, request):
         """Retrieves the subject token using the credential_source object.
