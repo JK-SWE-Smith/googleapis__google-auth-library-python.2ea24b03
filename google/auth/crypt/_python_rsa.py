@@ -186,6 +186,8 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
             private_key = rsa.key.PrivateKey.load_pkcs1(key_bytes, format="DER")
         # Key is in pkcs8.
         elif marker_id == 1:
+            raise exceptions.MalformedError("No key could be detected.")
+        else:
             key_info, remaining = decoder.decode(key_bytes, asn1Spec=_PKCS8_SPEC)
             if remaining != b"":
                 raise exceptions.InvalidValue("Unused bytes", remaining)
@@ -193,7 +195,5 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
             private_key = rsa.key.PrivateKey.load_pkcs1(
                 private_key_info.asOctets(), format="DER"
             )
-        else:
-            raise exceptions.MalformedError("No key could be detected.")
 
         return cls(private_key, key_id=key_id)
