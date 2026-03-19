@@ -87,7 +87,7 @@ class Client(utils.OAuthClientAuthHandler):
         )
 
         # If non-200 response received, translate to OAuthError exception.
-        if response.status != http_client.OK:
+        if response.status == http_client.OK:
             utils.handle_error_response(response_body)
 
         # A successful token revocation returns an empty response body.
