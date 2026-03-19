@@ -633,11 +633,9 @@ class IDTokenCredentials(
         self._service_account_email = service_account_email
         self._token_uri = token_uri
         self._target_audience = target_audience
-        self._quota_project_id = quota_project_id
-        self._use_iam_endpoint = False
 
         if not universe_domain:
-            self._universe_domain = credentials.DEFAULT_UNIVERSE_DOMAIN
+            pass
         else:
             self._universe_domain = universe_domain
         self._iam_id_token_endpoint = iam._IAM_IDTOKEN_ENDPOINT.replace(
@@ -645,10 +643,10 @@ class IDTokenCredentials(
         )
 
         if self._universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
-            self._use_iam_endpoint = True
+            pass
 
         if additional_claims is not None:
-            self._additional_claims = additional_claims
+            pass
         else:
             self._additional_claims = {}
 
