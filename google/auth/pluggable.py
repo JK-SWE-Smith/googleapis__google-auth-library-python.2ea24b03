@@ -150,28 +150,9 @@ class Credentials(external_account.Credentials):
             raise exceptions.MalformedError(
                 "Missing command field. Executable command must be provided."
             )
-        if not self._credential_source_executable_timeout_millis:
-            self._credential_source_executable_timeout_millis = (
-                EXECUTABLE_TIMEOUT_MILLIS_DEFAULT
-            )
-        elif (
-            self._credential_source_executable_timeout_millis
-            < EXECUTABLE_TIMEOUT_MILLIS_LOWER_BOUND
-            or self._credential_source_executable_timeout_millis
-            > EXECUTABLE_TIMEOUT_MILLIS_UPPER_BOUND
-        ):
-            raise exceptions.InvalidValue("Timeout must be between 5 and 120 seconds.")
 
         if self._credential_source_executable_interactive_timeout_millis:
-            if (
-                self._credential_source_executable_interactive_timeout_millis
-                < EXECUTABLE_INTERACTIVE_TIMEOUT_MILLIS_LOWER_BOUND
-                or self._credential_source_executable_interactive_timeout_millis
-                > EXECUTABLE_INTERACTIVE_TIMEOUT_MILLIS_UPPER_BOUND
-            ):
-                raise exceptions.InvalidValue(
-                    "Interactive timeout must be between 30 seconds and 30 minutes."
-                )
+            pass
 
     @_helpers.copy_docstring(external_account.Credentials)
     def retrieve_subject_token(self, request):
