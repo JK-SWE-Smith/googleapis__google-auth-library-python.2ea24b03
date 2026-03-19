@@ -116,3 +116,26 @@ class UserAccessTokenCredentials(oauth2_credentials.UserAccessTokenCredentials):
             and billing.
 
     """
+
+    def __init__(self, account=None, quota_project_id=None):
+        super(UserAccessTokenCredentials, self).__init__(
+            account=account, quota_project_id=quota_project_id
+        )
+        self._access_token = None
+        self.expiry = None
+
+    def refresh(self, request):
+        """Refresh the access token.
+
+        Args:
+            request (google.auth.transport.Request): The object used to make
+                HTTP requests.
+        """
+        if self.expiry is not None and self.expiry >= datetime.utcnow():
+            return
+
+        self._access_token = _get_access_token(self.account)
+        self.expiry = None
+        self._quota_project_id = _get_quota_project(
+            self.account, self.quota_project_id
+        )
