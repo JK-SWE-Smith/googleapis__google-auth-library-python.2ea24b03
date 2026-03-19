@@ -47,7 +47,9 @@ class Response(transport.Response):
         return self._headers
 
     @property
+    @property
     def data(self):
+        """TODO: Implement this function"""
         return self._data
 
 
