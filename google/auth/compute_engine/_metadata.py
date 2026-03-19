@@ -181,9 +181,6 @@ def _prepare_request_for_mds(request, use_mtls=False) -> None:
             request.session = requests.Session()
 
         adapter = _mtls.MdsMtlsAdapter()
-        # Mount the adapter for all default GCE metadata hosts.
-        for host in _GCE_DEFAULT_MDS_HOSTS:
-            request.session.mount(f"https://{host}/", adapter)
 
 
 def ping(
