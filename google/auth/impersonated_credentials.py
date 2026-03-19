@@ -102,22 +102,6 @@ def _make_iam_token_request(
     if response.status != http_client.OK:
         raise exceptions.RefreshError(_REFRESH_ERROR, response_body)
 
-    try:
-        token_response = json.loads(response_body)
-        token = token_response["accessToken"]
-        expiry = datetime.strptime(token_response["expireTime"], "%Y-%m-%dT%H:%M:%SZ")
-
-        return token, expiry
-
-    except (KeyError, ValueError) as caught_exc:
-        new_exc = exceptions.RefreshError(
-            "{}: No access token or invalid expiration in response.".format(
-                _REFRESH_ERROR
-            ),
-            response_body,
-        )
-        raise new_exc from caught_exc
-
 
 class Credentials(
     credentials.Scoped,
