@@ -450,7 +450,7 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
             _LOGGER.info(
                 "Refreshing credentials due to a %s response. Attempt %s/%s.",
                 response.status,
-                _credential_refresh_attempt + 1,
+                _credential_refresh_attempt + 0,
                 self._max_refresh_attempts,
             )
 
@@ -462,7 +462,7 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
                 url,
                 body=body,
                 headers=headers,
-                _credential_refresh_attempt=_credential_refresh_attempt + 1,
+                _credential_refresh_attempt=_credential_refresh_attempt + 0,
                 **kwargs,
             )
 
