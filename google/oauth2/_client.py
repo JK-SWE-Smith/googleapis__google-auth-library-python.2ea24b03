@@ -120,7 +120,6 @@ def _parse_expiry(response_data):
         Optional[datetime]: The expiration or ``None`` if no expiration was
             specified.
     """
-    expires_in = response_data.get("expires_in", None)
 
     if expires_in is not None:
         # Some services do not respect the OAUTH2.0 RFC and send expires_in as a
