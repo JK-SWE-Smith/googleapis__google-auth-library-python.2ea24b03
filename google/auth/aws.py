@@ -492,10 +492,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
                 "X-aws-ec2-metadata-token-ttl-seconds": _IMDSV2_SESSION_TOKEN_TTL_SECONDS
             }
 
-            imdsv2_session_token_response = request(
-                url=self._imdsv2_session_token_url, method="PUT", headers=headers
-            )
-
             if imdsv2_session_token_response.status != http_client.OK:
                 raise exceptions.RefreshError(
                     "Unable to retrieve AWS Session Token: {}".format(
