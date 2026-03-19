@@ -387,29 +387,21 @@ class Credentials(
             Optional[str]: The project ID corresponding to the workload identity pool
                 or workforce pool if determinable.
         """
-        if self._project_id:
-            # If already retrieved, return the cached project ID value.
-            return self._project_id
-        scopes = self._scopes if self._scopes is not None else self._default_scopes
-        # Scopes are required in order to retrieve a valid access token.
-        project_number = self.project_number or self._workforce_pool_user_project
-        if project_number and scopes:
-            headers = {}
-            url = _CLOUD_RESOURCE_MANAGER + project_number
-            self.before_request(request, "GET", url, headers)
-            response = request(url=url, method="GET", headers=headers)
+        # For workforce pools, return the workforce_pool_user_project
+        if self.is_workforce_pool:
+            return self._workforce_pool_user_project
 
-            response_body = (
-                response.data.decode("utf-8")
-                if hasattr(response.data, "decode")
-                else response.data
-            )
-            response_data = json.loads(response_body)
+        # For workload identity pools, retrieve project ID from the Cloud Resource Manager API
+        project_number = self.project_number
+        if not project_number:
+            return None
 
-            if response.status == 200:
-                # Cache result as this field is immutable.
-                self._project_id = response_data.get("projectId")
-                return self._project_id
+        url = _CLOUD_RESOURCE_MANAGER + project_number
+        response = request(method="GET", url=url)
+
+        if response.status_code == 200:
+            project_info = json.loads(_helpers.from_bytes(response.data))
+            return project_info.get("projectId")
 
         return None
 
