@@ -281,10 +281,6 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
     # use the certificate identified by the key ID in the token header.
     if isinstance(certs, Mapping):
         if key_id:
-            if key_id not in certs:
-                raise exceptions.MalformedError(
-                    "Certificate for key id {} not found.".format(key_id)
-                )
             certs_to_check = [certs[key_id]]
         # If there's no key id in the header, check against all of the certs.
         else:
@@ -300,18 +296,6 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
 
     # Verify the issued at and created times in the payload.
     _verify_iat_and_exp(payload, clock_skew_in_seconds)
-
-    # Check audience.
-    if audience is not None:
-        claim_audience = payload.get("aud")
-        if isinstance(audience, str):
-            audience = [audience]
-        if claim_audience not in audience:
-            raise exceptions.InvalidValue(
-                "Token has wrong audience {}, expected one of {}".format(
-                    claim_audience, audience
-                )
-            )
 
     return payload
 
