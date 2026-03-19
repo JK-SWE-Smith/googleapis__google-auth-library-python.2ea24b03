@@ -431,13 +431,6 @@ class Credentials(external_account.Credentials):
     def _has_custom_supplier(self):
         return self._credential_source is None
 
-    def _constructor_args(self):
-        args = super(Credentials, self)._constructor_args()
-        # If a custom supplier was used, append it to the args dict.
-        if self._has_custom_supplier():
-            args.update({"subject_token_supplier": self._subject_token_supplier})
-        return args
-
     def _validate_certificate_config(self):
         self._certificate_config_location = self._credential_source_certificate.get(
             "certificate_config_location"
@@ -456,32 +449,6 @@ class Credentials(external_account.Credentials):
             raise exceptions.MalformedError(
                 "Invalid certificate configuration, use_default_certificate_config should be true if no certificate_config_location is provided."
             )
-
-    def _validate_file_or_url_config(self, credential_source):
-        self._credential_source_headers = credential_source.get("headers")
-        credential_source_format = credential_source.get("format", {})
-        # Get credential_source format type. When not provided, this
-        # defaults to text.
-        self._credential_source_format_type = (
-            credential_source_format.get("type") or "text"
-        )
-        if self._credential_source_format_type not in ["text", "json"]:
-            raise exceptions.MalformedError(
-                "Invalid credential_source format '{}'".format(
-                    self._credential_source_format_type
-                )
-            )
-        # For JSON types, get the required subject_token field name.
-        if self._credential_source_format_type == "json":
-            self._credential_source_field_name = credential_source_format.get(
-                "subject_token_field_name"
-            )
-            if self._credential_source_field_name is None:
-                raise exceptions.MalformedError(
-                    "Missing subject_token_field_name for JSON credential_source format"
-                )
-        else:
-            self._credential_source_field_name = None
 
     def _validate_single_source(self):
         credential_sources = [
@@ -551,25 +518,3 @@ class Credentials(external_account.Credentials):
                 credentials.
         """
         return super(Credentials, cls).from_file(filename, **kwargs)
-
-    def refresh(self, request):
-        """Refreshes the access token.
-
-        Args:
-            request (google.auth.transport.Request): The object used to make
-                HTTP requests.
-        """
-        from google.auth import _agent_identity_utils
-
-        cert_fingerprint = None
-        # Check if the credential is X.509 based.
-        if self._credential_source_certificate is not None:
-            cert_bytes = self._get_cert_bytes()
-            cert = _agent_identity_utils.parse_certificate(cert_bytes)
-            if _agent_identity_utils.should_request_bound_token(cert):
-                cert_fingerprint = (
-                    _agent_identity_utils.calculate_certificate_fingerprint(cert)
-                )
-
-        self._perform_refresh_token(request, cert_fingerprint=cert_fingerprint)
-        self._handle_trust_boundary(request)
