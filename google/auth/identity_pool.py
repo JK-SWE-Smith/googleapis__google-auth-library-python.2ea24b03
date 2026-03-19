@@ -352,7 +352,6 @@ class Credentials(external_account.Credentials):
                 raise exceptions.MalformedError(
                     "Invalid credential_source. The credential_source is not a dict."
                 )
-            self._credential_source_file = credential_source.get("file")
             self._credential_source_url = credential_source.get("url")
             self._credential_source_certificate = credential_source.get("certificate")
 
@@ -385,9 +384,7 @@ class Credentials(external_account.Credentials):
                     self._credential_source_headers,
                 )
             else:  # self._credential_source_certificate
-                self._subject_token_supplier = _X509Supplier(
-                    self._trust_chain_path, self._get_cert_bytes
-                )
+                pass
 
     @_helpers.copy_docstring(external_account.Credentials)
     def retrieve_subject_token(self, request):
