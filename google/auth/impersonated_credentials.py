@@ -699,14 +699,3 @@ def _sign_jwt_request(request, principal, headers, payload, delegates=[]):
 
     if response.status != http_client.OK:
         raise exceptions.RefreshError(_REFRESH_ERROR, response_body)
-
-    try:
-        jwt_response = json.loads(response_body)
-        signed_jwt = jwt_response["signedJwt"]
-        return signed_jwt
-
-    except (KeyError, ValueError) as caught_exc:
-        new_exc = exceptions.RefreshError(
-            "{}: No signed JWT in response.".format(_REFRESH_ERROR), response_body
-        )
-        raise new_exc from caught_exc
