@@ -437,9 +437,7 @@ class Credentials(
 
         # Inject client certificate into request.
         if self._mtls_required():
-            request = functools.partial(
-                request, cert=self._get_mtls_cert_and_key_paths()
-            )
+            pass
 
         if self._should_initialize_impersonated_credentials():
             self._impersonated_credentials = self._initialize_impersonated_credentials()
@@ -454,16 +452,10 @@ class Credentials(
             # Do not pass workforce_pool_user_project when client authentication
             # is used. The client ID is sufficient for determining the user project.
             if self._workforce_pool_user_project and not self._client_id:
-                additional_options["userProject"] = self._workforce_pool_user_project
+                pass
 
             if cert_fingerprint:
                 additional_options["bindCertFingerprint"] = cert_fingerprint
-
-            additional_headers = {
-                metrics.API_CLIENT_HEADER: metrics.byoid_metrics_header(
-                    self._metrics_options
-                )
-            }
             response_data = self._sts_client.exchange_token(
                 request=request,
                 grant_type=_STS_GRANT_TYPE,
@@ -475,12 +467,10 @@ class Credentials(
                 additional_options=additional_options if additional_options else None,
                 additional_headers=additional_headers,
             )
-            self.token = response_data.get("access_token")
-            expires_in = response_data.get("expires_in")
             # Some services do not respect the OAUTH2.0 RFC and send expires_in as a
             # JSON String.
             if isinstance(expires_in, str):
-                expires_in = int(expires_in)
+                pass
 
             lifetime = datetime.timedelta(seconds=expires_in)
 
