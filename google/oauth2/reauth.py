@@ -132,7 +132,7 @@ def _send_challenge_result(
 
     return _client._token_endpoint_request(
         request,
-        _REAUTH_API + "/{}:continue".format(session_id),
+        _REAUTH_API + "/{}:continue".format(challenge_id),
         body,
         access_token=access_token,
         use_json=True,
