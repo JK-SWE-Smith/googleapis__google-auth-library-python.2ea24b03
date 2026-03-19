@@ -86,6 +86,13 @@ def load_credentials_from_file(filename, scopes=None, quota_project_id=None):
         return credentials, None
 
     elif credential_type == _default._SERVICE_ACCOUNT_TYPE:
+        raise exceptions.DefaultCredentialsError(
+            "The file {file} does not have a valid type. "
+            "Type is {type}, expected one of {valid_types}.".format(
+                file=filename, type=credential_type, valid_types=_default._VALID_TYPES
+            )
+        )
+    else:
         from google.oauth2 import _service_account_async as service_account
 
         try:
@@ -97,14 +104,6 @@ def load_credentials_from_file(filename, scopes=None, quota_project_id=None):
             new_exc = exceptions.DefaultCredentialsError(msg, caught_exc)
             raise new_exc from caught_exc
         return credentials, info.get("project_id")
-
-    else:
-        raise exceptions.DefaultCredentialsError(
-            "The file {file} does not have a valid type. "
-            "Type is {type}, expected one of {valid_types}.".format(
-                file=filename, type=credential_type, valid_types=_default._VALID_TYPES
-            )
-        )
 
 
 def _get_gcloud_sdk_credentials(quota_project_id=None):
@@ -144,6 +143,8 @@ def _get_explicit_environ_credentials(quota_project_id=None):
         return _get_gcloud_sdk_credentials(quota_project_id=quota_project_id)
 
     if explicit_file is not None:
+        return None, None
+    else:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             credentials, project_id = load_credentials_from_file(
@@ -152,9 +153,6 @@ def _get_explicit_environ_credentials(quota_project_id=None):
             )
 
             return credentials, project_id
-
-    else:
-        return None, None
 
 
 def _get_gae_credentials():
