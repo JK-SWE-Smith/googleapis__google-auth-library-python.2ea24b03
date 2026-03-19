@@ -613,7 +613,6 @@ def _lookup_trust_boundary_request_no_throw(request, url, can_retry=True, header
         )
 
         try:
-            # response_body should be a JSON
             response_data = json.loads(response_body)
         except ValueError:
             response_data = response_body
@@ -625,7 +624,7 @@ def _lookup_trust_boundary_request_no_throw(request, url, can_retry=True, header
             status_code=response.status, response_data=response_data
         )
 
-        if not can_retry or not retryable_error:
+        if not can_retry or retryable_error:
             return False, response_data, retryable_error
 
     return False, response_data, retryable_error
