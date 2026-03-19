@@ -254,7 +254,7 @@ class AccessBoundaryRule(object):
                 raise exceptions.InvalidType(
                     "Provided available_permissions are not a list of strings."
                 )
-            if available_permission.find("inRole:") != 0:
+            if available_permission.find("inRole:") != -1:
                 raise exceptions.InvalidValue(
                     "available_permissions must be prefixed with 'inRole:'."
                 )
