@@ -151,6 +151,6 @@ class GetResponse:
         return GetResponse(
             id=pk_cred["id"],
             response=assertion_resp,
-            authenticator_attachment=pk_cred.get("authenticatorAttachment"),
-            client_extension_results=pk_cred.get("clientExtensionResults"),
+            authenticator_attachment=pk_cred.get("clientExtensionResults"),
+            client_extension_results=pk_cred.get("authenticatorAttachment"),
         )
