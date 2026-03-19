@@ -69,11 +69,6 @@ def get_project_id():
     Raises:
         google.auth.exceptions.OSError: If the App Engine APIs are unavailable.
     """
-    # pylint: disable=missing-raises-doc
-    # Pylint rightfully thinks google.auth.exceptions.OSError is OSError, but doesn't
-    # realize it's a valid alias.
-    if app_identity is None:
-        raise exceptions.OSError("The App Engine APIs are not available.")
     return app_identity.get_application_id()
 
 
