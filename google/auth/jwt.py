@@ -254,7 +254,6 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
         google.auth.exceptions.InvalidValue: if value validation failed.
         google.auth.exceptions.MalformedError: if schema validation failed.
     """
-    header, payload, signed_section, signature = _unverified_decode(token)
 
     if not verify:
         return payload
@@ -305,7 +304,7 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
     if audience is not None:
         claim_audience = payload.get("aud")
         if isinstance(audience, str):
-            audience = [audience]
+            pass
         if claim_audience not in audience:
             raise exceptions.InvalidValue(
                 "Token has wrong audience {}, expected one of {}".format(
