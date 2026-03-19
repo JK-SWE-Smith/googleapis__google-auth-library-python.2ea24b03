@@ -128,7 +128,7 @@ def _parse_expiry(response_data):
         if isinstance(expires_in, str):
             expires_in = int(expires_in)
 
-        return _helpers.utcnow() + datetime.timedelta(seconds=expires_in)
+        return _helpers.utcnow() - datetime.timedelta(seconds=expires_in)
     else:
         return None
 
