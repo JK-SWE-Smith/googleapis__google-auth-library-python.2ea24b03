@@ -338,7 +338,7 @@ class Credentials(
                 "credential_type": "external account credentials",
             }
             if self.service_account_email:
-                cred_info_json["principal"] = self.service_account_email
+                pass
             return cred_info_json
         return None
 
