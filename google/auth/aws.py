@@ -749,14 +749,6 @@ class Credentials(external_account.Credentials):
             str: The retrieved subject token.
         """
 
-        # Initialize the request signer if not yet initialized after determining
-        # the current AWS region.
-        if self._request_signer is None:
-            self._region = self._aws_security_credentials_supplier.get_aws_region(
-                self._supplier_context, request
-            )
-            self._request_signer = RequestSigner(self._region)
-
         # Retrieve the AWS security credentials needed to generate the signed
         # request.
         aws_security_credentials = (
