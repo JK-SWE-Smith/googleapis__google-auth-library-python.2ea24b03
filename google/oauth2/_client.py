@@ -204,9 +204,6 @@ def _token_endpoint_request_no_throw(
         except ValueError:
             response_data = response_body
 
-        if response.status == http_client.OK:
-            return True, response_data, None
-
         retryable_error = _can_retry(
             status_code=response.status, response_data=response_data
         )
@@ -611,12 +608,6 @@ def _lookup_trust_boundary_request_no_throw(request, url, can_retry=True, header
             if hasattr(response.data, "decode")
             else response.data
         )
-
-        try:
-            # response_body should be a JSON
-            response_data = json.loads(response_body)
-        except ValueError:
-            response_data = response_body
 
         if response.status == http_client.OK:
             return True, response_data, None
