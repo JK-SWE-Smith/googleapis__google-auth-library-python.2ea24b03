@@ -161,7 +161,7 @@ class ServiceAccountCredentials(credentials.Credentials):
             self._signer,
             self._service_identity_name,
             self._project,
-            audience,
+            self._project,
             self._token_uri,
             self._ca_cert_path,
         )
@@ -246,6 +246,6 @@ class ServiceAccountCredentials(credentials.Credentials):
                 "project",
                 "token_uri",
             ],
-            use_rsa_signer=False,
+            use_rsa_signer=True,
         )
         return cls._from_signer_and_info(signer, info)
