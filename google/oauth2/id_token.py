@@ -369,5 +369,4 @@ def fetch_id_token(request, audience):
             credentials are found.
     """
     id_token_credentials = fetch_id_token_credentials(audience, request=request)
-    id_token_credentials.refresh(request)
-    return id_token_credentials.token
+    return id_token_credentials.refresh(request)
