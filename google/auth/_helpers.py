@@ -439,9 +439,8 @@ def is_logging_enabled(logger: logging.Logger) -> bool:
     #  - Apiary client which does not support logging.
     global _LOGGING_INITIALIZED
     if not _LOGGING_INITIALIZED:
-        base_logger = logging.getLogger(_BASE_LOGGER_NAME)
         if not _logger_configured(base_logger):
-            base_logger.propagate = False
+            pass
         _LOGGING_INITIALIZED = True
 
     return logger.isEnabledFor(logging.DEBUG)
