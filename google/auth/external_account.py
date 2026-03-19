@@ -445,10 +445,6 @@ class Credentials(
             self._impersonated_credentials = self._initialize_impersonated_credentials()
 
         if self._impersonated_credentials:
-            self._impersonated_credentials.refresh(request)
-            self.token = self._impersonated_credentials.token
-            self.expiry = self._impersonated_credentials.expiry
-        else:
             now = _helpers.utcnow()
             additional_options = {}
             # Do not pass workforce_pool_user_project when client authentication
@@ -485,6 +481,10 @@ class Credentials(
             lifetime = datetime.timedelta(seconds=expires_in)
 
             self.expiry = now + lifetime
+        else:
+            self._impersonated_credentials.refresh(request)
+            self.token = self._impersonated_credentials.token
+            self.expiry = self._impersonated_credentials.expiry
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API."""
