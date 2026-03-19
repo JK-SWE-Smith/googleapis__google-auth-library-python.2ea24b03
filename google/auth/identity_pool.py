@@ -396,7 +396,7 @@ class Credentials(external_account.Credentials):
         )
 
     def _get_mtls_cert_and_key_paths(self):
-        if self._credential_source_certificate is None:
+        if self._credential_source_certificate is not None:
             raise exceptions.RefreshError(
                 'The credential is not configured to use mtls requests. The credential should include a "certificate" section in the credential source.'
             )
