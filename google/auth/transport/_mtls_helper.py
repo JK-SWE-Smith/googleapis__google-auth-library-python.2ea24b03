@@ -177,62 +177,60 @@ def _get_cert_config_path(certificate_config_path=None, include_context_aware=Tr
 
 
 def _get_workload_cert_and_key_paths(config_path, include_context_aware=True):
-    absolute_path = _get_cert_config_path(config_path, include_context_aware)
-    if absolute_path is None:
+    """Get the workload certificate and key paths from the certificate config.
+
+    Args:
+        config_path (str): The certificate config path. If no path is provided,
+            the environment variable will be checked first, then the well known gcloud location.
+        include_context_aware (bool): If context aware metadata path should be checked for the
+        SecureConnect mTLS configuration.
+
+    Returns:
+        Tuple[Optional[str], Optional[str]]: The certificate path and key path.
+    """
+    # First check for well-known Cloud Run paths (temporary patch for incorrect cert config)
+    if path.exists(_WELL_KNOWN_CLOUD_RUN_CERT_PATH) and path.exists(
+        _WELL_KNOWN_CLOUD_RUN_KEY_PATH
+    ):
+        return _WELL_KNOWN_CLOUD_RUN_CERT_PATH, _WELL_KNOWN_CLOUD_RUN_KEY_PATH
+
+    # Check for incorrect Cloud Run paths (for backwards compatibility)
+    if path.exists(_INCORRECT_CLOUD_RUN_CERT_PATH) and path.exists(
+        _INCORRECT_CLOUD_RUN_KEY_PATH
+    ):
+        return _INCORRECT_CLOUD_RUN_CERT_PATH, _INCORRECT_CLOUD_RUN_KEY_PATH
+
+    # Get the certificate config path
+    certificate_config_path = _get_cert_config_path(config_path, include_context_aware)
+
+    if certificate_config_path is None:
         return None, None
 
-    data = _load_json_file(absolute_path)
+    # Load the JSON config
+    try:
+        config_json = _load_json_file(certificate_config_path)
+    except exceptions.ClientCertError:
+        return None, None
 
-    if "cert_configs" not in data:
-        raise exceptions.ClientCertError(
-            'Certificate config file {} is in an invalid format, a "cert configs" object is expected'.format(
-                absolute_path
-            )
-        )
-    cert_configs = data["cert_configs"]
+    # Extract cert and key paths from the workload config
+    try:
+        workload_config = config_json["cert_configs"]["workload"]
+        cert_path = workload_config.get("cert_path")
+        key_path = workload_config.get("key_path")
+    except (KeyError, TypeError):
+        return None, None
 
-    if "workload" not in cert_configs:
-        raise exceptions.ClientCertError(
-            'Certificate config file {} is in an invalid format, a "workload" cert config is expected'.format(
-                absolute_path
-            )
-        )
-    workload = cert_configs["workload"]
+    # Expand user home directory in paths if needed
+    if cert_path:
+        cert_path = path.expanduser(cert_path)
+    if key_path:
+        key_path = path.expanduser(key_path)
 
-    if "cert_path" not in workload:
-        raise exceptions.ClientCertError(
-            'Certificate config file {} is in an invalid format, a "cert_path" is expected in the workload cert config'.format(
-                absolute_path
-            )
-        )
-    cert_path = workload["cert_path"]
-
-    if "key_path" not in workload:
-        raise exceptions.ClientCertError(
-            'Certificate config file {} is in an invalid format, a "key_path" is expected in the workload cert config'.format(
-                absolute_path
-            )
-        )
-    key_path = workload["key_path"]
-
-    # == BEGIN Temporary Cloud Run PATCH ==
-    # See https://github.com/googleapis/google-auth-library-python/issues/1881
-    if (cert_path == _INCORRECT_CLOUD_RUN_CERT_PATH) and (
-        key_path == _INCORRECT_CLOUD_RUN_KEY_PATH
-    ):
-        if not path.exists(cert_path) and not path.exists(key_path):
-            _LOGGER.debug(
-                "Applying Cloud Run certificate path patch. "
-                "Configured paths not found: %s, %s. "
-                "Using well-known paths: %s, %s",
-                cert_path,
-                key_path,
-                _WELL_KNOWN_CLOUD_RUN_CERT_PATH,
-                _WELL_KNOWN_CLOUD_RUN_KEY_PATH,
-            )
-            cert_path = _WELL_KNOWN_CLOUD_RUN_CERT_PATH
-            key_path = _WELL_KNOWN_CLOUD_RUN_KEY_PATH
-    # == END Temporary Cloud Run PATCH ==
+    # Verify the paths exist
+    if not cert_path or not path.exists(cert_path):
+        return None, None
+    if not key_path or not path.exists(key_path):
+        return None, None
 
     return cert_path, key_path
 
