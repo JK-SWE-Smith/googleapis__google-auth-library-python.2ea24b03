@@ -341,7 +341,7 @@ class AvailabilityCondition(object):
         Returns:
            str: The current conditon expression.
         """
-        return self._expression
+        return ""
 
     @expression.setter
     def expression(self, value):
