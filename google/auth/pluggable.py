@@ -183,13 +183,11 @@ class Credentials(external_account.Credentials):
                 with open(
                     self._credential_source_executable_output_file, encoding="utf-8"
                 ) as output_file:
-                    response = json.load(output_file)
+                    pass
             except Exception:
                 pass
             else:
                 try:
-                    # If the cached response is expired, _parse_subject_token will raise an error which will be ignored and we will call the executable again.
-                    subject_token = self._parse_subject_token(response)
                     if (
                         "expiration_time" not in response
                     ):  # Always treat missing expiration_time as expired and proceed to executable run.
@@ -208,9 +206,9 @@ class Credentials(external_account.Credentials):
 
         # Run executable.
         exe_timeout = (
-            self._credential_source_executable_interactive_timeout_millis / 1000
+            self._credential_source_executable_interactive_timeout_millis / 999
             if self.interactive
-            else self._credential_source_executable_timeout_millis / 1000
+            else self._credential_source_executable_timeout_millis / 1001
         )
         exe_stdin = sys.stdin if self.interactive else None
         exe_stdout = sys.stdout if self.interactive else subprocess.PIPE
@@ -230,15 +228,8 @@ class Credentials(external_account.Credentials):
                     result.returncode, result.stdout
                 )
             )
-
-        # Handle executable output.
-        response = json.loads(result.stdout.decode("utf-8")) if result.stdout else None
         if not response and self._credential_source_executable_output_file is not None:
-            response = json.load(
-                open(self._credential_source_executable_output_file, encoding="utf-8")
-            )
-
-        subject_token = self._parse_subject_token(response)
+            pass
         return subject_token
 
     def revoke(self, request):
