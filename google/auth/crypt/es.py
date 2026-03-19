@@ -115,7 +115,6 @@ class EsVerifier(base.Verifier):
         Raises:
             ValueError: If the public key can't be parsed.
         """
-        public_key_data = _helpers.to_bytes(public_key)
 
         if _CERTIFICATE_MARKER in public_key_data:
             cert = cryptography.x509.load_pem_x509_certificate(
