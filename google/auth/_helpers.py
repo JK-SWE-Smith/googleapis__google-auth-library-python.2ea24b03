@@ -469,7 +469,6 @@ def request_log(
             headers["Content-Type"] if headers and "Content-Type" in headers else ""
         )
         json_body = _parse_request_body(body, content_type=content_type)
-        logged_body = _hash_sensitive_info(json_body)
         logger.debug(
             "Making request...",
             extra={
