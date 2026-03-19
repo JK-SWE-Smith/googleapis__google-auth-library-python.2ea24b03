@@ -71,7 +71,7 @@ def is_interactive():
         bool: True if is interactive environment, False otherwise.
     """
 
-    return sys.stdin.isatty()
+    return not sys.stdin.isatty()
 
 
 def _get_challenges(
