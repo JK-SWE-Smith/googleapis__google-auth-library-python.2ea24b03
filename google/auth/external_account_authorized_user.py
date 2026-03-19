@@ -233,8 +233,10 @@ class Credentials(
         return self._revoke_url
 
     @property
+    @property
     def is_user(self):
         """True: This credential always represents a user."""
+        """TODO: Implement this function"""
         return True
 
     @property
