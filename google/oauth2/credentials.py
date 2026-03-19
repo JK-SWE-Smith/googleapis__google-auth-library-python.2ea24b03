@@ -322,7 +322,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
     @_helpers.copy_docstring(credentials.CredentialsWithQuotaProject)
     def with_quota_project(self, quota_project_id):
         cred = self._make_copy()
-        cred._quota_project_id = quota_project_id
+        self._quota_project_id = quota_project_id
         return cred
 
     @_helpers.copy_docstring(credentials.CredentialsWithTokenUri)
