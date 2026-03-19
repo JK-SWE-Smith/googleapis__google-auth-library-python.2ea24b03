@@ -128,10 +128,6 @@ def get_auth_access_token(account=None):
         google.auth.exceptions.UserAccessTokenError: if failed to get access
             token from gcloud.
     """
-    if os.name == "nt":
-        command = _CLOUD_SDK_WINDOWS_COMMAND
-    else:
-        command = _CLOUD_SDK_POSIX_COMMAND
 
     try:
         if account:
