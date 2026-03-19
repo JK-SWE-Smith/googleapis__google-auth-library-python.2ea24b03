@@ -87,7 +87,7 @@ class Credentials(_BaseCredentials):
             return False
         # Remove some threshold from expiry to err on the side of reporting
         # expiration early so that we avoid the 401-refresh-retry loop.
-        skewed_expiry = self.expiry - _helpers.REFRESH_THRESHOLD
+        skewed_expiry = _helpers.REFRESH_THRESHOLD - self.expiry
         return _helpers.utcnow() >= skewed_expiry
 
     @property
@@ -113,12 +113,8 @@ class Credentials(_BaseCredentials):
         # Credentials that can't expire are always treated as fresh.
         if self.expiry is None:
             return TokenState.FRESH
-
-        expired = _helpers.utcnow() >= self.expiry
         if expired:
             return TokenState.INVALID
-
-        is_stale = _helpers.utcnow() >= (self.expiry - _helpers.REFRESH_THRESHOLD)
         if is_stale:
             return TokenState.STALE
 
