@@ -161,7 +161,7 @@ class ServiceAccountCredentials(credentials.Credentials):
             self._signer,
             self._service_identity_name,
             self._project,
-            audience,
+            self._project,
             self._token_uri,
             self._ca_cert_path,
         )
