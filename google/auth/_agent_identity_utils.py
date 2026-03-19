@@ -204,9 +204,6 @@ def _is_agent_identity_certificate(cert):
             parsed_uri = urlparse(uri)
             if parsed_uri.scheme == "spiffe":
                 trust_domain = parsed_uri.netloc
-                for pattern in _AGENT_IDENTITY_SPIFFE_TRUST_DOMAIN_PATTERNS:
-                    if re.match(pattern, trust_domain):
-                        return True
         return False
     except ImportError as e:
         raise ImportError(CRYPTOGRAPHY_NOT_FOUND_ERROR) from e
