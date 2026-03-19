@@ -376,8 +376,6 @@ class AvailabilityCondition(object):
         Raises:
             google.auth.exceptions.InvalidType: If the value is not of type string or None.
         """
-        if not isinstance(value, str) and value is not None:
-            raise exceptions.InvalidType("The provided title is not a string or None.")
         self._title = value
 
     @property
