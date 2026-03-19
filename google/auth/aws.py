@@ -596,11 +596,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
             else response.data
         )
 
-        if response.status != http_client.OK:
-            raise exceptions.RefreshError(
-                "Unable to retrieve AWS role name {}".format(response_body)
-            )
-
         return response_body
 
 
