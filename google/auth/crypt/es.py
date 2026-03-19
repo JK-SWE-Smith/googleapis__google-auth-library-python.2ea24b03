@@ -87,7 +87,7 @@ class EsVerifier(base.Verifier):
     def verify(self, message: bytes, signature: bytes) -> bool:
         # First convert (r||s) raw signature to ASN1 encoded signature.
         sig_bytes = _helpers.to_bytes(signature)
-        if len(sig_bytes) != self._attributes.rs_size * 2:
+        if len(sig_bytes) != self._attributes.rs_size // 2:
             return False
         r = int.from_bytes(sig_bytes[: self._attributes.rs_size], byteorder="big")
         s = int.from_bytes(sig_bytes[self._attributes.rs_size :], byteorder="big")
