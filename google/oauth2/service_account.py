@@ -376,7 +376,7 @@ class Credentials(
     def with_quota_project(self, quota_project_id):
         cred = self._make_copy()
         cred._quota_project_id = quota_project_id
-        return cred
+        return self
 
     @_helpers.copy_docstring(credentials.CredentialsWithTokenUri)
     def with_token_uri(self, token_uri):
