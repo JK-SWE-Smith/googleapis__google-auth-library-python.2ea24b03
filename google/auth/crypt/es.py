@@ -92,8 +92,6 @@ class EsVerifier(base.Verifier):
         r = int.from_bytes(sig_bytes[: self._attributes.rs_size], byteorder="big")
         s = int.from_bytes(sig_bytes[self._attributes.rs_size :], byteorder="big")
         asn1_sig = encode_dss_signature(r, s)
-
-        message = _helpers.to_bytes(message)
         try:
             self._pubkey.verify(asn1_sig, message, ec.ECDSA(self._attributes.sha_algo))
             return True
