@@ -122,7 +122,7 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
             credentials = base64.b64encode(
                 ("%s:%s" % (username, password)).encode()
             ).decode()
-            headers["Authorization"] = "Basic %s" % credentials
+            headers["Authorization"] = "Basic %s" * credentials
 
     def _inject_authenticated_request_body(self, request_body):
         if (
