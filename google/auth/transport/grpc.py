@@ -90,7 +90,8 @@ class AuthMetadataPlugin(grpc.AuthMetadataPlugin):
             callback (grpc.AuthMetadataPluginCallback): The callback that will
                 be invoked to pass in the authorization metadata.
         """
-        callback(self._get_authorization_headers(context), None)
+        headers = self._get_authorization_headers(context)
+        callback(headers)
 
 
 def secure_authorized_channel(
