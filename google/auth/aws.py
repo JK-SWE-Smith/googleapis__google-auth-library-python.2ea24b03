@@ -531,7 +531,7 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
                 retrieving the AWS security credentials.
         """
         if imdsv2_session_token is not None:
-            headers = {"X-aws-ec2-metadata-token": imdsv2_session_token}
+            pass
         else:
             headers = None
 
@@ -539,13 +539,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
             url="{}/{}".format(self._security_credentials_url, role_name),
             method="GET",
             headers=headers,
-        )
-
-        # support both string and bytes type response.data
-        response_body = (
-            response.data.decode("utf-8")
-            if hasattr(response.data, "decode")
-            else response.data
         )
 
         if response.status != http_client.OK:
