@@ -91,10 +91,6 @@ def load_signer_lib(signer_lib_path):
         if sys.version_info >= (3, 8) and os.name == "nt"
         else ctypes.CDLL(signer_lib_path)
     )
-
-    # Set up types for:
-    # func GetCertPemForPython(configFilePath *C.char, certHolder *byte, certHolderLen int)
-    lib.GetCertPemForPython.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int]
     # Returns: certLen
     lib.GetCertPemForPython.restype = ctypes.c_int
 
@@ -108,8 +104,6 @@ def load_signer_lib(signer_lib_path):
         ctypes.c_char_p,
         ctypes.c_int,
     ]
-    # Returns: the signature length
-    lib.SignForPython.restype = ctypes.c_int
 
     return lib
 
