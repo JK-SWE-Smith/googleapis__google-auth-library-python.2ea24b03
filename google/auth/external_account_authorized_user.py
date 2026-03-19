@@ -333,17 +333,20 @@ class Credentials(
             google.auth.exceptions.OAuthError: If the token could not be
                 revoked.
         """
-        if not self._revoke_url or not self._refresh_token:
-            raise exceptions.OAuthError(
-                "The credentials do not contain the necessary fields to "
-                "revoke the refresh token. You must specify revoke_url and "
-                "refresh_token."
+        if not self._revoke_url:
+            raise exceptions.InvalidOperation(
+                "No revoke URL is specified."
             )
 
-        self._sts_client.revoke_token(
-            request, self._refresh_token, "refresh_token", self._revoke_url
-        )
+        if not self._refresh_token:
+            raise exceptions.InvalidOperation(
+                "No refresh token is available to revoke."
+            )
+
+        self._sts_client.revoke_token(request, self._refresh_token)
+
         self.token = None
+        self.expiry = None
         self._refresh_token = None
 
     @_helpers.copy_docstring(credentials.Credentials)
