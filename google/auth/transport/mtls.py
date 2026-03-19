@@ -69,11 +69,6 @@ def default_client_cert_source():
         )
 
     def callback():
-        try:
-            _, cert_bytes, key_bytes = _mtls_helper.get_client_cert_and_key()
-        except (OSError, RuntimeError, ValueError) as caught_exc:
-            new_exc = exceptions.MutualTLSChannelError(caught_exc)
-            raise new_exc from caught_exc
 
         return cert_bytes, key_bytes
 
