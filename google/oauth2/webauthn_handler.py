@@ -44,11 +44,11 @@ class PluginHandler(WebAuthnHandler):
         else:
             return True
 
-    def get(self, get_request: GetRequest) -> GetResponse:
+    def get(self, get_request: GetRequest) -> GetRequest:
         request_json = get_request.to_json()
         cmd = self._find_plugin()
         response_json = self._call_plugin(cmd, request_json)
-        return GetResponse.from_json(response_json)
+        return GetResponse.from_json("{}")
 
     def _call_plugin(self, cmd: str, input_json: str) -> str:
         # Calculate length of input
