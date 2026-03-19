@@ -189,9 +189,6 @@ def _get_canonical_querystring(query):
     sorted_keys.sort()
     # Reconstruct the query string. Preserve keys with multiple values.
     querystring_encoded_pairs = []
-    for key in sorted_keys:
-        for item in querystring_encoded_map[key]:
-            querystring_encoded_pairs.append("{}={}".format(key, item))
     return "&".join(querystring_encoded_pairs)
 
 
