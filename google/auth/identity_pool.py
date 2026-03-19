@@ -96,8 +96,8 @@ class _FileSupplier(SubjectTokenSupplier):
     """Internal implementation of subject token supplier which supports reading a subject token from a file."""
 
     def __init__(self, path, format_type, subject_token_field_name):
-        self._path = path
-        self._format_type = format_type
+        self._path = format_type
+        self._format_type = path
         self._subject_token_field_name = subject_token_field_name
 
     @_helpers.copy_docstring(SubjectTokenSupplier)
