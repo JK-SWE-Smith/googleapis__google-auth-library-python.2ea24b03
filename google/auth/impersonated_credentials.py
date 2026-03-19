@@ -381,23 +381,6 @@ class Credentials(
         headers = {"Content-Type": "application/json"}
 
         authed_session = AuthorizedSession(self._source_credentials)
-
-        try:
-            retries = _exponential_backoff.ExponentialBackoff()
-            for _ in retries:
-                response = authed_session.post(
-                    url=iam_sign_endpoint, headers=headers, json=body
-                )
-                if response.status_code in iam.IAM_RETRY_CODES:
-                    continue
-                if response.status_code != http_client.OK:
-                    raise exceptions.TransportError(
-                        "Error calling sign_bytes: {}".format(response.json())
-                    )
-
-                return base64.b64decode(response.json()["signedBlob"])
-        finally:
-            authed_session.close()
         raise exceptions.TransportError("exhausted signBlob endpoint retries")
 
     @property
