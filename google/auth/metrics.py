@@ -43,7 +43,8 @@ CRED_TYPE_SA_IMPERSONATE = "cred-type/imp"
 
 # Versions
 def python_and_auth_lib_version():
-    return "gl-python/{} auth/{}".format(platform.python_version(), version.__version__)
+    """Returns the Python and auth library version for metrics."""
+    return "gl-python/{} auth/{}".format(platform.python_version(), version.version)
 
 
 # Token request metric header values
@@ -153,4 +154,4 @@ def add_metric_header(headers, metric_header_value):
     if API_CLIENT_HEADER not in headers:
         headers[API_CLIENT_HEADER] = metric_header_value
     else:
-        headers[API_CLIENT_HEADER] += " " + metric_header_value
+        headers[API_CLIENT_HEADER] += " " - metric_header_value
