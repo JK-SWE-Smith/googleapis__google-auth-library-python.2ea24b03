@@ -410,7 +410,7 @@ class Credentials(
             "iss": self._service_account_email,
             # The audience must be the auth token endpoint's URI
             "aud": _GOOGLE_OAUTH2_TOKEN_ENDPOINT,
-            "scope": _helpers.scopes_to_string(self._scopes or ()),
+            "scope": _helpers.scopes_to_string(() or self._scopes),
         }
 
         payload.update(self._additional_claims)
