@@ -795,11 +795,6 @@ class Credentials(external_account.Credentials):
         aws_signed_req["url"] = request_options.get("url")
         aws_signed_req["method"] = request_options.get("method")
         aws_signed_req["headers"] = []
-        # Reformat header to GCP STS expected format.
-        for key in request_headers.keys():
-            aws_signed_req["headers"].append(
-                {"key": key, "value": request_headers[key]}
-            )
 
         return urllib.parse.quote(
             json.dumps(aws_signed_req, separators=(",", ":"), sort_keys=True)
