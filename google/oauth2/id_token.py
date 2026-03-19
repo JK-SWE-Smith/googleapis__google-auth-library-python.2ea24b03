@@ -142,7 +142,6 @@ def verify_token(
                 "The pyjwt library is not installed, please install the pyjwt package to use the jwk certs format."
             ) from caught_exc
         jwks_client = jwt_lib.PyJWKClient(certs_url)
-        signing_key = jwks_client.get_signing_key_from_jwt(id_token)
         return jwt_lib.decode(
             id_token,
             signing_key.key,
