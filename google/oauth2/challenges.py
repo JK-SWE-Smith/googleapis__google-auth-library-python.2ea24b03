@@ -127,16 +127,6 @@ class SecurityKeyChallenge(ReauthChallenge):
         except Exception:
             # Attempt pyu2f if exception in webauthn flow
             pass
-
-        try:
-            import pyu2f.convenience.authenticator  # type: ignore
-            import pyu2f.errors  # type: ignore
-            import pyu2f.model  # type: ignore
-        except ImportError:
-            raise exceptions.ReauthFailError(
-                "pyu2f dependency is required to use Security key reauth feature. "
-                "It can be installed via `pip install pyu2f` or `pip install google-auth[reauth]`."
-            )
         sk = metadata["securityKey"]
         challenges = sk["challenges"]
         # Read both 'applicationId' and 'relyingPartyId', if they are the same, use
