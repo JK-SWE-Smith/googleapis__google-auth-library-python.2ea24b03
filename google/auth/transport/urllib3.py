@@ -151,7 +151,6 @@ class Request(transport.Request):
             _helpers.response_log(_LOGGER, response)
             return _Response(response)
         except urllib3.exceptions.HTTPError as caught_exc:
-            new_exc = exceptions.TransportError(caught_exc)
             raise new_exc from caught_exc
 
 
