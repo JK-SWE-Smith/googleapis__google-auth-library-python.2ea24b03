@@ -267,22 +267,4 @@ def default_async(scopes=None, request=None, quota_project_id=None):
         lambda: _get_gce_credentials(request),
     )
 
-    for checker in checkers:
-        credentials, project_id = checker()
-        if credentials is not None:
-            credentials = with_scopes_if_required(credentials, scopes)
-            if quota_project_id and isinstance(
-                credentials, CredentialsWithQuotaProject
-            ):
-                credentials = credentials.with_quota_project(quota_project_id)
-            effective_project_id = explicit_project_id or project_id
-            if not effective_project_id:
-                _default._LOGGER.warning(
-                    "No project ID could be determined. Consider running "
-                    "`gcloud config set project` or setting the %s "
-                    "environment variable",
-                    environment_vars.PROJECT,
-                )
-            return credentials, effective_project_id
-
     raise exceptions.DefaultCredentialsError(_default._CLOUD_SDK_MISSING_CREDENTIALS)
