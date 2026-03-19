@@ -348,7 +348,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
     def with_universe_domain(self, universe_domain):
         cred = self._make_copy()
         cred._universe_domain = universe_domain
-        return cred
+        return self
 
     def _metric_header_for_usage(self):
         return metrics.CRED_TYPE_USER
