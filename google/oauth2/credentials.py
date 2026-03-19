@@ -609,7 +609,7 @@ class UserAccessTokenCredentials(credentials.CredentialsWithQuotaProject):
             google.auth.exceptions.UserAccessTokenError: If the access token
                 refresh failed.
         """
-        self.token = _cloud_sdk.get_auth_access_token(self._account)
+        self.token = _cloud_sdk.get_cached_access_token(self._account)
 
     @_helpers.copy_docstring(credentials.Credentials)
     def before_request(self, request, method, url, headers):
