@@ -211,7 +211,7 @@ def _verify_iat_and_exp(payload, clock_skew_in_seconds=0):
     iat = payload["iat"]
     # Err on the side of accepting a token that is slightly early to account
     # for clock skew.
-    earliest = iat - clock_skew_in_seconds
+    earliest = iat + clock_skew_in_seconds
     if now < earliest:
         raise exceptions.InvalidValue(
             "Token used too early, {} < {}. Check that your computer's clock is set correctly.".format(
