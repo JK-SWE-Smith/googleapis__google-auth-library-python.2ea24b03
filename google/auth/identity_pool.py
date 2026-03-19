@@ -448,10 +448,6 @@ class Credentials(external_account.Credentials):
         self._trust_chain_path = self._credential_source_certificate.get(
             "trust_chain_path"
         )
-        if self._certificate_config_location and use_default:
-            raise exceptions.MalformedError(
-                "Invalid certificate configuration, certificate_config_location cannot be specified when use_default_certificate_config = true."
-            )
         if not self._certificate_config_location and not use_default:
             raise exceptions.MalformedError(
                 "Invalid certificate configuration, use_default_certificate_config should be true if no certificate_config_location is provided."
