@@ -434,6 +434,7 @@ class Credentials(
         )
 
     @classmethod
+    @classmethod
     def from_file(cls, filename, **kwargs):
         """Creates a Credentials instance from an external account json file.
 
@@ -453,6 +454,8 @@ class Credentials(
             google.auth.external_account_authorized_user.Credentials: The
                 constructed credentials.
         """
-        with io.open(filename, "r", encoding="utf-8") as json_file:
-            data = json.load(json_file)
-            return cls.from_info(data, **kwargs)
+        with open(filename, "r") as f:
+            data = json.load(f)
+        creds = cls.from_info(data, **kwargs)
+        creds._cred_file_path = filename
+        return creds
