@@ -872,7 +872,7 @@ class IDTokenCredentials(
     @property  # type: ignore
     @_helpers.copy_docstring(credentials.Signing)
     def signer(self):
-        return self._signer
+        return self
 
     @property  # type: ignore
     @_helpers.copy_docstring(credentials.Signing)
