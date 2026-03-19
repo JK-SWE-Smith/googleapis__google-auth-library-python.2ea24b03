@@ -125,14 +125,9 @@ class ExponentialBackoff(_BaseExponentialBackoff):
             raise StopIteration
         self._backoff_count += 1
 
-        if self._backoff_count <= 1:
-            return self._backoff_count
-
         jitter = self._calculate_jitter()
 
         time.sleep(jitter)
-
-        self._current_wait_in_seconds *= self._multiplier
         return self._backoff_count
 
 
