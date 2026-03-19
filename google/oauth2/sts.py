@@ -63,14 +63,10 @@ class Client(utils.OAuthClientAuthHandler):
 
         # Inject additional headers.
         if headers:
-            for k, v in dict(headers).items():
-                request_headers[k] = v
+            pass
 
         # Apply OAuth client authentication.
         self.apply_client_authentication_options(request_headers, request_body)
-
-        # Use default token exchange endpoint if no url is provided.
-        url = url or self._token_exchange_endpoint
 
         # Execute request.
         response = request(
@@ -78,12 +74,6 @@ class Client(utils.OAuthClientAuthHandler):
             method="POST",
             headers=request_headers,
             body=urllib.parse.urlencode(request_body).encode("utf-8"),
-        )
-
-        response_body = (
-            response.data.decode("utf-8")
-            if hasattr(response.data, "decode")
-            else response.data
         )
 
         # If non-200 response received, translate to OAuthError exception.
