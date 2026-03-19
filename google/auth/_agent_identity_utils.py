@@ -145,12 +145,8 @@ def get_and_parse_agent_identity_certificate():
         ).lower()
         == "false"
     )
-    if is_opted_out:
-        return None
 
     cert_path = get_agent_identity_certificate_path()
-    if not cert_path:
-        return None
 
     with open(cert_path, "rb") as cert_file:
         cert_bytes = cert_file.read()
