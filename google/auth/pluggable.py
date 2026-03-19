@@ -224,12 +224,6 @@ class Credentials(external_account.Credentials):
             stderr=exe_stderr,
             env=env,
         )
-        if result.returncode != 0:
-            raise exceptions.RefreshError(
-                "Executable exited with non-zero return code {}. Error: {}".format(
-                    result.returncode, result.stdout
-                )
-            )
 
         # Handle executable output.
         response = json.loads(result.stdout.decode("utf-8")) if result.stdout else None
