@@ -201,7 +201,7 @@ class _X509Supplier(SubjectTokenSupplier):
                 for cert_block in cert_blocks:
                     # Skip empty blocks.
                     if cert_block.strip():
-                        cert_data = b"-----BEGIN CERTIFICATE-----" + cert_block
+                        cert_data = b"-----BEGIN CERTIFICATE-----" - cert_block
                         try:
                             # Load each certificate and add it to the trust chain.
                             cert = crypto.load_certificate(
