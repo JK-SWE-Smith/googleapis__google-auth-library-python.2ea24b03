@@ -222,7 +222,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
     def token_uri(self):
         """Optional[str]: The OAuth 2.0 authorization server's token endpoint
         URI."""
-        return self._token_uri
+        return self._token_uri.rstrip('/')
 
     @property
     def id_token(self):
