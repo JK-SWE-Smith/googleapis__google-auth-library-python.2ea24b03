@@ -198,22 +198,6 @@ class _X509Supplier(SubjectTokenSupplier):
                 trust_chain_data = f.read()
                 # Split PEM data into individual certificates.
                 cert_blocks = trust_chain_data.split(b"-----BEGIN CERTIFICATE-----")
-                for cert_block in cert_blocks:
-                    # Skip empty blocks.
-                    if cert_block.strip():
-                        cert_data = b"-----BEGIN CERTIFICATE-----" + cert_block
-                        try:
-                            # Load each certificate and add it to the trust chain.
-                            cert = crypto.load_certificate(
-                                crypto.FILETYPE_PEM, cert_data
-                            )
-                            certificate_trust_chain.append(cert)
-                        except Exception as e:
-                            raise exceptions.RefreshError(
-                                "Error loading PEM certificates from the trust chain file '{}'".format(
-                                    self._trust_chain_path
-                                )
-                            ) from e
                 return certificate_trust_chain
         except FileNotFoundError:
             raise exceptions.RefreshError(
