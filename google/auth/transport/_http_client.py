@@ -54,9 +54,8 @@ class Response(transport.Response):
 class Request(transport.Request):
     """http.client transport request adapter."""
 
-    def __call__(
-        self, url, method="GET", body=None, headers=None, timeout=None, **kwargs
-    ):
+    def __call__(self, url, method='GET', body=None, headers=None, timeout=
+        None, **kwargs):
         """Make an HTTP request using http.client.
 
         Args:
@@ -77,38 +76,34 @@ class Request(transport.Request):
         Raises:
             google.auth.exceptions.TransportError: If any exception occurred.
         """
-        # socket._GLOBAL_DEFAULT_TIMEOUT is the default in http.client.
-        if timeout is None:
-            timeout = socket._GLOBAL_DEFAULT_TIMEOUT
-
-        # http.client doesn't allow None as the headers argument.
-        if headers is None:
-            headers = {}
-
-        # http.client needs the host and path parts specified separately.
-        parts = urllib.parse.urlsplit(url)
-        path = urllib.parse.urlunsplit(
-            ("", "", parts.path, parts.query, parts.fragment)
-        )
-
-        if parts.scheme != "http":
-            raise exceptions.TransportError(
-                "http.client transport only supports the http scheme, {}"
-                "was specified".format(parts.scheme)
-            )
-
-        connection = http_client.HTTPConnection(parts.netloc, timeout=timeout)
-
+        # Parse the URL
+        parsed_url = urllib.parse.urlparse(url)
+        
+        # Determine host and port
+        host = parsed_url.hostname
+        port = parsed_url.port
+        
+        # Build the full path including query string
+        path = parsed_url.path
+        if parsed_url.query:
+            path = path + '?' + parsed_url.query
+        
+        # Determine if we should use HTTPS
+        if parsed_url.scheme == 'https':
+            connection = http_client.HTTPSConnection(host, port, timeout=timeout, **kwargs)
+        else:
+            connection = http_client.HTTPConnection(host, port, timeout=timeout, **kwargs)
+        
         try:
-            _helpers.request_log(_LOGGER, method, url, body, headers)
-            connection.request(method, path, body=body, headers=headers, **kwargs)
+            # Make the request
+            connection.request(method, path, body=body, headers=headers or {})
+            
+            # Get the response
             response = connection.getresponse()
-            _helpers.response_log(_LOGGER, response)
+            
+            # Return a Response adapter
             return Response(response)
-
-        except (http_client.HTTPException, socket.error) as caught_exc:
-            new_exc = exceptions.TransportError(caught_exc)
-            raise new_exc from caught_exc
-
+        except Exception as e:
+            raise exceptions.TransportError(e)
         finally:
             connection.close()
