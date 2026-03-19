@@ -278,39 +278,6 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
             account credentials.
     """
 
-    def __init__(
-        self,
-        credentials,
-        http=None,
-        refresh_status_codes=transport.DEFAULT_REFRESH_STATUS_CODES,
-        max_refresh_attempts=transport.DEFAULT_MAX_REFRESH_ATTEMPTS,
-        default_host=None,
-    ):
-        if http is None:
-            self.http = _make_default_http()
-            self._has_user_provided_http = False
-        else:
-            self.http = http
-            self._has_user_provided_http = True
-
-        self.credentials = credentials
-        self._refresh_status_codes = refresh_status_codes
-        self._max_refresh_attempts = max_refresh_attempts
-        self._default_host = default_host
-        # Request instance used by internal methods (for example,
-        # credentials.refresh).
-        self._request = Request(self.http)
-        self._is_mtls = False
-
-        # https://google.aip.dev/auth/4111
-        # Attempt to use self-signed JWTs when a service account is used.
-        if isinstance(self.credentials, service_account.Credentials):
-            self.credentials._create_self_signed_jwt(
-                "https://{}/".format(self._default_host) if self._default_host else None
-            )
-
-        super(AuthorizedHttp, self).__init__()
-
     def configure_mtls_channel(self, client_cert_callback=None):
         """Configures mutual TLS channel using the given client_cert_callback or
         application default SSL credentials. The behavior is controlled by
@@ -336,11 +303,6 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
                 creation failed for any reason.
         """
         use_client_cert = transport._mtls_helper.check_use_client_cert()
-        if not use_client_cert:
-            self._is_mtls = False
-            return False
-        else:
-            self._is_mtls = True
         try:
             import OpenSSL
         except ImportError as caught_exc:
@@ -364,12 +326,6 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
         ) as caught_exc:
             new_exc = exceptions.MutualTLSChannelError(caught_exc)
             raise new_exc from caught_exc
-
-        if self._has_user_provided_http:
-            self._has_user_provided_http = False
-            warnings.warn(
-                "`http` provided in the constructor is overwritten", UserWarning
-            )
 
         return found_cert_key
 
@@ -486,8 +442,3 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
     def headers(self):
         """Proxy to ``self.http``."""
         return self.http.headers
-
-    @headers.setter
-    def headers(self, value):
-        """Proxy to ``self.http``."""
-        self.http.headers = value
