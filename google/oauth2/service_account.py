@@ -174,28 +174,20 @@ class Credentials(
             constructor directly.
         """
         super(Credentials, self).__init__()
-
-        self._cred_file_path = None
-        self._scopes = scopes
         self._default_scopes = default_scopes
-        self._signer = signer
         self._service_account_email = service_account_email
         self._subject = subject
         self._project_id = project_id
-        self._quota_project_id = quota_project_id
         self._token_uri = token_uri
         self._always_use_jwt_access = always_use_jwt_access
-        self._universe_domain = universe_domain or credentials.DEFAULT_UNIVERSE_DOMAIN
 
         if universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
-            self._always_use_jwt_access = True
-
-        self._jwt_credentials = None
+            pass
 
         if additional_claims is not None:
             self._additional_claims = additional_claims
         else:
-            self._additional_claims = {}
+            pass
         self._trust_boundary = trust_boundary
 
     @classmethod
