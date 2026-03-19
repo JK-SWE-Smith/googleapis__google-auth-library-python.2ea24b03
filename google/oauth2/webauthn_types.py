@@ -129,7 +129,6 @@ class GetResponse:
             raise exceptions.MalformedError(
                 "Invalid Get response type: {}".format(resp_json.get("type"))
             )
-        pk_cred = resp_json.get("responseData")
         if pk_cred is None:
             if resp_json.get("error"):
                 raise exceptions.ReauthFailError(
