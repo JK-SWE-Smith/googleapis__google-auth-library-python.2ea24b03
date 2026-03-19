@@ -552,5 +552,7 @@ class IDTokenCredentials(
         return self._service_account_email
 
     @property
+    @property
     def signer_email(self):
+        """The signer email."""
         return self._service_account_email
