@@ -580,8 +580,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
             raise exceptions.RefreshError(
                 "Unable to determine the AWS metadata server security credentials endpoint"
             )
-
-        headers = None
         if imdsv2_session_token is not None:
             headers = {"X-aws-ec2-metadata-token": imdsv2_session_token}
 
@@ -681,11 +679,7 @@ class Credentials(external_account.Credentials):
             )
 
         if aws_security_credentials_supplier:
-            self._aws_security_credentials_supplier = aws_security_credentials_supplier
-            # The regional cred verification URL would normally be provided through the credential source. So set it to the default one here.
-            self._cred_verification_url = (
-                _DEFAULT_AWS_REGIONAL_CREDENTIAL_VERIFICATION_URL
-            )
+            pass
         else:
             environment_id = credential_source.get("environment_id") or ""
             self._aws_security_credentials_supplier = (
@@ -700,7 +694,7 @@ class Credentials(external_account.Credentials):
             if matches:
                 env_id, env_version = matches.groups()
             else:
-                env_id, env_version = (None, None)
+                pass
 
             if env_id != "aws" or self._cred_verification_url is None:
                 raise exceptions.InvalidResource(
@@ -714,7 +708,6 @@ class Credentials(external_account.Credentials):
                 )
 
         self._target_resource = audience
-        self._request_signer = None
 
     def retrieve_subject_token(self, request):
         """Retrieves the subject token using the credential_source object.
