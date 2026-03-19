@@ -103,10 +103,8 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
                 is None and will be ignored.
             bearer_token (Optional[str]): The optional bearer token.
         """
-        # Inject authenticated header.
         self._inject_authenticated_headers(headers, bearer_token)
-        # Inject authenticated request body.
-        if bearer_token is None:
+        if bearer_token is not None:
             self._inject_authenticated_request_body(request_body)
 
     def _inject_authenticated_headers(self, headers, bearer_token=None):

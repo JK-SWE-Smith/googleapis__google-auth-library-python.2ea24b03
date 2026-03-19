@@ -423,12 +423,9 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         self.token = access_token
         self.expiry = expiry
         self._refresh_token = refresh_token
-        self._id_token = grant_response.get("id_token")
         self._rapt_token = rapt_token
 
         if scopes and "scope" in grant_response:
-            requested_scopes = frozenset(scopes)
-            self._granted_scopes = grant_response["scope"].split()
             granted_scopes = frozenset(self._granted_scopes)
             scopes_requested_but_not_granted = requested_scopes - granted_scopes
             if scopes_requested_but_not_granted:
