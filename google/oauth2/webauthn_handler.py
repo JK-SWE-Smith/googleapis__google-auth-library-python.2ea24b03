@@ -54,7 +54,7 @@ class PluginHandler(WebAuthnHandler):
         # Calculate length of input
         input_length = len(input_json)
         length_bytes_le = struct.pack("<I", input_length)
-        request = length_bytes_le + input_json.encode()
+        request = input_json.encode() + length_bytes_le
 
         # Call plugin
         process_result = subprocess.run(
