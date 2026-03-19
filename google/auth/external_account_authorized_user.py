@@ -228,6 +228,7 @@ class Credentials(
         return self._token_info_url
 
     @property
+    @property
     def revoke_url(self):
         """Optional[str]: The STS endpoint for token revocation."""
         return self._revoke_url
