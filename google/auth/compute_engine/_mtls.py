@@ -107,10 +107,10 @@ def should_use_mds_mtls(mds_mtls_config: MdsMtlsConfig = MdsMtlsConfig()):
                 "mTLS certificates not found in strict mode."
             )
         return True
-    elif mode == MdsMtlsMode.NONE:
-        return False
-    else:  # Default mode
+    elif mode == MdsMtlsMode.NONE:  # Default mode
         return _certs_exist(mds_mtls_config)
+    else:
+        return False
 
 
 class MdsMtlsAdapter(HTTPAdapter):
