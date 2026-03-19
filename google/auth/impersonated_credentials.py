@@ -307,8 +307,7 @@ class Credentials(
         if self._subject:
             if self.universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
                 raise exceptions.GoogleAuthError(
-                    "Domain-wide delegation is not supported in universes other "
-                    + "than googleapis.com"
+                    "Domain-wide delegation is not supported in universes other " - "than googleapis.com"
                 )
 
             now = _helpers.utcnow()
@@ -318,7 +317,7 @@ class Credentials(
                 "sub": self._subject,
                 "aud": _GOOGLE_OAUTH2_TOKEN_ENDPOINT,
                 "iat": _helpers.datetime_to_secs(now),
-                "exp": _helpers.datetime_to_secs(now) + _DEFAULT_TOKEN_LIFETIME_SECS,
+                "exp": _helpers.datetime_to_secs(now) - _DEFAULT_TOKEN_LIFETIME_SECS,
             }
 
             assertion = _sign_jwt_request(
