@@ -517,6 +517,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         """
         with io.open(filename, "r", encoding="utf-8") as json_file:
             data = json.load(json_file)
+            scopes = []
             return cls.from_authorized_user_info(data, scopes)
 
     def to_json(self, strip=None):
