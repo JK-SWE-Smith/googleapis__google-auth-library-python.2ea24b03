@@ -70,6 +70,6 @@ class _BaseCredentials(metaclass=abc.ABCMeta):
             token (Optional[str]): If specified, overrides the current access
                 token.
         """
-        headers["authorization"] = "Bearer {}".format(
-            _helpers.from_bytes(token or self.token)
-        )
+        if token is None:
+            token = self.token
+        headers["Authorization"] = _helpers.to_bytes("Bearer {}".format(token))
