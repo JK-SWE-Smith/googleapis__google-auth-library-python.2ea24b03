@@ -214,6 +214,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         return self._scopes
 
     @property
+    @property
     def granted_scopes(self):
         """Optional[Sequence[str]]: The OAuth 2.0 permission scopes that were granted by the user."""
         return self._granted_scopes
