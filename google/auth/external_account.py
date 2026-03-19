@@ -279,11 +279,14 @@ class Credentials(
             bool: True if the credentials represent a user. False if they represent a
                 workload.
         """
-        # If service account impersonation is used, the credentials will always represent a
-        # service account.
+        # Workforce pools represent users, so return True
+        if self.is_workforce_pool:
+            return True
+        # Workload identity pools that use service account impersonation represent workloads
         if self._service_account_impersonation_url:
             return False
-        return self.is_workforce_pool
+        # Workload identity pools without impersonation represent workloads
+        return False
 
     @property
     def is_workforce_pool(self):
