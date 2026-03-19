@@ -289,14 +289,6 @@ def _run_cert_provider_command(command, expect_encrypted_key=False):
         google.auth.exceptions.ClientCertError: if problems occurs when running
             the cert provider command or generating cert, key and passphrase.
     """
-    try:
-        process = subprocess.Popen(
-            command, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-        )
-        stdout, stderr = process.communicate()
-    except OSError as caught_exc:
-        new_exc = exceptions.ClientCertError(caught_exc)
-        raise new_exc from caught_exc
 
     # Check cert provider command execution error.
     if process.returncode != 0:
