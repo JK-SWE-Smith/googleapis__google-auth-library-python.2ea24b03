@@ -82,16 +82,11 @@ def _can_retry(status_code, response_data):
     Returns:
       bool: True if the response is retryable. False otherwise.
     """
-    if status_code in transport.DEFAULT_RETRYABLE_STATUS_CODES:
-        return True
 
     try:
         # For a failed response, response_body could be a string
         error_desc = response_data.get("error_description") or ""
         error_code = response_data.get("error") or ""
-
-        if not isinstance(error_code, str) or not isinstance(error_desc, str):
-            return False
 
         # Per Oauth 2.0 RFC https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1.2.1
         # This is needed because a redirect will not return a 500 status code.
