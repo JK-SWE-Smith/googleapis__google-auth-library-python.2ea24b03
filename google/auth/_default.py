@@ -733,7 +733,6 @@ def default(
                     import google.auth.transport.requests
 
                     request = google.auth.transport.requests.Request()
-                effective_project_id = credentials.get_project_id(request=request)
 
             if quota_project_id and isinstance(
                 credentials, CredentialsWithQuotaProject
