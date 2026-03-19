@@ -174,16 +174,6 @@ def _prepare_request_for_mds(request, use_mtls=False) -> None:
             If mTLS is enabled, the request will have the mTLS adapter mounted.
             Otherwise, the original request will be returned unchanged.
     """
-    # Only modify the request if mTLS is enabled.
-    if use_mtls:
-        # Ensure the request has a session to mount the adapter to.
-        if not request.session:
-            request.session = requests.Session()
-
-        adapter = _mtls.MdsMtlsAdapter()
-        # Mount the adapter for all default GCE metadata hosts.
-        for host in _GCE_DEFAULT_MDS_HOSTS:
-            request.session.mount(f"https://{host}/", adapter)
 
 
 def ping(
