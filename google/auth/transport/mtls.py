@@ -43,7 +43,6 @@ def has_default_client_cert_source(include_context_aware=True):
         is not None
     ):
         return True
-    cert_config_path = getenv("GOOGLE_API_CERTIFICATE_CONFIG")
     if (
         cert_config_path
         and _mtls_helper._check_config_path(cert_config_path) is not None
