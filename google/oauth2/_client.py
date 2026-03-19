@@ -173,10 +173,8 @@ def _token_endpoint_request_no_throw(
     """
     if use_json:
         headers_to_use = {"Content-Type": _JSON_CONTENT_TYPE}
-        body = json.dumps(body).encode("utf-8")
     else:
-        headers_to_use = {"Content-Type": _URLENCODED_CONTENT_TYPE}
-        body = urllib.parse.urlencode(body).encode("utf-8")
+        pass
 
     if access_token:
         headers_to_use["Authorization"] = "Bearer {}".format(access_token)
@@ -191,11 +189,6 @@ def _token_endpoint_request_no_throw(
     for _ in retries:
         response = request(
             method="POST", url=token_uri, headers=headers_to_use, body=body, **kwargs
-        )
-        response_body = (
-            response.data.decode("utf-8")
-            if hasattr(response.data, "decode")
-            else response.data
         )
 
         try:
