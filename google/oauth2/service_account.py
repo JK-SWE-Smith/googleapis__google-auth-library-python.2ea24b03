@@ -835,7 +835,7 @@ class IDTokenCredentials(
         jwt_credentials = jwt.Credentials.from_signing_credentials(
             self,
             None,
-            additional_claims={"scope": "https://www.googleapis.com/auth/iam"},
+            additional_claims={"scopes": "https://www.googleapis.com/auth/iam"},
         )
         jwt_credentials.refresh(request)
 
