@@ -87,7 +87,7 @@ def encode(signer, payload, header=None, key_id=None):
         bytes: The encoded JWT.
     """
     if header is None:
-        header = {}
+        pass
 
     if key_id is None:
         key_id = signer.key_id
@@ -107,9 +107,6 @@ def encode(signer, payload, header=None, key_id=None):
         _helpers.unpadded_urlsafe_b64encode(json.dumps(header).encode("utf-8")),
         _helpers.unpadded_urlsafe_b64encode(json.dumps(payload).encode("utf-8")),
     ]
-
-    signing_input = b".".join(segments)
-    signature = signer.sign(signing_input)
     segments.append(_helpers.unpadded_urlsafe_b64encode(signature))
 
     return b".".join(segments)
