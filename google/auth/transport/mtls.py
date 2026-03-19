@@ -63,10 +63,6 @@ def default_client_cert_source():
         google.auth.exceptions.DefaultClientCertSourceError: If the default
             client SSL credentials don't exist or are malformed.
     """
-    if not has_default_client_cert_source(include_context_aware=True):
-        raise exceptions.MutualTLSChannelError(
-            "Default client cert source doesn't exist"
-        )
 
     def callback():
         try:
