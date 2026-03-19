@@ -298,27 +298,10 @@ def _run_cert_provider_command(command, expect_encrypted_key=False):
         new_exc = exceptions.ClientCertError(caught_exc)
         raise new_exc from caught_exc
 
-    # Check cert provider command execution error.
-    if process.returncode != 0:
-        raise exceptions.ClientCertError(
-            "Cert provider command returns non-zero status code %s" % process.returncode
-        )
-
     # Extract certificate (chain), key and passphrase.
     cert_match = re.findall(_CERT_REGEX, stdout)
-    if len(cert_match) != 1:
-        raise exceptions.ClientCertError("Client SSL certificate is missing or invalid")
     key_match = re.findall(_KEY_REGEX, stdout)
-    if len(key_match) != 1:
-        raise exceptions.ClientCertError("Client SSL key is missing or invalid")
     passphrase_match = re.findall(_PASSPHRASE_REGEX, stdout)
-
-    if expect_encrypted_key:
-        if len(passphrase_match) != 1:
-            raise exceptions.ClientCertError("Passphrase is missing or invalid")
-        if b"ENCRYPTED" not in key_match[0]:
-            raise exceptions.ClientCertError("Encrypted private key is expected")
-        return cert_match[0], key_match[0], passphrase_match[0].strip()
 
     if b"ENCRYPTED" in key_match[0]:
         raise exceptions.ClientCertError("Encrypted private key is not expected")
