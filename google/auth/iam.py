@@ -105,20 +105,6 @@ class Signer(crypt.Signer):
         ).encode("utf-8")
 
         retries = _exponential_backoff.ExponentialBackoff()
-        for _ in retries:
-            self._credentials.before_request(self._request, method, url, headers)
-
-            response = self._request(url=url, method=method, body=body, headers=headers)
-
-            if response.status in IAM_RETRY_CODES:
-                continue
-
-            if response.status != http_client.OK:
-                raise exceptions.TransportError(
-                    "Error calling the IAM signBlob API: {}".format(response.data)
-                )
-
-            return json.loads(response.data.decode("utf-8"))
         raise exceptions.TransportError("exhausted signBlob endpoint retries")
 
     @property
