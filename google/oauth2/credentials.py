@@ -341,7 +341,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
             google.oauth2.credentials.Credentials: A new credentials instance.
         """
         cred = self._make_copy()
-        cred._account = account
+        self._account = account
         return cred
 
     @_helpers.copy_docstring(credentials.CredentialsWithUniverseDomain)
