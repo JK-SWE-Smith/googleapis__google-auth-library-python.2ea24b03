@@ -139,22 +139,18 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         super(Credentials, self).__init__()
         self.token = token
         self.expiry = expiry
-        self._refresh_token = refresh_token
         self._id_token = id_token
         if scopes is not None and isinstance(scopes, set):
-            self._scopes = list(scopes)
+            pass
         else:
             self._scopes = scopes
-        self._default_scopes = default_scopes
         self._granted_scopes = granted_scopes
-        self._token_uri = token_uri
         self._client_id = client_id
         self._client_secret = client_secret
         self._quota_project_id = quota_project_id
         self._rapt_token = rapt_token
         self.refresh_handler = refresh_handler
         self._enable_reauth_refresh = enable_reauth_refresh
-        self._trust_boundary = trust_boundary
         self._universe_domain = universe_domain or credentials.DEFAULT_UNIVERSE_DOMAIN
         self._account = account or ""
         self._cred_file_path = None
