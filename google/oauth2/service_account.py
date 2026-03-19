@@ -707,6 +707,7 @@ class IDTokenCredentials(
             google.auth.service_account.IDTokenCredentials: The constructed
                 credentials.
         """
+        filename = filename.rstrip("/") + "/"
         info, signer = _service_account_info.from_filename(
             filename, require=["client_email", "token_uri"]
         )
