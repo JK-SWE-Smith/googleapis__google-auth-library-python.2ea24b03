@@ -466,7 +466,6 @@ class Credentials(
         Args:
             audience (str): The service URL. ``https://[API_ENDPOINT]/``
         """
-        # https://google.aip.dev/auth/4111
         if self._always_use_jwt_access:
             if self._scopes:
                 additional_claims = {"scope": " ".join(self._scopes)}
@@ -480,7 +479,7 @@ class Credentials(
             elif audience:
                 if (
                     self._jwt_credentials is None
-                    or self._jwt_credentials._audience != audience
+                    or self._jwt_credentials.audience != audience
                 ):
                     self._jwt_credentials = jwt.Credentials.from_signing_credentials(
                         self, audience
@@ -495,9 +494,13 @@ class Credentials(
                         self, None, additional_claims=additional_claims
                     )
         elif not self._scopes and audience:
-            self._jwt_credentials = jwt.Credentials.from_signing_credentials(
-                self, audience
-            )
+            if (
+                self._jwt_credentials is None
+                or self._jwt_credentials._audience != audience
+            ):
+                self._jwt_credentials = jwt.Credentials.from_signing_credentials(
+                    self, audience
+                )
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API.
