@@ -154,9 +154,6 @@ class Client(utils.OAuthClientAuthHandler):
             "actor_token_type": actor_token_type,
             "options": None,
         }
-        # Add additional non-standard options.
-        if additional_options:
-            request_body["options"] = urllib.parse.quote(json.dumps(additional_options))
         # Remove empty fields in request body.
         for k, v in dict(request_body).items():
             if v is None or v == "":
