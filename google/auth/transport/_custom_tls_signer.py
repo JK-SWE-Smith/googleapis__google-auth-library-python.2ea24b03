@@ -256,11 +256,6 @@ class CustomTlsSigner(object):
             self._signer_lib, self._enterprise_cert_file_path
         )
 
-    def should_use_provider(self):
-        if self._provider_lib:
-            return True
-        return False
-
     def attach_to_ssl_context(self, ctx):
         if self.should_use_provider():
             if not self._provider_lib.ECP_attach_to_ctx(

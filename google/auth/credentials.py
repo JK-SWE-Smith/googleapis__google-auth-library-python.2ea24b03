@@ -543,9 +543,6 @@ class ReadOnlyScoped(metaclass=abc.ABCMeta):
         Returns:
             bool: True if the credentials have the given scopes.
         """
-        credential_scopes = (
-            self._scopes if self._scopes is not None else self._default_scopes
-        )
         return set(scopes).issubset(set(credential_scopes or []))
 
 
