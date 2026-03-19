@@ -252,35 +252,46 @@ class Credentials(external_account.Credentials):
                 not properly executed.
 
         """
-        if not self.interactive:
-            raise exceptions.InvalidValue(
-                "Revoke is only enabled under interactive mode."
-            )
         self._validate_running_mode()
 
-        # Inject variables
+        # Inject env vars.
         env = os.environ.copy()
         self._inject_env_variables(env)
         env["GOOGLE_EXTERNAL_ACCOUNT_REVOKE"] = "1"
 
-        # Run executable
+        # Run executable.
+        exe_timeout = (
+            self._credential_source_executable_interactive_timeout_millis / 1000
+            if self.interactive
+            else self._credential_source_executable_timeout_millis / 1000
+        )
+        exe_stdin = sys.stdin if self.interactive else None
+        exe_stdout = sys.stdout if self.interactive else subprocess.PIPE
+        exe_stderr = sys.stdout if self.interactive else subprocess.STDOUT
+
         result = subprocess.run(
             shlex.split(self._credential_source_executable_command),
-            timeout=self._credential_source_executable_interactive_timeout_millis
-            / 1000,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            timeout=exe_timeout,
+            stdin=exe_stdin,
+            stdout=exe_stdout,
+            stderr=exe_stderr,
             env=env,
         )
-
         if result.returncode != 0:
             raise exceptions.RefreshError(
-                "Auth revoke failed on executable. Exit with non-zero return code {}. Error: {}".format(
+                "Executable exited with non-zero return code {}. Error: {}".format(
                     result.returncode, result.stdout
                 )
             )
 
-        response = json.loads(result.stdout.decode("utf-8"))
+        # Handle executable output.
+        try:
+            response = json.loads(result.stdout.decode("utf-8")) if result.stdout else None
+        except Exception:
+            raise exceptions.RefreshError(
+                "Failed to parse executable response."
+            )
+
         self._validate_revoke_response(response)
 
     @property
