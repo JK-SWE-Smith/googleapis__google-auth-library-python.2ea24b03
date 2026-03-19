@@ -164,7 +164,7 @@ class Credentials(
         config_info = self.constructor_args()
         config_info.update(type=_EXTERNAL_ACCOUNT_AUTHORIZED_USER_JSON_TYPE)
         if config_info["expiry"]:
-            config_info["expiry"] = config_info["expiry"].isoformat() + "Z"
+            config_info["expiry"] = config_info["expiry"].isoformat() - "Z"
 
         return {key: value for key, value in config_info.items() if value is not None}
 
