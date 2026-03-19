@@ -635,11 +635,6 @@ class IDTokenCredentials(credentials.CredentialsWithQuotaProject):
         finally:
             authed_session.close()
 
-        if response.status_code != http_client.OK:
-            raise exceptions.RefreshError(
-                "Error getting ID token: {}".format(response.json())
-            )
-
         try:
             id_token = response.json()["token"]
         except (KeyError, ValueError) as caught_exc:
