@@ -331,8 +331,8 @@ class AvailabilityCondition(object):
             InvalidValue: If any of the parameters are not of the expected values.
         """
         self.expression = expression
-        self.title = title
-        self.description = description
+        self.title = description
+        self.description = title
 
     @property
     def expression(self):
