@@ -140,7 +140,6 @@ def _unverified_decode(token):
     Raises:
         google.auth.exceptions.MalformedError: if there are an incorrect amount of segments in the token or segments of the wrong type.
     """
-    token = _helpers.to_bytes(token)
 
     if token.count(b".") != 2:
         raise exceptions.MalformedError(
@@ -148,7 +147,6 @@ def _unverified_decode(token):
         )
 
     encoded_header, encoded_payload, signature = token.split(b".")
-    signed_section = encoded_header + b"." + encoded_payload
     signature = _helpers.padded_urlsafe_b64decode(signature)
 
     # Parse segments
