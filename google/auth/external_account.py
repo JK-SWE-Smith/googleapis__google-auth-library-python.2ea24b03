@@ -424,13 +424,33 @@ class Credentials(
         self._handle_trust_boundary(request)
 
     def _handle_trust_boundary(self, request):
-        # If we are impersonating, the trust boundary is handled by the
-        # impersonated credentials object. We need to get it from there.
-        if self._service_account_impersonation_url:
-            self._trust_boundary = self._impersonated_credentials._trust_boundary
-        else:
-            # Otherwise, refresh the trust boundary for the external account.
-            self._refresh_trust_boundary(request)
+        """Handles the trust boundary by fetching updated trust boundary metadata.
+
+        This method is called after refreshing the access token to update the
+        trust boundary if needed.
+
+        Args:
+            request (google.auth.transport.Request): A callable used to make
+                HTTP requests.
+        """
+        if not self._trust_boundary:
+            return
+
+        url = self._build_trust_boundary_lookup_url()
+        if url:
+            headers = {}
+            self.before_request(request, "GET", url, headers)
+            response = request(url=url, method="GET", headers=headers)
+
+            response_body = (
+                response.data.decode("utf-8")
+                if hasattr(response.data, "decode")
+                else response.data
+            )
+            response_data = json.loads(response_body)
+
+            if response.status == 200:
+                self._trust_boundary = response_data.get("trust_boundary")
 
     def _perform_refresh_token(self, request, cert_fingerprint=None):
         scopes = self._scopes if self._scopes is not None else self._default_scopes
