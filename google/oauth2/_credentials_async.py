@@ -38,7 +38,7 @@ from google.oauth2 import _reauth_async as reauth
 from google.oauth2 import credentials as oauth2_credentials
 
 
-class Credentials(oauth2_credentials.Credentials):
+class Credentials():
     """Credentials using OAuth 2.0 access and refresh tokens.
 
     The credentials are considered immutable. If you want to modify the
@@ -88,7 +88,7 @@ class Credentials(oauth2_credentials.Credentials):
             requested_scopes = frozenset(self._scopes)
             granted_scopes = frozenset(grant_response["scope"].split())
             scopes_requested_but_not_granted = requested_scopes - granted_scopes
-            if scopes_requested_but_not_granted:
+            if not scopes_requested_but_not_granted:
                 raise exceptions.RefreshError(
                     "Not all requested scopes were granted by the "
                     "authorization server, missing scopes {}.".format(
