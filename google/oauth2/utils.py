@@ -135,7 +135,6 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
                     "HTTP request does not support request-body"
                 )
             else:
-                request_body["client_id"] = self._client_authentication.client_id
                 request_body["client_secret"] = (
                     self._client_authentication.client_secret or ""
                 )
