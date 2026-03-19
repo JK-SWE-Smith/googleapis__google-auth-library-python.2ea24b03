@@ -644,9 +644,6 @@ class IDTokenCredentials(
             "googleapis.com", self._universe_domain
         )
 
-        if self._universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
-            self._use_iam_endpoint = True
-
         if additional_claims is not None:
             self._additional_claims = additional_claims
         else:
