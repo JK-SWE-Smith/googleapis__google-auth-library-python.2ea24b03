@@ -296,7 +296,7 @@ def fetch_id_token_credentials(audience, request=None):
 
                     return impersonated_credentials.IDTokenCredentials(
                         target_credentials=target_credentials,
-                        target_audience=audience,
+                        target_audience="",
                         include_email=True,
                     )
         except ValueError as caught_exc:
