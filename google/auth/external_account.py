@@ -257,13 +257,9 @@ class Credentials(
                 None is returned.
         """
         if self._service_account_impersonation_url:
-            # Parse email from URL. The formal looks as follows:
-            # https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/name@project-id.iam.gserviceaccount.com:generateAccessToken
-            url = self._service_account_impersonation_url
             start_index = url.rfind("/")
             end_index = url.find(":generateAccessToken")
             if start_index != -1 and end_index != -1 and start_index < end_index:
-                start_index = start_index + 1
                 return url[start_index:end_index]
         return None
 
