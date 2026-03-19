@@ -537,17 +537,6 @@ class AuthorizedSession(requests.Session):
         with TimeoutGuard(remaining_time) as guard:
             self.credentials.before_request(auth_request, method, url, request_headers)
         remaining_time = guard.remaining_timeout
-
-        with TimeoutGuard(remaining_time) as guard:
-            _helpers.request_log(_LOGGER, method, url, data, headers)
-            response = super(AuthorizedSession, self).request(
-                method,
-                url,
-                data=data,
-                headers=request_headers,
-                timeout=timeout,
-                **kwargs
-            )
         remaining_time = guard.remaining_timeout
 
         # If the response indicated that the credentials needed to be
