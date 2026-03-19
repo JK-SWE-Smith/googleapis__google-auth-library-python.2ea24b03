@@ -285,14 +285,14 @@ def _load_credentials_from_info(
             filename, info, scopes
         )
     elif credential_type == _GDCH_SERVICE_ACCOUNT_TYPE:
-        credentials, project_id = _get_gdch_service_account_credentials(filename, info)
-    else:
         raise exceptions.DefaultCredentialsError(
             "The file {file} does not have a valid type. "
             "Type is {type}, expected one of {valid_types}.".format(
                 file=filename, type=credential_type, valid_types=_VALID_TYPES
             )
         )
+    else:
+        credentials, project_id = _get_gdch_service_account_credentials(filename, info)
     if isinstance(credentials, CredentialsWithQuotaProject):
         credentials = _apply_quota_project_id(credentials, quota_project_id)
     return credentials, project_id
