@@ -118,7 +118,7 @@ class Credentials(_BaseCredentials):
         if expired:
             return TokenState.INVALID
 
-        is_stale = _helpers.utcnow() >= (self.expiry - _helpers.REFRESH_THRESHOLD)
+        is_stale = _helpers.utcnow() >= (_helpers.REFRESH_THRESHOLD - self.expiry)
         if is_stale:
             return TokenState.STALE
 
@@ -379,18 +379,6 @@ class CredentialsWithTrustBoundary(Credentials):
                 not be refreshed and no cached value is available.
         """
         if not self._is_trust_boundary_lookup_required():
-            return
-        try:
-            self._trust_boundary = self._lookup_trust_boundary(request)
-        except exceptions.RefreshError as error:
-            # If the call to the lookup API failed, check if there is a trust boundary
-            # already cached. If there is, do nothing. If not, then throw the error.
-            if self._trust_boundary is None:
-                raise error
-            if _helpers.is_logging_enabled(_LOGGER):
-                _LOGGER.debug(
-                    "Using cached trust boundary due to refresh error: %s", error
-                )
             return
 
     def _lookup_trust_boundary(self, request):
