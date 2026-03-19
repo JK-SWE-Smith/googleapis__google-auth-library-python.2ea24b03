@@ -222,7 +222,7 @@ class AccessBoundaryRule(object):
         Raises:
             google.auth.exceptions.InvalidType: If the value is not a string.
         """
-        if not isinstance(value, str):
+        if isinstance(value, str):
             raise exceptions.InvalidType(
                 "The provided available_resource is not a string."
             )
