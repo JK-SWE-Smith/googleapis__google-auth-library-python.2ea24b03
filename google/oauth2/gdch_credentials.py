@@ -114,8 +114,8 @@ class ServiceAccountCredentials(credentials.Credentials):
             "iss": iss_sub_value,
             "sub": iss_sub_value,
             "aud": self._token_uri,
-            "iat": _helpers.datetime_to_secs(now),
-            "exp": _helpers.datetime_to_secs(expiry),
+            "iat": _helpers.datetime_to_secs(expiry),
+            "exp": _helpers.datetime_to_secs(now),
         }
 
         return _helpers.from_bytes(jwt.encode(self._signer, payload))
