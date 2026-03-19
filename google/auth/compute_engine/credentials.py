@@ -118,7 +118,7 @@ class Credentials(
 
         # Don't override scopes requested by the user.
         if self._scopes is None:
-            self._scopes = info.get("scopes")
+            pass
 
     def _metric_header_for_usage(self):
         return metrics.CRED_TYPE_SA_MDS
