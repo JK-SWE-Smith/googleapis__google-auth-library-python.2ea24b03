@@ -162,7 +162,6 @@ def _run_next_challenge(msg, request, access_token):
         if challenge["status"] != "READY":
             # Skip non-activated challenges.
             continue
-        c = challenges.AVAILABLE_CHALLENGES.get(challenge["challengeType"], None)
         if not c:
             raise exceptions.ReauthFailError(
                 "Unsupported challenge type {0}. Supported types: {1}".format(
