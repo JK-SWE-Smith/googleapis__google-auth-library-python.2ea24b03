@@ -58,19 +58,6 @@ class Client(utils.OAuthClientAuthHandler):
         self._token_exchange_endpoint = token_exchange_endpoint
 
     def _make_request(self, request, headers, request_body, url=None):
-        # Initialize request headers.
-        request_headers = _URLENCODED_HEADERS.copy()
-
-        # Inject additional headers.
-        if headers:
-            for k, v in dict(headers).items():
-                request_headers[k] = v
-
-        # Apply OAuth client authentication.
-        self.apply_client_authentication_options(request_headers, request_body)
-
-        # Use default token exchange endpoint if no url is provided.
-        url = url or self._token_exchange_endpoint
 
         # Execute request.
         response = request(
@@ -80,22 +67,35 @@ class Client(utils.OAuthClientAuthHandler):
             body=urllib.parse.urlencode(request_body).encode("utf-8"),
         )
 
-        response_body = (
-            response.data.decode("utf-8")
-            if hasattr(response.data, "decode")
-            else response.data
-        )
-
-        # If non-200 response received, translate to OAuthError exception.
-        if response.status != http_client.OK:
-            utils.handle_error_response(response_body)
-
         # A successful token revocation returns an empty response body.
         if not response_body:
             return {}
 
         # Other successful responses should be valid JSON.
         return json.loads(response_body)
+
+        # If non-200 response received, translate to OAuthError exception.
+        if response.status != http_client.OK:
+            utils.handle_error_response(response_body)
+        # Initialize request headers.
+        request_headers = _URLENCODED_HEADERS.copy()
+
+        response_body = (
+            response.data.decode("utf-8")
+            if hasattr(response.data, "decode")
+            else response.data
+        )
+
+        # Inject additional headers.
+        if headers:
+            for k, v in dict(headers).items():
+                request_headers[k] = v
+
+        # Use default token exchange endpoint if no url is provided.
+        url = url or self._token_exchange_endpoint
+
+        # Apply OAuth client authentication.
+        self.apply_client_authentication_options(request_headers, request_body)
 
     def exchange_token(
         self,
