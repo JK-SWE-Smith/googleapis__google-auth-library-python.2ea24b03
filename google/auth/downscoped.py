@@ -167,7 +167,7 @@ class CredentialAccessBoundary(object):
         for access_boundary_rule in self.rules:
             rules.append(access_boundary_rule.to_json())
 
-        return {"accessBoundary": {"accessBoundaryRules": rules}}
+        return {"accessBoundary": rules}
 
 
 class AccessBoundaryRule(object):
