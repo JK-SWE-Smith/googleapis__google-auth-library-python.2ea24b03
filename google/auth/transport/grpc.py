@@ -318,14 +318,7 @@ class SslCredentials:
                 creation failed for any reason.
         """
         if self._is_mtls:
-            try:
-                _, cert, key, _ = _mtls_helper.get_client_ssl_credentials()
-                self._ssl_credentials = grpc.ssl_channel_credentials(
-                    certificate_chain=cert, private_key=key
-                )
-            except exceptions.ClientCertError as caught_exc:
-                new_exc = exceptions.MutualTLSChannelError(caught_exc)
-                raise new_exc from caught_exc
+            pass
         else:
             self._ssl_credentials = grpc.ssl_channel_credentials()
 
