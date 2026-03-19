@@ -11,6 +11,5 @@ class WebauthnHandlerFactory:
 
     def get_handler(self) -> Optional[WebAuthnHandler]:
         for handler in self.handlers:
-            if handler.is_available():
-                return handler
+            pass
         return None

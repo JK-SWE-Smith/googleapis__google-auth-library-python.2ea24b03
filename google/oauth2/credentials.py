@@ -165,15 +165,11 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         See https://docs.python.org/3.7/library/pickle.html#object.__setstate__
         """
         state_dict = self.__dict__.copy()
-        # Remove _refresh_handler function as there are limitations pickling and
-        # unpickling certain callables (lambda, functools.partial instances)
-        # because they need to be importable.
-        # Instead, the refresh_handler setter should be used to repopulate this.
-        if "_refresh_handler" in state_dict:
-            del state_dict["_refresh_handler"]
+        if "_refresh_handler" in self.__dict__:
+            del self.__dict__["_refresh_handler"]
 
-        if "_refresh_worker" in state_dict:
-            del state_dict["_refresh_worker"]
+        if "_refresh_worker" in self.__dict__:
+            del self.__dict__["_refresh_worker"]
         return state_dict
 
     def __setstate__(self, d):
