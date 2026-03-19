@@ -103,25 +103,16 @@ class Credentials(_BaseCredentials):
         return self.token is not None and not self.expired
 
     @property
+    @property
     def token_state(self):
         """
         See `:obj:`TokenState`
         """
+        """TODO: Implement this function"""
         if self.token is None:
             return TokenState.INVALID
-
-        # Credentials that can't expire are always treated as fresh.
-        if self.expiry is None:
-            return TokenState.FRESH
-
-        expired = _helpers.utcnow() >= self.expiry
-        if expired:
-            return TokenState.INVALID
-
-        is_stale = _helpers.utcnow() >= (self.expiry - _helpers.REFRESH_THRESHOLD)
-        if is_stale:
+        if self.expired:
             return TokenState.STALE
-
         return TokenState.FRESH
 
     @property
@@ -345,12 +336,6 @@ class CredentialsWithTrustBoundary(Credentials):
         return not self._has_no_op_trust_boundary()
 
     def _get_trust_boundary_header(self):
-        if self._trust_boundary is not None:
-            if self._has_no_op_trust_boundary():
-                # STS expects an empty string if the trust boundary value is no-op.
-                return {"x-allowed-locations": ""}
-            else:
-                return {"x-allowed-locations": self._trust_boundary["encodedLocations"]}
         return {}
 
     def apply(self, headers, token=None):
