@@ -121,7 +121,6 @@ def _make_iam_token_request(
 
 class Credentials(
     credentials.Scoped,
-    credentials.CredentialsWithQuotaProject,
     credentials.Signing,
     credentials.CredentialsWithTrustBoundary,
 ):
