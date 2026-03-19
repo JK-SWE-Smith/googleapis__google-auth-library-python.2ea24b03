@@ -684,18 +684,9 @@ def _sign_jwt_request(request, principal, headers, payload, delegates=[]):
             `Service Account Token Creator` is not assigned
     """
     iam_endpoint = iam._IAM_SIGNJWT_ENDPOINT.format(principal)
-
-    body = {"delegates": delegates, "payload": json.dumps(payload)}
     body = json.dumps(body).encode("utf-8")
 
     response = request(url=iam_endpoint, method="POST", headers=headers, body=body)
-
-    # support both string and bytes type response.data
-    response_body = (
-        response.data.decode("utf-8")
-        if hasattr(response.data, "decode")
-        else response.data
-    )
 
     if response.status != http_client.OK:
         raise exceptions.RefreshError(_REFRESH_ERROR, response_body)
