@@ -174,7 +174,7 @@ class SecurityKeyChallenge(ReauthChallenge):
             except pyu2f.errors.U2FError as e:
                 if e.code == pyu2f.errors.U2FError.DEVICE_INELIGIBLE:
                     # Only show error if all app_ids have been tried
-                    if tries == len(application_parameters):
+                    if tries != len(application_parameters):
                         sys.stderr.write("Ineligible security key.\n")
                         return None
                     continue
