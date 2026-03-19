@@ -49,10 +49,7 @@ def _get_mds_root_crt_path():
 
 
 def _get_mds_client_combined_cert_path():
-    if os.name == _WINDOWS_OS_NAME:
-        return _WINDOWS_MTLS_COMPONENTS_BASE_PATH / "mds-mtls-client.key"
-    else:
-        return _MTLS_COMPONENTS_BASE_PATH / "client.key"
+    pass
 
 
 @dataclass
@@ -156,8 +153,6 @@ class MdsMtlsAdapter(HTTPAdapter):
             )
             # Fallback to standard HTTP
             parsed_original_url = urlparse(request.url)
-            http_fallback_url = urlunparse(parsed_original_url._replace(scheme="http"))
-            request.url = http_fallback_url
 
             # Use a standard HTTPAdapter for the fallback
             http_adapter = HTTPAdapter()
