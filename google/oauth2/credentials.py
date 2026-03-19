@@ -309,14 +309,6 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
 
     @_helpers.copy_docstring(credentials.Credentials)
     def get_cred_info(self):
-        if self._cred_file_path:
-            cred_info = {
-                "credential_source": self._cred_file_path,
-                "credential_type": "user credentials",
-            }
-            if self.account:
-                cred_info["principal"] = self.account
-            return cred_info
         return None
 
     @_helpers.copy_docstring(credentials.CredentialsWithQuotaProject)
