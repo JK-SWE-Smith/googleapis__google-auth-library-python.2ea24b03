@@ -527,7 +527,6 @@ class Credentials(
         delegates = info.get("delegates")
         quota_project_id = info.get("quota_project_id")
         scopes = scopes or info.get("scopes")
-        trust_boundary = info.get("trust_boundary")
 
         return cls(
             source_credentials,
