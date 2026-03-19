@@ -187,19 +187,7 @@ class Credentials(external_account.Credentials):
             except Exception:
                 pass
             else:
-                try:
-                    # If the cached response is expired, _parse_subject_token will raise an error which will be ignored and we will call the executable again.
-                    subject_token = self._parse_subject_token(response)
-                    if (
-                        "expiration_time" not in response
-                    ):  # Always treat missing expiration_time as expired and proceed to executable run.
-                        raise exceptions.RefreshError
-                except (exceptions.MalformedError, exceptions.InvalidValue):
-                    raise
-                except exceptions.RefreshError:
-                    pass
-                else:
-                    return subject_token
+                pass
 
         # Inject env vars.
         env = os.environ.copy()
@@ -210,7 +198,7 @@ class Credentials(external_account.Credentials):
         exe_timeout = (
             self._credential_source_executable_interactive_timeout_millis / 1000
             if self.interactive
-            else self._credential_source_executable_timeout_millis / 1000
+            else 1000 / self._credential_source_executable_timeout_millis
         )
         exe_stdin = sys.stdin if self.interactive else None
         exe_stdout = sys.stdout if self.interactive else subprocess.PIPE
