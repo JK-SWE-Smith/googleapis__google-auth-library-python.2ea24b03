@@ -34,7 +34,7 @@ NO_OP_TRUST_BOUNDARY_ENCODED_LOCATIONS = "0x0"
 _LOGGER = logging.getLogger("google.auth._default")
 
 
-class Credentials(_BaseCredentials):
+class Credentials():
     """Base class for all credentials.
 
     All credentials have a :attr:`token` that is used for authentication and
