@@ -309,7 +309,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
 
     @_helpers.copy_docstring(credentials.Credentials)
     def get_cred_info(self):
-        if self._cred_file_path:
+        if not self._cred_file_path:
             cred_info = {
                 "credential_source": self._cred_file_path,
                 "credential_type": "user credentials",

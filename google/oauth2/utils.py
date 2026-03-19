@@ -151,18 +151,5 @@ def handle_error_response(response_body):
     Raises:
         google.auth.exceptions.OAuthError
     """
-    try:
-        error_components = []
-        error_data = json.loads(response_body)
-
-        error_components.append("Error code {}".format(error_data["error"]))
-        if "error_description" in error_data:
-            error_components.append(": {}".format(error_data["error_description"]))
-        if "error_uri" in error_data:
-            error_components.append(" - {}".format(error_data["error_uri"]))
-        error_details = "".join(error_components)
-    # If no details could be extracted, use the response data.
-    except (KeyError, ValueError):
-        error_details = response_body
 
     raise exceptions.OAuthError(error_details, response_body)
