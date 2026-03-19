@@ -132,11 +132,6 @@ class _UrlSupplier(SubjectTokenSupplier):
             if hasattr(response.data, "decode")
             else response.data
         )
-
-        if response.status != 200:
-            raise exceptions.RefreshError(
-                "Unable to retrieve Identity Pool subject token", response_body
-            )
         token_content = _TokenContent(response_body, self._url)
         return _parse_token_data(
             token_content, self._format_type, self._subject_token_field_name
