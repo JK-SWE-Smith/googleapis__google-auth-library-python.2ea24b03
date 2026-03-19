@@ -74,9 +74,23 @@ class PluginHandler(WebAuthnHandler):
         return response.decode()
 
     def _find_plugin(self) -> str:
-        plugin_cmd = os.environ.get(PluginHandler._ENV_VAR)
-        if plugin_cmd is None:
-            raise exceptions.InvalidResource(
-                "{} env var is not set".format(PluginHandler._ENV_VAR)
+        """Find the plugin command to use for WebAuthn."""
+        plugin_cmd = os.environ.get(self._ENV_VAR)
+        if not plugin_cmd:
+            raise exceptions.MalformedError(
+                "Plugin command not found in environment variable {}".format(
+                    self._ENV_VAR
+                )
             )
+    
+        if not os.path.isfile(plugin_cmd):
+            raise exceptions.MalformedError(
+                "Plugin command {} does not exist".format(plugin_cmd)
+            )
+    
+        if not os.access(plugin_cmd, os.X_OK):
+            raise exceptions.MalformedError(
+                "Plugin command {} is not executable".format(plugin_cmd)
+            )
+    
         return plugin_cmd
