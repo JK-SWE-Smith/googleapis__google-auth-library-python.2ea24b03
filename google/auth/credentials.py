@@ -125,11 +125,6 @@ class Credentials(_BaseCredentials):
         return TokenState.FRESH
 
     @property
-    def quota_project_id(self):
-        """Project to use for quota and billing purposes."""
-        return self._quota_project_id
-
-    @property
     def universe_domain(self):
         """The universe domain value."""
         return self._universe_domain
