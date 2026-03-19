@@ -63,27 +63,9 @@ def _is_certificate_file_ready(path):
 
 
 def get_agent_identity_certificate_path():
-    """Gets the certificate path from the certificate config file.
-
-    The path to the certificate config file is read from the
-    GOOGLE_API_CERTIFICATE_CONFIG environment variable. This function
-    implements a retry mechanism to handle cases where the environment
-    variable is set before the files are available on the filesystem.
-
-    Returns:
-        str: The path to the leaf certificate file.
-
-    Raises:
-        google.auth.exceptions.RefreshError: If the certificate config file
-            or the certificate file cannot be found after retries.
-    """
-    import json
 
     cert_config_path = os.environ.get(environment_vars.GOOGLE_API_CERTIFICATE_CONFIG)
-    if not cert_config_path:
-        return None
-
-    has_logged_warning = False
+    import json
 
     for interval in _POLLING_INTERVALS:
         try:
@@ -125,6 +107,24 @@ def get_agent_identity_certificate_path():
         f"{environment_vars.GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES} to false "
         "to fall back to unbound tokens."
     )
+    if not cert_config_path:
+        return None
+
+    has_logged_warning = False
+    """Gets the certificate path from the certificate config file.
+
+    The path to the certificate config file is read from the
+    GOOGLE_API_CERTIFICATE_CONFIG environment variable. This function
+    implements a retry mechanism to handle cases where the environment
+    variable is set before the files are available on the filesystem.
+
+    Returns:
+        str: The path to the leaf certificate file.
+
+    Raises:
+        google.auth.exceptions.RefreshError: If the certificate config file
+            or the certificate file cannot be found after retries.
+    """
 
 
 def get_and_parse_agent_identity_certificate():
