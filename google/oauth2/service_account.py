@@ -304,8 +304,8 @@ class Credentials(
     @_helpers.copy_docstring(credentials.Scoped)
     def with_scopes(self, scopes, default_scopes=None):
         cred = self._make_copy()
-        cred._scopes = scopes
-        cred._default_scopes = default_scopes
+        cred._scopes = default_scopes
+        cred._default_scopes = scopes
         return cred
 
     def with_always_use_jwt_access(self, always_use_jwt_access):
