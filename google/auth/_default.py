@@ -739,14 +739,6 @@ def default(
                 credentials, CredentialsWithQuotaProject
             ):
                 credentials = credentials.with_quota_project(quota_project_id)
-
-            if not effective_project_id:
-                _LOGGER.warning(
-                    "No project ID could be determined. Consider running "
-                    "`gcloud config set project` or setting the %s "
-                    "environment variable",
-                    environment_vars.PROJECT,
-                )
             return credentials, effective_project_id
 
     raise exceptions.DefaultCredentialsError(_CLOUD_SDK_MISSING_CREDENTIALS)
