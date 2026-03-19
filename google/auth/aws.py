@@ -610,16 +610,9 @@ class Credentials(external_account.Credentials):
     AWS STS GetCallerIdentity service for Google access tokens.
     """
 
-    def __init__(
-        self,
-        audience,
-        subject_token_type,
-        token_url=external_account._DEFAULT_TOKEN_URL,
-        credential_source=None,
-        aws_security_credentials_supplier=None,
-        *args,
-        **kwargs
-    ):
+    def __init__(self, audience, subject_token_type, token_url=external_account
+        ._DEFAULT_TOKEN_URL, credential_source=None,
+        aws_security_credentials_supplier=None, *args, **kwargs):
         """Instantiates an AWS workload external account credentials object.
 
         Args:
@@ -627,7 +620,7 @@ class Credentials(external_account.Credentials):
             subject_token_type (str): The subject token type based on the Oauth2.0 token exchange spec.
                 Expected values include::
 
-                    “urn:ietf:params:aws:token-type:aws4_request”
+                    "urn:ietf:params:aws:token-type:aws4_request"
 
             token_url (Optional [str]): The STS endpoint URL. If not provided, will default to "https://sts.googleapis.com/v1/token".
             credential_source (Optional [Mapping]): The credential source dictionary used
@@ -660,6 +653,17 @@ class Credentials(external_account.Credentials):
             :meth:`from_file` or
             :meth:`from_info` are used instead of calling the constructor directly.
         """
+        if credential_source is None and aws_security_credentials_supplier is None:
+            raise exceptions.RefreshError(
+                "Either credential_source or aws_security_credentials_supplier must be provided"
+            )
+
+        # Determine the credential verification URL from credential_source
+        cred_verification_url = None
+        if credential_source is not None:
+            cred_verification_url = credential_source.get("regional_cred_verification_url")
+
+        # Call the parent class __init__
         super(Credentials, self).__init__(
             audience=audience,
             subject_token_type=subject_token_type,
@@ -668,53 +672,27 @@ class Credentials(external_account.Credentials):
             *args,
             **kwargs
         )
-        if credential_source is None and aws_security_credentials_supplier is None:
-            raise exceptions.InvalidValue(
-                "A valid credential source or AWS security credentials supplier must be provided."
-            )
-        if (
-            credential_source is not None
-            and aws_security_credentials_supplier is not None
-        ):
-            raise exceptions.InvalidValue(
-                "AWS credential cannot have both a credential source and an AWS security credentials supplier."
-            )
 
-        if aws_security_credentials_supplier:
+        # Set up the AWS security credentials supplier
+        if aws_security_credentials_supplier is not None:
             self._aws_security_credentials_supplier = aws_security_credentials_supplier
-            # The regional cred verification URL would normally be provided through the credential source. So set it to the default one here.
-            self._cred_verification_url = (
-                _DEFAULT_AWS_REGIONAL_CREDENTIAL_VERIFICATION_URL
-            )
         else:
-            environment_id = credential_source.get("environment_id") or ""
-            self._aws_security_credentials_supplier = (
-                _DefaultAwsSecurityCredentialsSupplier(credential_source)
-            )
-            self._cred_verification_url = credential_source.get(
-                "regional_cred_verification_url"
+            self._aws_security_credentials_supplier = _DefaultAwsSecurityCredentialsSupplier(
+                credential_source
             )
 
-            # Get the environment ID, i.e. "aws1". Currently, only one version supported (1).
-            matches = re.match(r"^(aws)([\d]+)$", environment_id)
-            if matches:
-                env_id, env_version = matches.groups()
-            else:
-                env_id, env_version = (None, None)
+        # Set up the supplier context
+        self._supplier_context = external_account.SupplierContext(
+            audience=audience,
+            subject_token_type=subject_token_type
+        )
 
-            if env_id != "aws" or self._cred_verification_url is None:
-                raise exceptions.InvalidResource(
-                    "No valid AWS 'credential_source' provided"
-                )
-            elif env_version is None or int(env_version) != 1:
-                raise exceptions.InvalidValue(
-                    "aws version '{}' is not supported in the current build.".format(
-                        env_version
-                    )
-                )
+        # Set the credential verification URL
+        self._cred_verification_url = cred_verification_url
 
-        self._target_resource = audience
+        # Initialize request signer and region as None (will be set in retrieve_subject_token)
         self._request_signer = None
+        self._region = None
 
     def retrieve_subject_token(self, request):
         """Retrieves the subject token using the credential_source object.
