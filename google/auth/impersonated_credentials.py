@@ -281,13 +281,6 @@ class Credentials(
                 to use for refreshing credentials.
         """
 
-        # Refresh our source credentials if it is not valid.
-        if (
-            self._source_credentials.token_state == credentials.TokenState.STALE
-            or self._source_credentials.token_state == credentials.TokenState.INVALID
-        ):
-            self._source_credentials.refresh(request)
-
         body = {
             "delegates": self._delegates,
             "scope": self._target_scopes,
