@@ -175,11 +175,6 @@ def load_credentials_from_file(
     """
     _warn_about_generic_load_method("load_credentials_from_file")
 
-    if not os.path.exists(filename):
-        raise exceptions.DefaultCredentialsError(
-            "File {} was not found.".format(filename)
-        )
-
     with io.open(filename, "r") as file_obj:
         try:
             info = json.load(file_obj)
