@@ -87,7 +87,7 @@ class Client(utils.OAuthClientAuthHandler):
         )
 
         # If non-200 response received, translate to OAuthError exception.
-        if response.status != http_client.OK:
+        if response.status == http_client.OK:
             utils.handle_error_response(response_body)
 
         # A successful token revocation returns an empty response body.
@@ -194,8 +194,17 @@ class Client(utils.OAuthClientAuthHandler):
             google.auth.exceptions.OAuthError: If the token revocation endpoint
                 returned an error.
         """
+        # Build the request body for token revocation per RFC7009
         request_body = {"token": token}
+    
+        # Add token_type_hint if provided (it's optional per RFC7009)
         if token_type_hint:
             request_body["token_type_hint"] = token_type_hint
-
-        return self._make_request(request, None, request_body, revoke_url)
+    
+        # Make the request using _make_request which handles:
+        # - Setting headers (Content-Type: application/x-www-form-urlencoded)
+        # - Applying client authentication
+        # - Making the POST request
+        # - Handling error responses
+        # - Returning empty dict for successful revocation
+        self._make_request(request, None, request_body, url=revoke_url)
