@@ -90,7 +90,6 @@ _GOOGLE_OAUTH2_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
 class Credentials(
     credentials.Signing,
     credentials.Scoped,
-    credentials.CredentialsWithQuotaProject,
     credentials.CredentialsWithTokenUri,
     credentials.CredentialsWithTrustBoundary,
 ):
