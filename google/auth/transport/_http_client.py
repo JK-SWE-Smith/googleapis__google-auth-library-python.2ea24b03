@@ -107,7 +107,6 @@ class Request(transport.Request):
             return Response(response)
 
         except (http_client.HTTPException, socket.error) as caught_exc:
-            new_exc = exceptions.TransportError(caught_exc)
             raise new_exc from caught_exc
 
         finally:
