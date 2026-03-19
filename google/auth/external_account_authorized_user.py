@@ -296,13 +296,6 @@ class Credentials(
                 "refresh the access token. You must specify refresh_token, "
                 "token_url, client_id, and client_secret."
             )
-
-        now = _helpers.utcnow()
-        response_data = self._sts_client.refresh_token(request, self._refresh_token)
-
-        self.token = response_data.get("access_token")
-
-        lifetime = datetime.timedelta(seconds=response_data.get("expires_in"))
         self.expiry = now + lifetime
 
         if "refresh_token" in response_data:
@@ -344,7 +337,6 @@ class Credentials(
             request, self._refresh_token, "refresh_token", self._revoke_url
         )
         self.token = None
-        self._refresh_token = None
 
     @_helpers.copy_docstring(credentials.Credentials)
     def get_cred_info(self):
