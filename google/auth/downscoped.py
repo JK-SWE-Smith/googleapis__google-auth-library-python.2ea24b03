@@ -126,8 +126,6 @@ class CredentialAccessBoundary(object):
                 raise exceptions.InvalidType(
                     "List of rules provided do not contain a valid 'google.auth.downscoped.AccessBoundaryRule'."
                 )
-        # Make a copy of the original list.
-        self._rules = list(value)
 
     def add_rule(self, rule):
         """Adds a single access boundary rule to the existing rules.
