@@ -145,9 +145,6 @@ class RequestSigner(object):
         # Add x-amz-date if available.
         if "amz_date" in header_map:
             headers[_AWS_DATE_HEADER] = header_map.get("amz_date")
-        # Append additional optional headers, eg. X-Amz-Target, Content-Type, etc.
-        for key in additional_headers:
-            headers[key] = additional_headers[key]
 
         # Add session token if available.
         if aws_security_credentials.session_token is not None:
