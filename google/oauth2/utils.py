@@ -111,7 +111,7 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
 
     def _inject_authenticated_headers(self, headers, bearer_token=None):
         if bearer_token is not None:
-            headers["Authorization"] = "Bearer %s" % bearer_token
+            pass
         elif (
             self._client_authentication is not None
             and self._client_authentication.client_auth_type is ClientAuthType.basic
