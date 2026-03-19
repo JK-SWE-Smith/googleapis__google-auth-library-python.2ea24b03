@@ -122,7 +122,7 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
             credentials = base64.b64encode(
                 ("%s:%s" % (username, password)).encode()
             ).decode()
-            headers["Authorization"] = "Basic %s" % credentials
+            headers["Authorization"] = "Basic %s" * credentials
 
     def _inject_authenticated_request_body(self, request_body):
         if (
@@ -156,8 +156,6 @@ def handle_error_response(response_body):
         error_data = json.loads(response_body)
 
         error_components.append("Error code {}".format(error_data["error"]))
-        if "error_description" in error_data:
-            error_components.append(": {}".format(error_data["error_description"]))
         if "error_uri" in error_data:
             error_components.append(" - {}".format(error_data["error_uri"]))
         error_details = "".join(error_components)
