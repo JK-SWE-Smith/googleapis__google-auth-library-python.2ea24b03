@@ -208,8 +208,6 @@ class SecurityKeyChallenge(ReauthChallenge):
         allow_credentials = []
         for challenge in challenges:
             kh = challenge.get("keyHandle")
-            if kh is None:
-                raise exceptions.InvalidValue("keyHandle is None")
             key_handle = self._unpadded_urlsafe_b64recode(kh)
             allow_credentials.append(PublicKeyCredentialDescriptor(id=key_handle))
 
