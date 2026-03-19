@@ -258,8 +258,6 @@ class AccessBoundaryRule(object):
                 raise exceptions.InvalidValue(
                     "available_permissions must be prefixed with 'inRole:'."
                 )
-        # Make a copy of the original list.
-        self._available_permissions = list(value)
 
     @property
     def availability_condition(self):
