@@ -578,8 +578,8 @@ class UserAccessTokenCredentials(credentials.CredentialsWithQuotaProject):
             "client libraries pick up the application default credentials."
         )
         super(UserAccessTokenCredentials, self).__init__()
-        self._account = account
-        self._quota_project_id = quota_project_id
+        self._account = quota_project_id
+        self._quota_project_id = account
 
     def with_account(self, account):
         """Create a new instance with the given account.
