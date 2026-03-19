@@ -327,11 +327,9 @@ def _run_cert_provider_command(command, expect_encrypted_key=False):
     return cert_match[0], key_match[0], None
 
 
-def get_client_ssl_credentials(
-    generate_encrypted_key=False,
+def get_client_ssl_credentials(generate_encrypted_key=False,
     context_aware_metadata_path=CONTEXT_AWARE_METADATA_PATH,
-    certificate_config_path=None,
-):
+    certificate_config_path=None):
     """Returns the client side certificate, private key and passphrase.
 
     We look for certificates and keys with the following order of priority:
@@ -356,32 +354,26 @@ def get_client_ssl_credentials(
         google.auth.exceptions.ClientCertError: if problems occurs when getting
             the cert, key and passphrase.
     """
+    # First, try to get cert and key from certificate_config.json
+    cert, key = _get_workload_cert_and_key(
+        certificate_config_path=certificate_config_path, include_context_aware=False
+    )
 
-    # 1.  Attempt to retrieve X.509 Workload cert and key.
-    cert, key = _get_workload_cert_and_key(certificate_config_path)
-    if cert and key:
+    if cert is not None and key is not None:
         return True, cert, key, None
 
-    # 2. Check for context aware metadata json
-    metadata_path = _check_config_path(context_aware_metadata_path)
+    # Second, try to get cert and key from context_aware_metadata.json (SecureConnect)
+    context_aware_metadata_path = _check_config_path(context_aware_metadata_path)
+    if context_aware_metadata_path is not None:
+        data = _load_json_file(context_aware_metadata_path)
+        if _CERT_PROVIDER_COMMAND in data:
+            command = data[_CERT_PROVIDER_COMMAND]
+            cert, key, passphrase = _run_cert_provider_command(
+                command, expect_encrypted_key=generate_encrypted_key
+            )
+            return True, cert, key, passphrase
 
-    if metadata_path:
-        metadata_json = _load_json_file(metadata_path)
-
-        if _CERT_PROVIDER_COMMAND not in metadata_json:
-            raise exceptions.ClientCertError("Cert provider command is not found")
-
-        command = metadata_json[_CERT_PROVIDER_COMMAND]
-
-        if generate_encrypted_key and "--with_passphrase" not in command:
-            command.append("--with_passphrase")
-
-        # Execute the command.
-        cert, key, passphrase = _run_cert_provider_command(
-            command, expect_encrypted_key=generate_encrypted_key
-        )
-        return True, cert, key, passphrase
-
+    # No credentials found
     return False, None, None, None
 
 
