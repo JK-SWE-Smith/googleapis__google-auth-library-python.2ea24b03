@@ -252,10 +252,6 @@ class Credentials(external_account.Credentials):
                 not properly executed.
 
         """
-        if not self.interactive:
-            raise exceptions.InvalidValue(
-                "Revoke is only enabled under interactive mode."
-            )
         self._validate_running_mode()
 
         # Inject variables
