@@ -293,6 +293,10 @@ class CredentialsWithUniverseDomain(Credentials):
 class CredentialsWithTrustBoundary(Credentials):
     """Abstract base for credentials supporting ``with_trust_boundary`` factory"""
 
+    def __init__(self):
+        super(CredentialsWithTrustBoundary, self).__init__()
+        self._trust_boundary = None
+
     @abc.abstractmethod
     def _perform_refresh_token(self, request):
         """Refreshes the access token.
@@ -305,7 +309,7 @@ class CredentialsWithTrustBoundary(Credentials):
             google.auth.exceptions.RefreshError: If the credentials could
                 not be refreshed.
         """
-        raise NotImplementedError("_perform_refresh_token must be implemented")
+        raise NotImplementedError("Refresh must be implemented")
 
     def with_trust_boundary(self, trust_boundary):
         """Returns a copy of these credentials with a modified trust boundary.
@@ -319,7 +323,7 @@ class CredentialsWithTrustBoundary(Credentials):
         Returns:
             google.auth.credentials.Credentials: A new credentials instance.
         """
-        raise NotImplementedError("This credential does not support trust boundaries.")
+        raise NotImplementedError("This credential does not support trust boundary.")
 
     def _is_trust_boundary_lookup_required(self):
         """Checks if a trust boundary lookup is required.
@@ -331,40 +335,69 @@ class CredentialsWithTrustBoundary(Credentials):
         Returns:
             bool: True if a trust boundary lookup is required, False otherwise.
         """
-        # 1. Check if the feature is enabled via environment variable.
-        if not _helpers.get_bool_from_env(
-            environment_vars.GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED, default=False
-        ):
+        # Check if trust boundary feature is enabled via environment variable
+        trust_boundary_env = os.environ.get(
+            environment_vars.TRUST_BOUNDARY_ENABLED, ""
+        ).lower()
+        
+        if not trust_boundary_env or trust_boundary_env in ("0", "false", "no"):
             return False
-
-        # 2. Skip trust boundary flow for non-default universe domains.
+        
+        # Check if universe domain is supported (googleapis.com)
         if self.universe_domain != DEFAULT_UNIVERSE_DOMAIN:
             return False
-
-        # 3. Do not trigger refresh if credential has a cached no-op trust boundary.
-        return not self._has_no_op_trust_boundary()
+        
+        # Check if we already have a cached no-op trust boundary
+        if self._has_no_op_trust_boundary():
+            return False
+        
+        return True
 
     def _get_trust_boundary_header(self):
-        if self._trust_boundary is not None:
-            if self._has_no_op_trust_boundary():
-                # STS expects an empty string if the trust boundary value is no-op.
-                return {"x-allowed-locations": ""}
-            else:
-                return {"x-allowed-locations": self._trust_boundary["encodedLocations"]}
+        """Gets the trust boundary header to be included in requests.
+
+        Returns:
+            dict: A dictionary containing the trust boundary header, or empty dict
+                  if no trust boundary is set.
+        """
+        if self._trust_boundary is None:
+            return {}
+        
+        encoded_locations = self._trust_boundary.get("encodedLocations")
+        if encoded_locations:
+            return {environment_vars.TRUST_BOUNDARY_HEADER: encoded_locations}
+        
         return {}
 
     def apply(self, headers, token=None):
-        """Apply the token to the authentication header."""
-        super().apply(headers, token)
-        headers.update(self._get_trust_boundary_header())
+        """Apply the token to the authentication header.
+        
+        Args:
+            headers (Mapping): The HTTP request headers.
+            token (Optional[str]): If specified, overrides the current access token.
+        """
+        # Call parent apply to set the token
+        super(CredentialsWithTrustBoundary, self).apply(headers, token)
+        
+        # Add trust boundary header if available
+        tb_header = self._get_trust_boundary_header()
+        if tb_header:
+            headers.update(tb_header)
 
     def refresh(self, request):
         """Refreshes the access token and the trust boundary.
 
         This method calls the subclass's token refresh logic and then
         refreshes the trust boundary if applicable.
+
+        Args:
+            request (google.auth.transport.Request): The object used to make
+                HTTP requests.
         """
+        # Refresh the access token
         self._perform_refresh_token(request)
+        
+        # Refresh the trust boundary if needed
         self._refresh_trust_boundary(request)
 
     def _refresh_trust_boundary(self, request):
@@ -380,18 +413,14 @@ class CredentialsWithTrustBoundary(Credentials):
         """
         if not self._is_trust_boundary_lookup_required():
             return
+        
         try:
-            self._trust_boundary = self._lookup_trust_boundary(request)
-        except exceptions.RefreshError as error:
-            # If the call to the lookup API failed, check if there is a trust boundary
-            # already cached. If there is, do nothing. If not, then throw the error.
+            trust_boundary = self._lookup_trust_boundary(request)
+            self._trust_boundary = trust_boundary
+        except exceptions.RefreshError:
+            # If lookup fails and we don't have a cached value, re-raise
             if self._trust_boundary is None:
-                raise error
-            if _helpers.is_logging_enabled(_LOGGER):
-                _LOGGER.debug(
-                    "Using cached trust boundary due to refresh error: %s", error
-                )
-            return
+                raise
 
     def _lookup_trust_boundary(self, request):
         """Calls the trust boundary lookup API to refresh the trust boundary cache.
@@ -407,16 +436,24 @@ class CredentialsWithTrustBoundary(Credentials):
             google.auth.exceptions.RefreshError: If the trust boundary could not be
                 retrieved.
         """
-        from google.oauth2 import _client
-
         url = self._build_trust_boundary_lookup_url()
-        if not url:
-            raise exceptions.InvalidValue("Failed to build trust boundary lookup URL.")
-
-        headers = {}
-        self._apply(headers)
-        headers.update(self._get_trust_boundary_header())
-        return _client._lookup_trust_boundary(request, url, headers=headers)
+        
+        if url is None:
+            # If no URL is returned, skip the lookup
+            return None
+        
+        try:
+            response = request(url, "GET")
+            
+            if response.status != 200:
+                raise exceptions.RefreshError(
+                    f"Failed to retrieve trust boundary, status: {response.status}"
+                )
+            
+            return response.data
+            
+        except Exception as e:
+            raise exceptions.RefreshError(f"Failed to retrieve trust boundary: {e}")
 
     @abc.abstractmethod
     def _build_trust_boundary_lookup_url(self):
@@ -431,18 +468,30 @@ class CredentialsWithTrustBoundary(Credentials):
                  if lookup should be skipped (e.g., for non-applicable universe domains).
         """
         raise NotImplementedError(
-            "_build_trust_boundary_lookup_url must be implemented"
+            "Trust boundary lookup URL must be implemented"
         )
 
     def _has_no_op_trust_boundary(self):
-        # A no-op trust boundary is indicated by encodedLocations being "0x0".
-        # The "locations" list may or may not be present as an empty list.
+        """Checks if the current trust boundary is a no-op trust boundary.
+
+        A no-op trust boundary is one that doesn't impose any location restrictions,
+        typically indicated by having no locations or having the encoded locations
+        set to the no-op value.
+
+        Returns:
+            bool: True if the current trust boundary is a no-op, False otherwise.
+        """
         if self._trust_boundary is None:
             return False
-        return (
-            self._trust_boundary.get("encodedLocations")
-            == NO_OP_TRUST_BOUNDARY_ENCODED_LOCATIONS
-        )
+        
+        locations = self._trust_boundary.get("locations", [])
+        encoded_locations = self._trust_boundary.get("encodedLocations", "")
+        
+        # Check if it's a no-op trust boundary
+        if not locations and encoded_locations == NO_OP_TRUST_BOUNDARY_ENCODED_LOCATIONS:
+            return True
+        
+        return False
 
 
 class AnonymousCredentials(Credentials):
