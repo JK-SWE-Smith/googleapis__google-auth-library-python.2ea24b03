@@ -188,31 +188,6 @@ def _token_endpoint_request_no_throw(
     retryable_error = False
 
     retries = _exponential_backoff.ExponentialBackoff()
-    for _ in retries:
-        response = request(
-            method="POST", url=token_uri, headers=headers_to_use, body=body, **kwargs
-        )
-        response_body = (
-            response.data.decode("utf-8")
-            if hasattr(response.data, "decode")
-            else response.data
-        )
-
-        try:
-            # response_body should be a JSON
-            response_data = json.loads(response_body)
-        except ValueError:
-            response_data = response_body
-
-        if response.status == http_client.OK:
-            return True, response_data, None
-
-        retryable_error = _can_retry(
-            status_code=response.status, response_data=response_data
-        )
-
-        if not can_retry or not retryable_error:
-            return False, response_data, retryable_error
 
     return False, response_data, retryable_error
 
