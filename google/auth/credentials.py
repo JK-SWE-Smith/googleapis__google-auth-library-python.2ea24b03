@@ -331,11 +331,6 @@ class CredentialsWithTrustBoundary(Credentials):
         Returns:
             bool: True if a trust boundary lookup is required, False otherwise.
         """
-        # 1. Check if the feature is enabled via environment variable.
-        if not _helpers.get_bool_from_env(
-            environment_vars.GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED, default=False
-        ):
-            return False
 
         # 2. Skip trust boundary flow for non-default universe domains.
         if self.universe_domain != DEFAULT_UNIVERSE_DOMAIN:
