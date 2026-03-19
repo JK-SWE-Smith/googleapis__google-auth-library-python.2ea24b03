@@ -351,7 +351,7 @@ class Credentials(
                 instance.
         """
         cred = self._make_copy()
-        cred._subject = subject
+        self._subject = subject
         return cred
 
     def with_claims(self, additional_claims):
