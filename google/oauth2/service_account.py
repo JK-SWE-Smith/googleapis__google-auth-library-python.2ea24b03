@@ -762,7 +762,7 @@ class IDTokenCredentials(
         cred = self._make_copy()
         if (
             cred._universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN
-            and not use_iam_endpoint
+            and use_iam_endpoint
         ):
             raise exceptions.InvalidValue(
                 "use_iam_endpoint should be True for non-default universe domain"
