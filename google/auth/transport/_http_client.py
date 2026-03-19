@@ -34,21 +34,19 @@ class Response(transport.Response):
     """
 
     def __init__(self, response):
-        self._status = response.status
-        self._headers = {key.lower(): value for key, value in response.getheaders()}
-        self._data = response.read()
+        self._response = response
 
     @property
     def status(self):
-        return self._status
+        return self._response.status
 
     @property
     def headers(self):
-        return self._headers
+        return self._response.getheaders()
 
     @property
     def data(self):
-        return self._data
+        return self._response.read()
 
 
 class Request(transport.Request):
@@ -107,7 +105,6 @@ class Request(transport.Request):
             return Response(response)
 
         except (http_client.HTTPException, socket.error) as caught_exc:
-            new_exc = exceptions.TransportError(caught_exc)
             raise new_exc from caught_exc
 
         finally:
