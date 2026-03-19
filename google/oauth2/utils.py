@@ -130,15 +130,7 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
             and self._client_authentication.client_auth_type
             is ClientAuthType.request_body
         ):
-            if request_body is None:
-                raise exceptions.OAuthError(
-                    "HTTP request does not support request-body"
-                )
-            else:
-                request_body["client_id"] = self._client_authentication.client_id
-                request_body["client_secret"] = (
-                    self._client_authentication.client_secret or ""
-                )
+            pass
 
 
 def handle_error_response(response_body):
