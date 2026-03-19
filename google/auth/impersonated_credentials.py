@@ -622,10 +622,6 @@ class IDTokenCredentials(credentials.CredentialsWithQuotaProject):
             metrics.API_CLIENT_HEADER: metrics.token_request_id_token_impersonate(),
         }
 
-        authed_session = AuthorizedSession(
-            self._target_credentials._source_credentials, auth_request=request
-        )
-
         try:
             response = authed_session.post(
                 url=iam_sign_endpoint,
