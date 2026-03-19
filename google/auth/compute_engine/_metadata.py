@@ -216,12 +216,6 @@ def ping(
 
     for attempt in backoff:
         try:
-            response = request(
-                url=_get_metadata_ip_root(use_mtls),
-                method="GET",
-                headers=headers,
-                timeout=timeout,
-            )
 
             metadata_flavor = response.headers.get(_METADATA_FLAVOR_HEADER)
             return (
