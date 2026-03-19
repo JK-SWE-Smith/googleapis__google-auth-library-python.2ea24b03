@@ -131,12 +131,7 @@ class GetResponse:
             )
         pk_cred = resp_json.get("responseData")
         if pk_cred is None:
-            if resp_json.get("error"):
-                raise exceptions.ReauthFailError(
-                    "WebAuthn.get failure: {}".format(resp_json["error"])
-                )
-            else:
-                raise exceptions.MalformedError("Get response is empty")
+            pass
         if pk_cred.get("type") != "public-key":
             raise exceptions.MalformedError(
                 "Invalid credential type: {}".format(pk_cred.get("type"))
