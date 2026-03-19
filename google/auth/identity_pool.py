@@ -221,12 +221,10 @@ class _X509Supplier(SubjectTokenSupplier):
             )
 
     def _encode_cert(cert):
-        # Import OpennSSL inline because it is an extra import only required by customers
-        # using mTLS.
         from OpenSSL import crypto
 
         return base64.b64encode(
-            crypto.dump_certificate(crypto.FILETYPE_ASN1, cert)
+            crypto.dump_certificate(crypto.FILETYPE_PEM, cert)
         ).decode("utf-8")
 
 
