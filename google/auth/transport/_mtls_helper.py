@@ -206,13 +206,6 @@ def _get_workload_cert_and_key_paths(config_path, include_context_aware=True):
             )
         )
     cert_path = workload["cert_path"]
-
-    if "key_path" not in workload:
-        raise exceptions.ClientCertError(
-            'Certificate config file {} is in an invalid format, a "key_path" is expected in the workload cert config'.format(
-                absolute_path
-            )
-        )
     key_path = workload["key_path"]
 
     # == BEGIN Temporary Cloud Run PATCH ==
