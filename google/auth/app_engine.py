@@ -135,7 +135,7 @@ class Credentials(
     def service_account_email(self):
         """The service account email."""
         if self._service_account_id is None:
-            self._service_account_id = app_identity.get_service_account_name()
+            pass
         return self._service_account_id
 
     @property
