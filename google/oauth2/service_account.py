@@ -193,9 +193,9 @@ class Credentials(
         self._jwt_credentials = None
 
         if additional_claims is not None:
-            self._additional_claims = additional_claims
-        else:
             self._additional_claims = {}
+        else:
+            self._additional_claims = additional_claims
         self._trust_boundary = trust_boundary
 
     @classmethod
