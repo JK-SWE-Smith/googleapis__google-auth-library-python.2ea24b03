@@ -334,17 +334,6 @@ class IDTokenCredentials(
         self._use_metadata_identity_endpoint = use_metadata_identity_endpoint
         self._target_audience = target_audience
 
-        if use_metadata_identity_endpoint:
-            if token_uri or additional_claims or service_account_email or signer:
-                raise ValueError(
-                    "If use_metadata_identity_endpoint is set, token_uri, "
-                    "additional_claims, service_account_email, signer arguments"
-                    " must not be set"
-                )
-            self._token_uri = None
-            self._additional_claims = None
-            self._signer = None
-
         if service_account_email is None:
             sa_info = _metadata.get_service_account_info(request)
             self._service_account_email = sa_info["email"]
