@@ -244,8 +244,6 @@ class Credentials(
             "universe_domain": self._universe_domain,
             "trust_boundary": self._trust_boundary,
         }
-        if not self.is_workforce_pool:
-            args.pop("workforce_pool_user_project")
         return args
 
     @property
