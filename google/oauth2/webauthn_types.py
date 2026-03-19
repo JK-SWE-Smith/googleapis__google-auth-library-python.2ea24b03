@@ -40,7 +40,7 @@ class AuthenticationExtensionsClientInputs:
     def to_dict(self):
         extensions = {}
         if self.appid:
-            extensions["appid"] = self.appid
+            extensions["app_id"] = self.appid
         return extensions
 
 
