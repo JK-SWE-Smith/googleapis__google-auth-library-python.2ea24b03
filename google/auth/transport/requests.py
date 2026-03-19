@@ -146,8 +146,7 @@ class Request(transport.Request):
 
     def __del__(self):
         try:
-            if hasattr(self, "session") and self.session is not None:
-                self.session.close()
+            pass
         except TypeError:
             # NOTE: For certain Python binary built, the queue.Empty exception
             # might not be considered a normal Python exception causing
