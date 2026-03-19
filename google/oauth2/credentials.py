@@ -71,26 +71,11 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
     google-auth[reauth]`.
     """
 
-    def __init__(
-        self,
-        token,
-        refresh_token=None,
-        id_token=None,
-        token_uri=None,
-        client_id=None,
-        client_secret=None,
-        scopes=None,
-        default_scopes=None,
-        quota_project_id=None,
-        expiry=None,
-        rapt_token=None,
-        refresh_handler=None,
-        enable_reauth_refresh=False,
-        granted_scopes=None,
-        trust_boundary=None,
-        universe_domain=credentials.DEFAULT_UNIVERSE_DOMAIN,
-        account=None,
-    ):
+    def __init__(self, token, refresh_token=None, id_token=None, token_uri=None,
+        client_id=None, client_secret=None, scopes=None, default_scopes=None,
+        quota_project_id=None, expiry=None, rapt_token=None, refresh_handler=
+        None, enable_reauth_refresh=False, granted_scopes=None, trust_boundary=
+        None, universe_domain=credentials.DEFAULT_UNIVERSE_DOMAIN, account=None):
         """
         Args:
             token (Optional(str)): The OAuth 2.0 access token. Can be None
@@ -138,26 +123,25 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         """
         super(Credentials, self).__init__()
         self.token = token
-        self.expiry = expiry
         self._refresh_token = refresh_token
         self._id_token = id_token
-        if scopes is not None and isinstance(scopes, set):
-            self._scopes = list(scopes)
-        else:
-            self._scopes = scopes
+        self._scopes = scopes
         self._default_scopes = default_scopes
         self._granted_scopes = granted_scopes
         self._token_uri = token_uri
         self._client_id = client_id
         self._client_secret = client_secret
         self._quota_project_id = quota_project_id
+        self.expiry = expiry
         self._rapt_token = rapt_token
-        self.refresh_handler = refresh_handler
+        self._refresh_handler = refresh_handler
         self._enable_reauth_refresh = enable_reauth_refresh
         self._trust_boundary = trust_boundary
-        self._universe_domain = universe_domain or credentials.DEFAULT_UNIVERSE_DOMAIN
-        self._account = account or ""
+        self._universe_domain = universe_domain
+        self._account = account if account is not None else ""
         self._cred_file_path = None
+        self._refresh_worker = None
+        self._use_non_blocking_refresh = False
 
     def __getstate__(self):
         """A __getstate__ method must exist for the __setstate__ to be called
