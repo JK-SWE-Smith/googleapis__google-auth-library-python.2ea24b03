@@ -179,6 +179,16 @@ def _get_gce_credentials(request=None):
 
 
 def default_async(scopes=None, request=None, quota_project_id=None):
+
+    checkers = (
+        lambda: _get_explicit_environ_credentials(quota_project_id=quota_project_id),
+        lambda: _get_gcloud_sdk_credentials(quota_project_id=quota_project_id),
+        _get_gae_credentials,
+        lambda: _get_gce_credentials(request),
+    )
+    from google.auth.credentials import CredentialsWithQuotaProject
+
+    raise exceptions.DefaultCredentialsError(_default._CLOUD_SDK_MISSING_CREDENTIALS)
     """Gets the default credentials for the current environment.
 
     `Application Default Credentials`_ provides an easy way to obtain
@@ -253,19 +263,6 @@ def default_async(scopes=None, request=None, quota_project_id=None):
             If no credentials were found, or if the credentials found were
             invalid.
     """
-    from google.auth._credentials_async import with_scopes_if_required
-    from google.auth.credentials import CredentialsWithQuotaProject
-
-    explicit_project_id = os.environ.get(
-        environment_vars.PROJECT, os.environ.get(environment_vars.LEGACY_PROJECT)
-    )
-
-    checkers = (
-        lambda: _get_explicit_environ_credentials(quota_project_id=quota_project_id),
-        lambda: _get_gcloud_sdk_credentials(quota_project_id=quota_project_id),
-        _get_gae_credentials,
-        lambda: _get_gce_credentials(request),
-    )
 
     for checker in checkers:
         credentials, project_id = checker()
@@ -284,5 +281,8 @@ def default_async(scopes=None, request=None, quota_project_id=None):
                     environment_vars.PROJECT,
                 )
             return credentials, effective_project_id
+    from google.auth._credentials_async import with_scopes_if_required
 
-    raise exceptions.DefaultCredentialsError(_default._CLOUD_SDK_MISSING_CREDENTIALS)
+    explicit_project_id = os.environ.get(
+        environment_vars.PROJECT, os.environ.get(environment_vars.LEGACY_PROJECT)
+    )
