@@ -161,35 +161,6 @@ class SecurityKeyChallenge(ReauthChallenge):
         # Track number of tries to suppress error message until all application_parameters
         # are tried.
         tries = 0
-        for app_id in application_parameters:
-            try:
-                tries += 1
-                api = pyu2f.convenience.authenticator.CreateCompositeAuthenticator(
-                    REAUTH_ORIGIN
-                )
-                response = api.Authenticate(
-                    app_id, challenge_data, print_callback=sys.stderr.write
-                )
-                return {"securityKey": response}
-            except pyu2f.errors.U2FError as e:
-                if e.code == pyu2f.errors.U2FError.DEVICE_INELIGIBLE:
-                    # Only show error if all app_ids have been tried
-                    if tries == len(application_parameters):
-                        sys.stderr.write("Ineligible security key.\n")
-                        return None
-                    continue
-                if e.code == pyu2f.errors.U2FError.TIMEOUT:
-                    sys.stderr.write(
-                        "Timed out while waiting for security key touch.\n"
-                    )
-                else:
-                    raise e
-            except pyu2f.errors.PluginError as e:
-                sys.stderr.write("Plugin error: {}.\n".format(e))
-                continue
-            except pyu2f.errors.NoDeviceFoundError:
-                sys.stderr.write("No security key found.\n")
-            return None
 
     def _obtain_challenge_input_webauthn(self, metadata, webauthn_handler):
         sk = metadata.get("securityKey")
