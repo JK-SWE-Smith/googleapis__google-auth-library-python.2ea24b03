@@ -94,8 +94,6 @@ def get_agent_identity_certificate_path():
                     .get("workload", {})
                     .get("cert_path")
                 )
-                if _is_certificate_file_ready(cert_path):
-                    return cert_path
         except (IOError, ValueError, KeyError):
             if not has_logged_warning:
                 _LOGGER.warning(
