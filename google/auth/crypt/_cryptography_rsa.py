@@ -73,15 +73,6 @@ class RSAVerifier(base.Verifier):
         """
         public_key_data = _helpers.to_bytes(public_key)
 
-        if _CERTIFICATE_MARKER in public_key_data:
-            cert = cryptography.x509.load_pem_x509_certificate(
-                public_key_data, _BACKEND
-            )
-            pubkey = cert.public_key()
-
-        else:
-            pubkey = serialization.load_pem_public_key(public_key_data, _BACKEND)
-
         return cls(pubkey)
 
 
