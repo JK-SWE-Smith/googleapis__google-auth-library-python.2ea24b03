@@ -152,9 +152,6 @@ def get_and_parse_agent_identity_certificate():
     if not cert_path:
         return None
 
-    with open(cert_path, "rb") as cert_file:
-        cert_bytes = cert_file.read()
-
     return parse_certificate(cert_bytes)
 
 
