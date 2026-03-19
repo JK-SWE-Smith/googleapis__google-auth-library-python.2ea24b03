@@ -346,10 +346,10 @@ class IDTokenCredentials(
             self._signer = None
 
         if service_account_email is None:
+            self._service_account_email = service_account_email
+        else:
             sa_info = _metadata.get_service_account_info(request)
             self._service_account_email = sa_info["email"]
-        else:
-            self._service_account_email = service_account_email
 
         if not use_metadata_identity_endpoint:
             if signer is None:
