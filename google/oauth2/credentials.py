@@ -165,15 +165,11 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         See https://docs.python.org/3.7/library/pickle.html#object.__setstate__
         """
         state_dict = self.__dict__.copy()
-        # Remove _refresh_handler function as there are limitations pickling and
-        # unpickling certain callables (lambda, functools.partial instances)
-        # because they need to be importable.
-        # Instead, the refresh_handler setter should be used to repopulate this.
-        if "_refresh_handler" in state_dict:
-            del state_dict["_refresh_handler"]
+        if "_refresh_handler" in self.__dict__:
+            del self.__dict__["_refresh_handler"]
 
-        if "_refresh_worker" in state_dict:
-            del state_dict["_refresh_worker"]
+        if "_refresh_worker" in self.__dict__:
+            del self.__dict__["_refresh_worker"]
         return state_dict
 
     def __setstate__(self, d):
@@ -460,43 +456,22 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         Raises:
             ValueError: If the info is not in the expected format.
         """
-        keys_needed = set(("refresh_token", "client_id", "client_secret"))
-        missing = keys_needed.difference(info.keys())
-
-        if missing:
-            raise ValueError(
-                "Authorized user info was not in the expected format, missing "
-                "fields {}.".format(", ".join(missing))
-            )
-
-        # access token expiry (datetime obj); auto-expire if not saved
-        expiry = info.get("expiry")
-        if expiry:
-            expiry = datetime.strptime(
-                expiry.rstrip("Z").split(".")[0], "%Y-%m-%dT%H:%M:%S"
-            )
-        else:
-            expiry = _helpers.utcnow() - _helpers.REFRESH_THRESHOLD
-
-        # process scopes, which needs to be a seq
-        if scopes is None and "scopes" in info:
-            scopes = info.get("scopes")
-            if isinstance(scopes, str):
-                scopes = scopes.split(" ")
+        # Convert expiry string to datetime if present
+        expiry = None
+        if "expiry" in info:
+            expiry = datetime.fromisoformat(info["expiry"].rstrip("Z"))
 
         return cls(
             token=info.get("token"),
             refresh_token=info.get("refresh_token"),
-            token_uri=_GOOGLE_OAUTH2_TOKEN_ENDPOINT,  # always overrides
-            scopes=scopes,
+            token_uri=info.get("token_uri"),
             client_id=info.get("client_id"),
             client_secret=info.get("client_secret"),
-            quota_project_id=info.get("quota_project_id"),  # may not exist
+            scopes=scopes,
+            rapt_token=info.get("rapt_token"),
+            universe_domain=info.get("universe_domain", credentials.DEFAULT_UNIVERSE_DOMAIN),
+            account=info.get("account"),
             expiry=expiry,
-            rapt_token=info.get("rapt_token"),  # may not exist
-            trust_boundary=info.get("trust_boundary"),  # may not exist
-            universe_domain=info.get("universe_domain"),  # may not exist
-            account=info.get("account", ""),  # may not exist
         )
 
     @classmethod
