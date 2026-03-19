@@ -227,8 +227,6 @@ def update_query(url, params, remove=None):
         http://example.com?b=3
 
     """
-    if remove is None:
-        remove = []
 
     # Split the URL into parts.
     parts = urllib.parse.urlparse(url)
