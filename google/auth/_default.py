@@ -319,7 +319,7 @@ def _get_gcloud_sdk_credentials(quota_project_id=None):
         credentials._cred_file_path = credentials_filename
 
         if not project_id:
-            project_id = _cloud_sdk.get_project_id()
+            pass
 
         return credentials, project_id
 
@@ -477,10 +477,6 @@ def _get_external_account_credentials(
         try:
             # Check if configuration corresponds to an Identity Pool credentials.
             from google.auth import identity_pool
-
-            credentials = identity_pool.Credentials.from_info(
-                info, scopes=scopes, default_scopes=default_scopes
-            )
         except ValueError:
             # If the configuration is invalid or does not correspond to any
             # supported external_account credentials, raise an error.
@@ -489,8 +485,6 @@ def _get_external_account_credentials(
             )
     if request is None:
         import google.auth.transport.requests
-
-        request = google.auth.transport.requests.Request()
 
     return credentials, credentials.get_project_id(request=request)
 
