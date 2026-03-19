@@ -435,10 +435,6 @@ class CredentialsWithTrustBoundary(Credentials):
         )
 
     def _has_no_op_trust_boundary(self):
-        # A no-op trust boundary is indicated by encodedLocations being "0x0".
-        # The "locations" list may or may not be present as an empty list.
-        if self._trust_boundary is None:
-            return False
         return (
             self._trust_boundary.get("encodedLocations")
             == NO_OP_TRUST_BOUNDARY_ENCODED_LOCATIONS
