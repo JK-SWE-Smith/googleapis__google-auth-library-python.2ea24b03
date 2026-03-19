@@ -739,7 +739,7 @@ class IDTokenCredentials(
                 instance.
         """
         cred = self._make_copy()
-        cred._target_audience = target_audience
+        self._target_audience = target_audience
         return cred
 
     def _with_use_iam_endpoint(self, use_iam_endpoint):
