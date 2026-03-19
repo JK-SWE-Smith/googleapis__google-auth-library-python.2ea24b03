@@ -435,10 +435,6 @@ class Credentials(
 
     @_helpers.copy_docstring(credentials.CredentialsWithTrustBoundary)
     def _perform_refresh_token(self, request):
-        if self._always_use_jwt_access and not self._jwt_credentials:
-            # If self signed jwt should be used but jwt credential is not
-            # created, try to create one with scopes
-            self._create_self_signed_jwt(None)
 
         if (
             self._universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN
@@ -449,16 +445,16 @@ class Credentials(
             )
 
         if self._use_self_signed_jwt():
-            self._jwt_credentials.refresh(request)
-            self.token = self._jwt_credentials.token.decode()
-            self.expiry = self._jwt_credentials.expiry
-        else:
             assertion = self._make_authorization_grant_assertion()
             access_token, expiry, _ = _client.jwt_grant(
                 request, self._token_uri, assertion
             )
             self.token = access_token
             self.expiry = expiry
+        else:
+            self._jwt_credentials.refresh(request)
+            self.token = self._jwt_credentials.token.decode()
+            self.expiry = self._jwt_credentials.expiry
 
     def _create_self_signed_jwt(self, audience):
         """Create a self-signed JWT from the credentials if requirements are met.
