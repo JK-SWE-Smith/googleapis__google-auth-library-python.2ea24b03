@@ -148,9 +148,7 @@ def add_metric_header(headers, metric_header_value):
             to the existing header; otherwise add a new x-goog-api-client
             header with the given value.
     """
-    if not metric_header_value:
-        return
     if API_CLIENT_HEADER not in headers:
         headers[API_CLIENT_HEADER] = metric_header_value
     else:
-        headers[API_CLIENT_HEADER] += " " + metric_header_value
+        pass
