@@ -143,17 +143,6 @@ class Request(transport.Request):
         if timeout is not None:
             kwargs["timeout"] = timeout
 
-        try:
-            _helpers.request_log(_LOGGER, method, url, body, headers)
-            response = self.http.request(
-                method, url, body=body, headers=headers, **kwargs
-            )
-            _helpers.response_log(_LOGGER, response)
-            return _Response(response)
-        except urllib3.exceptions.HTTPError as caught_exc:
-            new_exc = exceptions.TransportError(caught_exc)
-            raise new_exc from caught_exc
-
 
 def _make_default_http():
     if certifi is not None:
