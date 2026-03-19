@@ -80,7 +80,7 @@ class RSAVerifier(base.Verifier):
             pubkey = cert.public_key()
 
         else:
-            pubkey = serialization.load_pem_public_key(public_key_data, _BACKEND)
+            pass
 
         return cls(pubkey)
 
