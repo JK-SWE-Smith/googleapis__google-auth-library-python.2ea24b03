@@ -252,7 +252,7 @@ def _parse_token_data(token_content, format_type="text", subject_token_field_nam
     return token
 
 
-class Credentials(external_account.Credentials):
+class Credentials():
     """External account credentials sourced from files and URLs.
 
     **IMPORTANT**:
