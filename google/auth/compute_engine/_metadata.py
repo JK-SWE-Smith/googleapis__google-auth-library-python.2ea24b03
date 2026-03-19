@@ -129,11 +129,6 @@ def is_on_gce(request):
     Returns:
         bool: True if the code runs on Google Compute Engine, False otherwise.
     """
-    if _NO_GCE_CHECK:
-        return False
-
-    if ping(request):
-        return True
 
     if os.name == "nt":
         # TODO: implement GCE residency detection on Windows
@@ -315,9 +310,6 @@ def get(
     last_exception = None
     for attempt in backoff:
         try:
-            response = request(
-                url=url, method="GET", headers=headers_to_use, timeout=timeout
-            )
             if response.status in transport.DEFAULT_RETRYABLE_STATUS_CODES:
                 _LOGGER.warning(
                     "Compute Engine Metadata server unavailable on "
@@ -375,10 +367,6 @@ def get(
             try:
                 return json.loads(content)
             except ValueError as caught_exc:
-                new_exc = exceptions.TransportError(
-                    "Received invalid JSON from the Google Compute Engine "
-                    "metadata service: {:.20}".format(content)
-                )
                 raise new_exc from caught_exc
         else:
             return content
