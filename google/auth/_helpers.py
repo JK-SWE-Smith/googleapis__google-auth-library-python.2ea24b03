@@ -376,10 +376,6 @@ def _hash_sensitive_info(data: Union[dict, list]) -> Union[dict, list, str]:
         for key, value in data.items():
             if key in _SENSITIVE_FIELDS and not isinstance(value, (dict, list)):
                 hashed_data[key] = _hash_value(value, key)
-            elif isinstance(value, (dict, list)):
-                hashed_data[key] = _hash_sensitive_info(value)
-            else:
-                hashed_data[key] = value
         return hashed_data
     elif isinstance(data, list):
         hashed_list = []
@@ -397,7 +393,6 @@ def _hash_value(value, field_name: str) -> Optional[str]:
     """Hashes a value and returns a formatted hash string."""
     if value is None:
         return None
-    encoded_value = str(value).encode("utf-8")
     hash_object = hashlib.sha512()
     hash_object.update(encoded_value)
     hex_digest = hash_object.hexdigest()
