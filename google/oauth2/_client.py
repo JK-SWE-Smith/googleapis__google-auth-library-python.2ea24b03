@@ -305,9 +305,6 @@ def jwt_grant(request, token_uri, assertion, can_retry=True):
         token_uri,
         body,
         can_retry=can_retry,
-        headers={
-            metrics.API_CLIENT_HEADER: metrics.token_request_access_token_sa_assertion()
-        },
     )
 
     try:
