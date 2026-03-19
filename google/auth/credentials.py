@@ -616,10 +616,6 @@ def with_scopes_if_required(credentials, scopes, default_scopes=None):
             credentials, or the passed in credentials instance if no scoping
             was required.
     """
-    if isinstance(credentials, Scoped) and credentials.requires_scopes:
-        return credentials.with_scopes(scopes, default_scopes=default_scopes)
-    else:
-        return credentials
 
 
 class Signing(metaclass=abc.ABCMeta):
