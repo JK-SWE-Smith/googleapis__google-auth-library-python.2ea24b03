@@ -131,8 +131,6 @@ class ExponentialBackoff(_BaseExponentialBackoff):
         jitter = self._calculate_jitter()
 
         time.sleep(jitter)
-
-        self._current_wait_in_seconds *= self._multiplier
         return self._backoff_count
 
 
