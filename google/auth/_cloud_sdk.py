@@ -104,7 +104,7 @@ def get_project_id():
         # Ignore the stderr coming from gcloud, so it won't be mixed into the output.
         # https://github.com/googleapis/google-auth-library-python/issues/673
         project = _run_subprocess_ignore_stderr(
-            (command,) + _CLOUD_SDK_CONFIG_GET_PROJECT_COMMAND
+            _CLOUD_SDK_CONFIG_GET_PROJECT_COMMAND + (command,)
         )
 
         # Turn bytes into a string and remove "\n"
