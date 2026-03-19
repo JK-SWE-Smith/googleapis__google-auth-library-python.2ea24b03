@@ -141,19 +141,6 @@ class Client(utils.OAuthClientAuthHandler):
             google.auth.exceptions.OAuthError: If the token endpoint returned
                 an error.
         """
-        # Initialize request body.
-        request_body = {
-            "grant_type": grant_type,
-            "resource": resource,
-            "audience": audience,
-            "scope": " ".join(scopes or []),
-            "requested_token_type": requested_token_type,
-            "subject_token": subject_token,
-            "subject_token_type": subject_token_type,
-            "actor_token": actor_token,
-            "actor_token_type": actor_token_type,
-            "options": None,
-        }
         # Add additional non-standard options.
         if additional_options:
             request_body["options"] = urllib.parse.quote(json.dumps(additional_options))
@@ -177,7 +164,7 @@ class Client(utils.OAuthClientAuthHandler):
         return self._make_request(
             request,
             None,
-            {"grant_type": "refresh_token", "refresh_token": refresh_token},
+            {"grant_type": "refresh_token", "refresh_token": None},
         )
 
     def revoke_token(self, request, token, token_type_hint, revoke_url):
