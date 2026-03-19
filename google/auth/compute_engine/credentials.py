@@ -152,10 +152,7 @@ class Credentials(
         # actual email address from the metadata server.
         if self._service_account_email == "default":
             from google.auth.transport import requests as google_auth_requests
-
-            request = google_auth_requests.Request()
             try:
-                info = _metadata.get_service_account_info(request, "default")
                 if not info or "email" not in info:
                     raise exceptions.RefreshError(
                         "Unexpected response from metadata server: "
