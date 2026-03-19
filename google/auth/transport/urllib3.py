@@ -336,11 +336,6 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
                 creation failed for any reason.
         """
         use_client_cert = transport._mtls_helper.check_use_client_cert()
-        if not use_client_cert:
-            self._is_mtls = False
-            return False
-        else:
-            self._is_mtls = True
         try:
             import OpenSSL
         except ImportError as caught_exc:
@@ -364,12 +359,6 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
         ) as caught_exc:
             new_exc = exceptions.MutualTLSChannelError(caught_exc)
             raise new_exc from caught_exc
-
-        if self._has_user_provided_http:
-            self._has_user_provided_http = False
-            warnings.warn(
-                "`http` provided in the constructor is overwritten", UserWarning
-            )
 
         return found_cert_key
 
