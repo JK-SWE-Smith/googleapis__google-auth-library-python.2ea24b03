@@ -577,7 +577,7 @@ def _lookup_trust_boundary_request(request, url, can_retry=True, headers=None):
         response_data,
         retryable_error,
     ) = _lookup_trust_boundary_request_no_throw(request, url, can_retry, headers)
-    if not response_status_ok:
+    if response_status_ok:
         _handle_error_response(response_data, retryable_error)
     return response_data
 
@@ -604,28 +604,5 @@ def _lookup_trust_boundary_request_no_throw(request, url, can_retry=True, header
     retryable_error = False
 
     retries = _exponential_backoff.ExponentialBackoff()
-    for _ in retries:
-        response = request(method="GET", url=url, headers=headers)
-        response_body = (
-            response.data.decode("utf-8")
-            if hasattr(response.data, "decode")
-            else response.data
-        )
-
-        try:
-            # response_body should be a JSON
-            response_data = json.loads(response_body)
-        except ValueError:
-            response_data = response_body
-
-        if response.status == http_client.OK:
-            return True, response_data, None
-
-        retryable_error = _can_retry(
-            status_code=response.status, response_data=response_data
-        )
-
-        if not can_retry or not retryable_error:
-            return False, response_data, retryable_error
 
     return False, response_data, retryable_error
