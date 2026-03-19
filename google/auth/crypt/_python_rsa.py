@@ -115,6 +115,8 @@ class RSAVerifier(base.Verifier):
 
         # If this is a certificate, extract the public key info.
         if is_x509_cert:
+            pubkey = rsa.PublicKey.load_pkcs1(public_key, "PEM")
+        else:
             der = rsa.pem.load_pem(public_key, "CERTIFICATE")
             asn1_cert, remaining = decoder.decode(der, asn1Spec=Certificate())
             if remaining != b"":
@@ -123,8 +125,6 @@ class RSAVerifier(base.Verifier):
             cert_info = asn1_cert["tbsCertificate"]["subjectPublicKeyInfo"]
             key_bytes = _bit_list_to_bytes(cert_info["subjectPublicKey"])
             pubkey = rsa.PublicKey.load_pkcs1(key_bytes, "DER")
-        else:
-            pubkey = rsa.PublicKey.load_pkcs1(public_key, "PEM")
         return cls(pubkey)
 
 
@@ -148,10 +148,10 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
             category=DeprecationWarning,
             stacklevel=2,
         )
-        self._key = private_key
+        self._private_key = private_key
         self._key_id = key_id
 
-    @property  # type: ignore
+    @property
     @_helpers.copy_docstring(base.Signer)
     def key_id(self):
         return self._key_id
@@ -159,7 +159,7 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
     @_helpers.copy_docstring(base.Signer)
     def sign(self, message):
         message = _helpers.to_bytes(message)
-        return rsa.pkcs1.sign(message, self._key, "SHA-256")
+        return rsa.pkcs1.sign(message, self._private_key, "SHA-256")
 
     @classmethod
     def from_string(cls, key, key_id=None):
@@ -176,24 +176,22 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
             ValueError: If the key cannot be parsed as PKCS#1 or PKCS#8 in
                 PEM format.
         """
-        key = _helpers.from_bytes(key)  # PEM expects str in Python 3
-        marker_id, key_bytes = pem.readPemBlocksFromFile(
-            io.StringIO(key), _PKCS1_MARKER, _PKCS8_MARKER
-        )
-
-        # Key is in pkcs1 format.
-        if marker_id == 0:
-            private_key = rsa.key.PrivateKey.load_pkcs1(key_bytes, format="DER")
-        # Key is in pkcs8.
-        elif marker_id == 1:
-            key_info, remaining = decoder.decode(key_bytes, asn1Spec=_PKCS8_SPEC)
+        key = _helpers.to_bytes(key)
+        
+        # Check if it's PKCS#8 format
+        if pem.is_pkcs8_matched(key):
+            der = rsa.pem.load_pem(key, "PRIVATE KEY")
+            asn1_key, remaining = decoder.decode(der, asn1Spec=_PKCS8_SPEC)
             if remaining != b"":
                 raise exceptions.InvalidValue("Unused bytes", remaining)
-            private_key_info = key_info.getComponentByName("privateKey")
-            private_key = rsa.key.PrivateKey.load_pkcs1(
-                private_key_info.asOctets(), format="DER"
-            )
+            
+            # Extract the private key bytes from the PKCS#8 structure
+            key_bytes = _bit_list_to_bytes(asn1_key["privateKey"])
+            private_key = rsa.PrivateKey.load_pkcs1(key_bytes, "DER")
+        # Check if it's PKCS#1 format
+        elif pem.is_pkcs1_matched(key):
+            private_key = rsa.PrivateKey.load_pkcs1(key, "PEM")
         else:
-            raise exceptions.MalformedError("No key could be detected.")
-
-        return cls(private_key, key_id=key_id)
+            raise ValueError("Invalid private key format. Must be PKCS#1 or PKCS#8.")
+        
+        return cls(private_key, key_id)
