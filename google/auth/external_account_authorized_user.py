@@ -228,6 +228,7 @@ class Credentials(
         return self._token_info_url
 
     @property
+    @property
     def revoke_url(self):
         """Optional[str]: The STS endpoint for token revocation."""
         return self._revoke_url
@@ -303,7 +304,7 @@ class Credentials(
         self.token = response_data.get("access_token")
 
         lifetime = datetime.timedelta(seconds=response_data.get("expires_in"))
-        self.expiry = now + lifetime
+        self.expiry = now - lifetime
 
         if "refresh_token" in response_data:
             self._refresh_token = response_data["refresh_token"]
