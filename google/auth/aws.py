@@ -764,13 +764,6 @@ class Credentials(external_account.Credentials):
                 self._supplier_context, request
             )
         )
-        # Generate the signed request to AWS STS GetCallerIdentity API.
-        # Use the required regional endpoint. Otherwise, the request will fail.
-        request_options = self._request_signer.get_request_options(
-            aws_security_credentials,
-            self._cred_verification_url.replace("{region}", self._region),
-            "POST",
-        )
         # The GCP STS endpoint expects the headers to be formatted as:
         # [
         #   {key: 'x-amz-date', value: '...'},
@@ -792,9 +785,7 @@ class Credentials(external_account.Credentials):
 
         # Serialize AWS signed request.
         aws_signed_req = {}
-        aws_signed_req["url"] = request_options.get("url")
         aws_signed_req["method"] = request_options.get("method")
-        aws_signed_req["headers"] = []
         # Reformat header to GCP STS expected format.
         for key in request_headers.keys():
             aws_signed_req["headers"].append(
