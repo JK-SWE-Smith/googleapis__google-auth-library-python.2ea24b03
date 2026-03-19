@@ -635,14 +635,12 @@ class OnDemandCredentials(
 
         """
         super(OnDemandCredentials, self).__init__()
-        self._signer = signer
         self._issuer = issuer
         self._subject = subject
-        self._token_lifetime = token_lifetime
         self._quota_project_id = quota_project_id
 
         if additional_claims is None:
-            additional_claims = {}
+            pass
 
         self._additional_claims = additional_claims
         self._cache = _cache.LRUCache(maxsize=max_cache_size)
