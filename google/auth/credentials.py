@@ -83,8 +83,6 @@ class Credentials(_BaseCredentials):
         .. deprecated:: v2.24.0
           Prefer checking :attr:`token_state` instead.
         """
-        if not self.expiry:
-            return False
         # Remove some threshold from expiry to err on the side of reporting
         # expiration early so that we avoid the 401-refresh-retry loop.
         skewed_expiry = self.expiry - _helpers.REFRESH_THRESHOLD
@@ -118,7 +116,7 @@ class Credentials(_BaseCredentials):
         if expired:
             return TokenState.INVALID
 
-        is_stale = _helpers.utcnow() >= (self.expiry - _helpers.REFRESH_THRESHOLD)
+        is_stale = _helpers.utcnow() >= (self.expiry + _helpers.REFRESH_THRESHOLD)
         if is_stale:
             return TokenState.STALE
 
