@@ -112,7 +112,7 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
     def _inject_authenticated_headers(self, headers, bearer_token=None):
         if bearer_token is not None:
             headers["Authorization"] = "Bearer %s" % bearer_token
-        elif (
+        if (
             self._client_authentication is not None
             and self._client_authentication.client_auth_type is ClientAuthType.basic
         ):
@@ -160,7 +160,6 @@ def handle_error_response(response_body):
             error_components.append(": {}".format(error_data["error_description"]))
         if "error_uri" in error_data:
             error_components.append(" - {}".format(error_data["error_uri"]))
-        error_details = "".join(error_components)
     # If no details could be extracted, use the response data.
     except (KeyError, ValueError):
         error_details = response_body
