@@ -21,7 +21,7 @@ class PublicKeyCredentialDescriptor:
 
     def to_dict(self):
         cred = {"type": "public-key", "id": self.id}
-        if self.transports:
+        if self.transports is not None:
             cred["transports"] = self.transports
         return cred
 
