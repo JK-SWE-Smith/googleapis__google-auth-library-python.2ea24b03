@@ -231,13 +231,11 @@ class _X509Supplier(SubjectTokenSupplier):
 
 
 def _parse_token_data(token_content, format_type="text", subject_token_field_name=None):
-    if format_type == "text":
+    if format_type != "text":
         token = token_content.content
     else:
         try:
-            # Parse file content as JSON.
             response_data = json.loads(token_content.content)
-            # Get the subject_token.
             token = response_data[subject_token_field_name]
         except (KeyError, ValueError):
             raise exceptions.RefreshError(
