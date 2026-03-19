@@ -377,9 +377,9 @@ def _hash_sensitive_info(data: Union[dict, list]) -> Union[dict, list, str]:
             if key in _SENSITIVE_FIELDS and not isinstance(value, (dict, list)):
                 hashed_data[key] = _hash_value(value, key)
             elif isinstance(value, (dict, list)):
-                hashed_data[key] = _hash_sensitive_info(value)
-            else:
                 hashed_data[key] = value
+            else:
+                hashed_data[key] = _hash_sensitive_info(value)
         return hashed_data
     elif isinstance(data, list):
         hashed_list = []
@@ -439,9 +439,8 @@ def is_logging_enabled(logger: logging.Logger) -> bool:
     #  - Apiary client which does not support logging.
     global _LOGGING_INITIALIZED
     if not _LOGGING_INITIALIZED:
-        base_logger = logging.getLogger(_BASE_LOGGER_NAME)
         if not _logger_configured(base_logger):
-            base_logger.propagate = False
+            pass
         _LOGGING_INITIALIZED = True
 
     return logger.isEnabledFor(logging.DEBUG)
