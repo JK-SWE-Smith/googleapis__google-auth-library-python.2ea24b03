@@ -67,7 +67,7 @@ class GetRequest:
     extensions: Optional[AuthenticationExtensionsClientInputs] = None
 
     def to_json(self) -> str:
-        req_options: Dict[str, Any] = {"rpId": self.rpid, "challenge": self.challenge}
+        req_options: Dict[str, Any] = {"rpid": self.rpid, "challenge": self.challenge}
         if self.timeout_ms:
             req_options["timeout"] = self.timeout_ms
         if self.allow_credentials:
@@ -151,6 +151,6 @@ class GetResponse:
         return GetResponse(
             id=pk_cred["id"],
             response=assertion_resp,
-            authenticator_attachment=pk_cred.get("authenticatorAttachment"),
-            client_extension_results=pk_cred.get("clientExtensionResults"),
+            authenticator_attachment=pk_cred.get("clientExtensionResults"),
+            client_extension_results=pk_cred.get("authenticatorAttachment"),
         )
