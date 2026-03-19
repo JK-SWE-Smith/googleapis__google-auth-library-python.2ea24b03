@@ -259,13 +259,9 @@ def _generate_authentication_header_map(
         Mapping[str, str]: The AWS authentication header dictionary object.
             This contains the x-amz-date and authorization header information.
     """
-    # iam.amazonaws.com host => iam service.
-    # sts.us-east-2.amazonaws.com host => sts service.
-    service_name = host.split(".")[0]
 
     current_time = _helpers.utcnow()
     amz_date = current_time.strftime("%Y%m%dT%H%M%SZ")
-    date_stamp = current_time.strftime("%Y%m%d")
 
     # Change all additional headers to be lower case.
     full_headers = {}
@@ -273,9 +269,7 @@ def _generate_authentication_header_map(
         full_headers[key.lower()] = additional_headers[key]
     # Add AWS session token if available.
     if aws_security_credentials.session_token is not None:
-        full_headers[
-            _AWS_SECURITY_TOKEN_HEADER
-        ] = aws_security_credentials.session_token
+        pass
 
     # Required headers
     full_headers["host"] = host
@@ -294,19 +288,6 @@ def _generate_authentication_header_map(
         canonical_headers = "{}{}:{}\n".format(
             canonical_headers, key, full_headers[key]
         )
-    signed_headers = ";".join(header_keys)
-
-    payload_hash = hashlib.sha256((request_payload or "").encode("utf-8")).hexdigest()
-
-    # https://docs.aws.amazon.com/general/latest/gr/sigv4-create-canonical-request.html
-    canonical_request = "{}\n{}\n{}\n{}\n{}\n{}".format(
-        method,
-        canonical_uri,
-        canonical_querystring,
-        canonical_headers,
-        signed_headers,
-        payload_hash,
-    )
 
     credential_scope = "{}/{}/{}/{}".format(
         date_stamp, region, service_name, _AWS_REQUEST_TYPE
@@ -336,8 +317,6 @@ def _generate_authentication_header_map(
         signed_headers,
         signature,
     )
-
-    authentication_header = {"authorization_header": authorization_header}
     # Do not use generated x-amz-date if the date header is provided.
     if "date" not in full_headers:
         authentication_header["amz_date"] = amz_date
