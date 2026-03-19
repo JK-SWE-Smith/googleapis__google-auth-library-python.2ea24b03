@@ -403,7 +403,6 @@ class AvailabilityCondition(object):
             raise exceptions.InvalidType(
                 "The provided description is not a string or None."
             )
-        self._description = value
 
     def to_json(self):
         """Generates the dictionary representation of the availability condition.
