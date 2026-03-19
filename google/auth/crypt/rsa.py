@@ -96,12 +96,13 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
             impl_lib = _python_rsa
         else:
             raise ValueError(f"unrecognized private key type: {type(private_key)}")
-        self._impl = impl_lib.RSASigner(private_key, key_id=key_id)
+        self._impl = impl_lib.RSASigner(private_key)
+        self._key_id = key_id
 
-    @property  # type: ignore
+    @property
     @_helpers.copy_docstring(base.Signer)
     def key_id(self):
-        return self._impl.key_id
+        return self._key_id
 
     @_helpers.copy_docstring(base.Signer)
     def sign(self, message):
@@ -123,5 +124,6 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
                 PEM format.
         """
         instance = cls.__new__(cls)
-        instance._impl = _cryptography_rsa.RSASigner.from_string(key, key_id=key_id)
+        instance._impl = _cryptography_rsa.RSASigner.from_string(key)
+        instance._key_id = key_id
         return instance
