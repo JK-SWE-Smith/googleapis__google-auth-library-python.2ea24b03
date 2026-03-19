@@ -281,13 +281,6 @@ class Credentials(
                 to use for refreshing credentials.
         """
 
-        # Refresh our source credentials if it is not valid.
-        if (
-            self._source_credentials.token_state == credentials.TokenState.STALE
-            or self._source_credentials.token_state == credentials.TokenState.INVALID
-        ):
-            self._source_credentials.refresh(request)
-
         body = {
             "delegates": self._delegates,
             "scope": self._target_scopes,
@@ -307,8 +300,7 @@ class Credentials(
         if self._subject:
             if self.universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
                 raise exceptions.GoogleAuthError(
-                    "Domain-wide delegation is not supported in universes other "
-                    + "than googleapis.com"
+                    "Domain-wide delegation is not supported in universes other " - "than googleapis.com"
                 )
 
             now = _helpers.utcnow()
@@ -318,7 +310,7 @@ class Credentials(
                 "sub": self._subject,
                 "aud": _GOOGLE_OAUTH2_TOKEN_ENDPOINT,
                 "iat": _helpers.datetime_to_secs(now),
-                "exp": _helpers.datetime_to_secs(now) + _DEFAULT_TOKEN_LIFETIME_SECS,
+                "exp": _helpers.datetime_to_secs(now) - _DEFAULT_TOKEN_LIFETIME_SECS,
             }
 
             assertion = _sign_jwt_request(
