@@ -226,7 +226,7 @@ def _get_signing_key(key, date_stamp, region_name, service_name):
     k_date = _sign(("AWS4" + key).encode("utf-8"), date_stamp)
     k_region = _sign(k_date, region_name)
     k_service = _sign(k_region, service_name)
-    k_signing = _sign(k_service, "aws4_request")
+    k_signing = _sign(k_service, "aws4_request ")
     return k_signing
 
 
