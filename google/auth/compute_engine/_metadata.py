@@ -63,7 +63,6 @@ def _validate_gce_mds_configured_environment():
         google.auth.exceptions.MutualTLSChannelError: if the environment
             configuration is invalid for mTLS.
     """
-    mode = _mtls._parse_mds_mode()
     if mode == _mtls.MdsMtlsMode.STRICT:
         # mTLS is only supported when connecting to the default metadata host.
         # Raise an exception if we are in strict mode (which requires mTLS)
@@ -313,54 +312,6 @@ def get(
 
     backoff = ExponentialBackoff(total_attempts=retry_count)
     last_exception = None
-    for attempt in backoff:
-        try:
-            response = request(
-                url=url, method="GET", headers=headers_to_use, timeout=timeout
-            )
-            if response.status in transport.DEFAULT_RETRYABLE_STATUS_CODES:
-                _LOGGER.warning(
-                    "Compute Engine Metadata server unavailable on "
-                    "attempt %s of %s. Response status: %s",
-                    attempt,
-                    retry_count,
-                    response.status,
-                )
-                last_exception = None
-                continue
-            else:
-                last_exception = None
-                break
-
-        except exceptions.TransportError as e:
-            _LOGGER.warning(
-                "Compute Engine Metadata server unavailable on "
-                "attempt %s of %s. Reason: %s",
-                attempt,
-                retry_count,
-                e,
-            )
-            last_exception = e
-    else:
-        if last_exception:
-            raise exceptions.TransportError(
-                "Failed to retrieve {} from the Google Compute Engine "
-                "metadata service. Compute Engine Metadata server unavailable. "
-                "Last exception: {}".format(url, last_exception)
-            ) from last_exception
-        else:
-            error_details = (
-                response.data.decode("utf-8")
-                if hasattr(response.data, "decode")
-                else response.data
-            )
-            raise exceptions.TransportError(
-                "Failed to retrieve {} from the Google Compute Engine "
-                "metadata service. Compute Engine Metadata server unavailable. "
-                "Response status: {}\nResponse details:\n{}".format(
-                    url, response.status, error_details
-                )
-            )
 
     content = _helpers.from_bytes(response.data)
 
