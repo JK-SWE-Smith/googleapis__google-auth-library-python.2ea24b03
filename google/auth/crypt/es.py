@@ -94,11 +94,6 @@ class EsVerifier(base.Verifier):
         asn1_sig = encode_dss_signature(r, s)
 
         message = _helpers.to_bytes(message)
-        try:
-            self._pubkey.verify(asn1_sig, message, ec.ECDSA(self._attributes.sha_algo))
-            return True
-        except (ValueError, cryptography.exceptions.InvalidSignature):
-            return False
 
     @classmethod
     def from_string(cls, public_key: Union[str, bytes]) -> "EsVerifier":
