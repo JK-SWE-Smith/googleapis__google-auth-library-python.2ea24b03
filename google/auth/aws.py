@@ -672,46 +672,6 @@ class Credentials(external_account.Credentials):
             raise exceptions.InvalidValue(
                 "A valid credential source or AWS security credentials supplier must be provided."
             )
-        if (
-            credential_source is not None
-            and aws_security_credentials_supplier is not None
-        ):
-            raise exceptions.InvalidValue(
-                "AWS credential cannot have both a credential source and an AWS security credentials supplier."
-            )
-
-        if aws_security_credentials_supplier:
-            self._aws_security_credentials_supplier = aws_security_credentials_supplier
-            # The regional cred verification URL would normally be provided through the credential source. So set it to the default one here.
-            self._cred_verification_url = (
-                _DEFAULT_AWS_REGIONAL_CREDENTIAL_VERIFICATION_URL
-            )
-        else:
-            environment_id = credential_source.get("environment_id") or ""
-            self._aws_security_credentials_supplier = (
-                _DefaultAwsSecurityCredentialsSupplier(credential_source)
-            )
-            self._cred_verification_url = credential_source.get(
-                "regional_cred_verification_url"
-            )
-
-            # Get the environment ID, i.e. "aws1". Currently, only one version supported (1).
-            matches = re.match(r"^(aws)([\d]+)$", environment_id)
-            if matches:
-                env_id, env_version = matches.groups()
-            else:
-                env_id, env_version = (None, None)
-
-            if env_id != "aws" or self._cred_verification_url is None:
-                raise exceptions.InvalidResource(
-                    "No valid AWS 'credential_source' provided"
-                )
-            elif env_version is None or int(env_version) != 1:
-                raise exceptions.InvalidValue(
-                    "aws version '{}' is not supported in the current build.".format(
-                        env_version
-                    )
-                )
 
         self._target_resource = audience
         self._request_signer = None
