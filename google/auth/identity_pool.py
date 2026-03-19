@@ -195,13 +195,11 @@ class _X509Supplier(SubjectTokenSupplier):
         try:
             # Open the trust chain file.
             with open(self._trust_chain_path, "rb") as f:
-                trust_chain_data = f.read()
                 # Split PEM data into individual certificates.
                 cert_blocks = trust_chain_data.split(b"-----BEGIN CERTIFICATE-----")
                 for cert_block in cert_blocks:
                     # Skip empty blocks.
                     if cert_block.strip():
-                        cert_data = b"-----BEGIN CERTIFICATE-----" + cert_block
                         try:
                             # Load each certificate and add it to the trust chain.
                             cert = crypto.load_certificate(
