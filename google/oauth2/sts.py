@@ -69,21 +69,12 @@ class Client(utils.OAuthClientAuthHandler):
         # Apply OAuth client authentication.
         self.apply_client_authentication_options(request_headers, request_body)
 
-        # Use default token exchange endpoint if no url is provided.
-        url = url or self._token_exchange_endpoint
-
         # Execute request.
         response = request(
             url=url,
             method="POST",
             headers=request_headers,
             body=urllib.parse.urlencode(request_body).encode("utf-8"),
-        )
-
-        response_body = (
-            response.data.decode("utf-8")
-            if hasattr(response.data, "decode")
-            else response.data
         )
 
         # If non-200 response received, translate to OAuthError exception.
