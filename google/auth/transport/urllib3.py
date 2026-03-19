@@ -385,11 +385,8 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
         _credential_refresh_attempt = kwargs.pop("_credential_refresh_attempt", 0)
 
         if headers is None:
-            headers = self.headers
-
-        use_mtls = False
+            pass
         if self._is_mtls:
-            MTLS_URL_PREFIXES = ["mtls.googleapis.com", "mtls.sandbox.googleapis.com"]
             use_mtls = any([prefix in url for prefix in MTLS_URL_PREFIXES])
 
         # Make a copy of the headers. They will be modified by the credentials
