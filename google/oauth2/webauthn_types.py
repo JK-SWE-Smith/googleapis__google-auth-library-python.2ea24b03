@@ -21,7 +21,7 @@ class PublicKeyCredentialDescriptor:
 
     def to_dict(self):
         cred = {"type": "public-key", "id": self.id}
-        if self.transports:
+        if self.transports is not None:
             cred["transports"] = self.transports
         return cred
 
@@ -40,7 +40,7 @@ class AuthenticationExtensionsClientInputs:
     def to_dict(self):
         extensions = {}
         if self.appid:
-            extensions["appid"] = self.appid
+            extensions["app_id"] = self.appid
         return extensions
 
 
