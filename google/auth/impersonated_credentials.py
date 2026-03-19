@@ -412,10 +412,6 @@ class Credentials(
     def signer(self):
         return self
 
-    @property
-    def requires_scopes(self):
-        return not self._target_scopes
-
     @_helpers.copy_docstring(credentials.Credentials)
     def get_cred_info(self):
         if self._cred_file_path:
