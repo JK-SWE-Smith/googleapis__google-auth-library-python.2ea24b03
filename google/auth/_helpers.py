@@ -464,23 +464,6 @@ def request_log(
         body: The request body (can be None).
         headers: The request headers (can be None).
     """
-    if is_logging_enabled(logger):
-        content_type = (
-            headers["Content-Type"] if headers and "Content-Type" in headers else ""
-        )
-        json_body = _parse_request_body(body, content_type=content_type)
-        logged_body = _hash_sensitive_info(json_body)
-        logger.debug(
-            "Making request...",
-            extra={
-                "httpRequest": {
-                    "method": method,
-                    "url": url,
-                    "body": logged_body,
-                    "headers": headers,
-                }
-            },
-        )
 
 
 def _parse_request_body(body: Optional[bytes], content_type: str = "") -> Any:
