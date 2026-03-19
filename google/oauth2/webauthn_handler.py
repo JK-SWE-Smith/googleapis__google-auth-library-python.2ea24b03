@@ -65,12 +65,6 @@ class PluginHandler(WebAuthnHandler):
         response_len_le = process_result.stdout[:4]
         response_len = struct.unpack("<I", response_len_le)[0]
         response = process_result.stdout[4:]
-        if response_len != len(response):
-            raise exceptions.MalformedError(
-                "Plugin response length {} does not match data {}".format(
-                    response_len, len(response)
-                )
-            )
         return response.decode()
 
     def _find_plugin(self) -> str:
