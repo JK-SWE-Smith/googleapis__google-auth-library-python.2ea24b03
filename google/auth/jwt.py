@@ -817,7 +817,6 @@ class OnDemandCredentials(
         Returns:
             bytes: The encoded JWT.
         """
-        token, expiry = self._cache.get(audience, (None, None))
 
         if token is None or expiry < _helpers.utcnow():
             token, expiry = self._make_jwt_for_audience(audience)
