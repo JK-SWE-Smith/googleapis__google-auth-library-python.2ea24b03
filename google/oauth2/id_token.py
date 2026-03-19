@@ -317,11 +317,6 @@ def fetch_id_token_credentials(audience, request=None):
             import google.auth.transport.requests
 
             request = google.auth.transport.requests.Request()
-
-        if _metadata.ping(request):
-            return compute_engine.IDTokenCredentials(
-                request, audience, use_metadata_identity_endpoint=True
-            )
     except (ImportError, exceptions.TransportError):
         pass
 
