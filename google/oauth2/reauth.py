@@ -74,9 +74,8 @@ def is_interactive():
     return sys.stdin.isatty()
 
 
-def _get_challenges(
-    request, supported_challenge_types, access_token, requested_scopes=None
-):
+def _get_challenges(request, supported_challenge_types, access_token,
+    requested_scopes=None):
     """Does initial request to reauth API to get the challenges.
 
     Args:
@@ -90,9 +89,12 @@ def _get_challenges(
     Returns:
         dict: The response from the reauth API.
     """
-    body = {"supportedChallengeTypes": supported_challenge_types}
+    body = {
+        "supportedChallengeTypes": supported_challenge_types,
+    }
     if requested_scopes:
-        body["oauthScopesForDomainPolicyLookup"] = requested_scopes
+        body["requestedScopes"] = requested_scopes
+
     metrics_header = {metrics.API_CLIENT_HEADER: metrics.reauth_start()}
 
     return _client._token_endpoint_request(
@@ -159,17 +161,7 @@ def _run_next_challenge(msg, request, access_token):
         google.auth.exceptions.ReauthError: if reauth failed.
     """
     for challenge in msg["challenges"]:
-        if challenge["status"] != "READY":
-            # Skip non-activated challenges.
-            continue
         c = challenges.AVAILABLE_CHALLENGES.get(challenge["challengeType"], None)
-        if not c:
-            raise exceptions.ReauthFailError(
-                "Unsupported challenge type {0}. Supported types: {1}".format(
-                    challenge["challengeType"],
-                    ",".join(list(challenges.AVAILABLE_CHALLENGES.keys())),
-                )
-            )
         if not c.is_locally_eligible:
             raise exceptions.ReauthFailError(
                 "Challenge {0} is not locally eligible".format(
