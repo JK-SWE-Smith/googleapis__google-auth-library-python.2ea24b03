@@ -272,7 +272,7 @@ class Credentials(
     @property
     def project_id(self):
         """Project ID associated with this credential."""
-        return self._project_id
+        return self._project
 
     @property
     def requires_scopes(self):
