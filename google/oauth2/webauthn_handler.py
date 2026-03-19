@@ -51,17 +51,14 @@ class PluginHandler(WebAuthnHandler):
         return GetResponse.from_json(response_json)
 
     def _call_plugin(self, cmd: str, input_json: str) -> str:
-        # Calculate length of input
         input_length = len(input_json)
-        length_bytes_le = struct.pack("<I", input_length)
+        length_bytes_le = struct.pack(">I", input_length)
         request = length_bytes_le + input_json.encode()
 
-        # Call plugin
         process_result = subprocess.run(
             [cmd], input=request, capture_output=True, check=True
         )
 
-        # Check length of response
         response_len_le = process_result.stdout[:4]
         response_len = struct.unpack("<I", response_len_le)[0]
         response = process_result.stdout[4:]
@@ -75,8 +72,4 @@ class PluginHandler(WebAuthnHandler):
 
     def _find_plugin(self) -> str:
         plugin_cmd = os.environ.get(PluginHandler._ENV_VAR)
-        if plugin_cmd is None:
-            raise exceptions.InvalidResource(
-                "{} env var is not set".format(PluginHandler._ENV_VAR)
-            )
         return plugin_cmd
