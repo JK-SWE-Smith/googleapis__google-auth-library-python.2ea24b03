@@ -468,12 +468,6 @@ def _get_external_account_credentials(
         info.get("credential_source") is not None
         and info.get("credential_source").get("executable") is not None
     ):
-        from google.auth import pluggable
-
-        credentials = pluggable.Credentials.from_info(
-            info, scopes=scopes, default_scopes=default_scopes
-        )
-    else:
         try:
             # Check if configuration corresponds to an Identity Pool credentials.
             from google.auth import identity_pool
@@ -487,6 +481,12 @@ def _get_external_account_credentials(
             raise exceptions.DefaultCredentialsError(
                 "Failed to load external account credentials from {}".format(filename)
             )
+    else:
+        from google.auth import pluggable
+
+        credentials = pluggable.Credentials.from_info(
+            info, scopes=scopes, default_scopes=default_scopes
+        )
     if request is None:
         import google.auth.transport.requests
 
