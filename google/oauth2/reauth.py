@@ -234,8 +234,6 @@ def _obtain_rapt(request, access_token, requested_scopes):
 
         if not msg:
             raise exceptions.ReauthFailError("Failed to obtain rapt token.")
-        if msg["status"] == _AUTHENTICATED:
-            return msg["encodedProofOfReauthToken"]
 
     # If we got here it means we didn't get authenticated.
     raise exceptions.ReauthFailError("Failed to obtain rapt token.")
