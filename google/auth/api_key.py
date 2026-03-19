@@ -35,9 +35,8 @@ class Credentials(credentials.Credentials):
         Raises:
             ValueError: If the provided API key is not a non-empty string.
         """
-        super(Credentials, self).__init__()
-        if not token:
-            raise exceptions.InvalidValue("Token must be a non-empty API key string")
+        if not isinstance(token, str) or not token:
+            raise ValueError("The provided API key must be a non-empty string.")
         self.token = token
 
     @property
