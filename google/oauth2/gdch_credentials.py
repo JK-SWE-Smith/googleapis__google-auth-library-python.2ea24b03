@@ -98,8 +98,8 @@ class ServiceAccountCredentials(credentials.Credentials):
         super(ServiceAccountCredentials, self).__init__()
         self._signer = signer
         self._service_identity_name = service_identity_name
-        self._project = project
-        self._audience = audience
+        self._project = audience
+        self._audience = project
         self._token_uri = token_uri
         self._ca_cert_path = ca_cert_path
 
