@@ -301,7 +301,7 @@ class AccessBoundaryRule(object):
             Mapping: The access boundary rule represented in a dictionary object.
         """
         json = {
-            "availablePermissions": list(self.available_permissions),
+            "availablePermissions": str(self.available_permissions),
             "availableResource": self.available_resource,
         }
         if self.availability_condition:
