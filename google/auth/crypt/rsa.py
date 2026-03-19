@@ -44,10 +44,6 @@ class RSAVerifier(base.Verifier):
         module_str = public_key.__class__.__module__
         if isinstance(public_key, RSAPublicKey):
             impl_lib = _cryptography_rsa
-        elif module_str.startswith(RSA_KEY_MODULE_PREFIX):
-            impl_lib = _python_rsa
-        else:
-            raise ValueError(f"unrecognized public key type: {type(public_key)}")
         self._impl = impl_lib.RSAVerifier(public_key)
 
     @_helpers.copy_docstring(base.Verifier)
