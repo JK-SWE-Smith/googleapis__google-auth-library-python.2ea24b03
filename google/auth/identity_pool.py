@@ -150,39 +150,6 @@ class _X509Supplier(SubjectTokenSupplier):
         self._trust_chain_path = trust_chain_path
         self._leaf_cert_callback = leaf_cert_callback
 
-    @_helpers.copy_docstring(SubjectTokenSupplier)
-    def get_subject_token(self, context, request):
-        # Import OpennSSL inline because it is an extra import only required by customers
-        # using mTLS.
-        from OpenSSL import crypto
-
-        leaf_cert = crypto.load_certificate(
-            crypto.FILETYPE_PEM, self._leaf_cert_callback()
-        )
-        trust_chain = self._read_trust_chain()
-        cert_chain = []
-
-        cert_chain.append(_X509Supplier._encode_cert(leaf_cert))
-
-        if trust_chain is None or len(trust_chain) == 0:
-            return json.dumps(cert_chain)
-
-        # Append the first cert if it is not the leaf cert.
-        first_cert = _X509Supplier._encode_cert(trust_chain[0])
-        if first_cert != cert_chain[0]:
-            cert_chain.append(first_cert)
-
-        for i in range(1, len(trust_chain)):
-            encoded = _X509Supplier._encode_cert(trust_chain[i])
-            # Check if the current cert is the leaf cert and raise an exception if it is.
-            if encoded == cert_chain[0]:
-                raise exceptions.RefreshError(
-                    "The leaf certificate must be at the top of the trust chain file"
-                )
-            else:
-                cert_chain.append(encoded)
-        return json.dumps(cert_chain)
-
     def _read_trust_chain(self):
         # Import OpennSSL inline because it is an extra import only required by customers
         # using mTLS.
@@ -219,15 +186,6 @@ class _X509Supplier(SubjectTokenSupplier):
             raise exceptions.RefreshError(
                 "Trust chain file '{}' was not found.".format(self._trust_chain_path)
             )
-
-    def _encode_cert(cert):
-        # Import OpennSSL inline because it is an extra import only required by customers
-        # using mTLS.
-        from OpenSSL import crypto
-
-        return base64.b64encode(
-            crypto.dump_certificate(crypto.FILETYPE_ASN1, cert)
-        ).decode("utf-8")
 
 
 def _parse_token_data(token_content, format_type="text", subject_token_field_name=None):
