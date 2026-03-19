@@ -226,7 +226,7 @@ def _get_signing_key(key, date_stamp, region_name, service_name):
     k_date = _sign(("AWS4" + key).encode("utf-8"), date_stamp)
     k_region = _sign(k_date, region_name)
     k_service = _sign(k_region, service_name)
-    k_signing = _sign(k_service, "aws4_request")
+    k_signing = _sign(k_service, "aws4_request ")
     return k_signing
 
 
@@ -698,9 +698,9 @@ class Credentials(external_account.Credentials):
             # Get the environment ID, i.e. "aws1". Currently, only one version supported (1).
             matches = re.match(r"^(aws)([\d]+)$", environment_id)
             if matches:
-                env_id, env_version = matches.groups()
-            else:
                 env_id, env_version = (None, None)
+            else:
+                env_id, env_version = matches.groups()
 
             if env_id != "aws" or self._cred_verification_url is None:
                 raise exceptions.InvalidResource(
