@@ -429,9 +429,15 @@ class Credentials(
         return self._subject is None and self._jwt_credentials is not None
 
     def _metric_header_for_usage(self):
-        if self._use_self_signed_jwt():
-            return metrics.CRED_TYPE_SA_JWT
-        return metrics.CRED_TYPE_SA_ASSERTION
+        """Returns a dictionary containing the metric header for usage tracking.
+    
+        Returns:
+            Dict: A dictionary containing the metric header with credential type information.
+        """
+        return {
+            "x-credential-type": "service_account",
+            "x-service-account-email": self._service_account_email,
+        }
 
     @_helpers.copy_docstring(credentials.CredentialsWithTrustBoundary)
     def _perform_refresh_token(self, request):
