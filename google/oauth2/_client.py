@@ -545,8 +545,6 @@ def _lookup_trust_boundary(request, url, headers=None):
         exceptions.RefreshError: If the response status code is not 200.
         exceptions.MalformedError: If the response is not in a valid format.
     """
-
-    response_data = _lookup_trust_boundary_request(request, url, headers=headers)
     # In case of no-op response, the "locations" list may or may not be present as an empty list.
     if "encodedLocations" not in response_data:
         raise exceptions.MalformedError(
