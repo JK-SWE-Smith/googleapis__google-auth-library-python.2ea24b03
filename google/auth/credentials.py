@@ -331,18 +331,20 @@ class CredentialsWithTrustBoundary(Credentials):
         Returns:
             bool: True if a trust boundary lookup is required, False otherwise.
         """
-        # 1. Check if the feature is enabled via environment variable.
-        if not _helpers.get_bool_from_env(
-            environment_vars.GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED, default=False
-        ):
+        # Check if trust boundary feature is enabled via environment variable
+        trust_boundary_env = os.environ.get(environment_vars.GOOGLE_CLOUD_TRUST_BOUNDARY)
+        if not trust_boundary_env:
             return False
-
-        # 2. Skip trust boundary flow for non-default universe domains.
-        if self.universe_domain != DEFAULT_UNIVERSE_DOMAIN:
+    
+        # Check if universe domain is supported
+        if self._universe_domain != DEFAULT_UNIVERSE_DOMAIN:
             return False
-
-        # 3. Do not trigger refresh if credential has a cached no-op trust boundary.
-        return not self._has_no_op_trust_boundary()
+    
+        # Check if no-op trust boundary is already cached
+        if self._has_no_op_trust_boundary():
+            return False
+    
+        return True
 
     def _get_trust_boundary_header(self):
         if self._trust_boundary is not None:
