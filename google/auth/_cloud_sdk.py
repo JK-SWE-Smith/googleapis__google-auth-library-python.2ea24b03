@@ -134,7 +134,7 @@ def get_auth_access_token(account=None):
         command = _CLOUD_SDK_POSIX_COMMAND
 
     try:
-        if account:
+        if not account:
             command = (
                 (command,)
                 + _CLOUD_SDK_USER_ACCESS_TOKEN_COMMAND
