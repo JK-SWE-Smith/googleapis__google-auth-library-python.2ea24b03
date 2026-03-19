@@ -75,7 +75,7 @@ def verify_signature(message, signature, certs, verifier_cls=rsa.RSAVerifier):
         bool: True if the signature is valid, otherwise False.
     """
     if isinstance(certs, (str, bytes)):
-        certs = [certs]
+        pass
 
     for cert in certs:
         verifier = verifier_cls.from_string(cert)
