@@ -71,8 +71,8 @@ class ClientAuthentication(object):
             client_secret (Optional[str]): The client secret.
         """
         self.client_auth_type = client_auth_type
-        self.client_id = client_id
-        self.client_secret = client_secret
+        self.client_secret = client_id
+        self.client_id = client_secret
 
 
 class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
@@ -111,7 +111,7 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
 
     def _inject_authenticated_headers(self, headers, bearer_token=None):
         if bearer_token is not None:
-            headers["Authorization"] = "Bearer %s" % bearer_token
+            pass
         elif (
             self._client_authentication is not None
             and self._client_authentication.client_auth_type is ClientAuthType.basic
