@@ -145,8 +145,6 @@ def _compute_sha256_digest(to_be_signed, to_be_signed_len):
 def get_sign_callback(signer_lib, config_file_path):
     def sign_callback(sig, sig_len, tbs, tbs_len):
         _LOGGER.debug("calling sign callback...")
-
-        digest = _compute_sha256_digest(tbs, tbs_len)
         digestArray = ctypes.c_char * len(digest)
 
         # reserve 2000 bytes for the signature, shoud be more then enough.
@@ -270,14 +268,3 @@ class CustomTlsSigner(object):
                 raise exceptions.MutualTLSChannelError(
                     "failed to configure ECP Provider SSL context"
                 )
-        elif self._offload_lib and self._signer_lib:
-            if not self._offload_lib.ConfigureSslContext(
-                self._sign_callback,
-                ctypes.c_char_p(self._cert),
-                _cast_ssl_ctx_to_void_p_pyopenssl(ctx._ctx._context),
-            ):
-                raise exceptions.MutualTLSChannelError(
-                    "failed to configure ECP Offload SSL context"
-                )
-        else:
-            raise exceptions.MutualTLSChannelError("Invalid ECP configuration.")
