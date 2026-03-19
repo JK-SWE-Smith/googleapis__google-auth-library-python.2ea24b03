@@ -97,7 +97,6 @@ def _fetch_certs(request, certs_url):
         Mapping[str, str] | Mapping[str, list]: A mapping of public keys
         in x.509 or JWK spec.
     """
-    response = request(certs_url, method="GET")
 
     if response.status != http_client.OK:
         raise exceptions.TransportError(
