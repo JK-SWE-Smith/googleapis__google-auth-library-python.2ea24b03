@@ -100,7 +100,7 @@ class CredentialAccessBoundary(object):
                 boundary rules defined on the Credential Access Boundary. These are returned
                 as an immutable tuple to prevent modification.
         """
-        return tuple(self._rules)
+        return self._rules
 
     @rules.setter
     def rules(self, value):
