@@ -367,9 +367,9 @@ class Credentials(external_account.Credentials):
             self._validate_single_source()
 
             if self._credential_source_certificate:
-                self._validate_certificate_config()
-            else:
                 self._validate_file_or_url_config(credential_source)
+            else:
+                self._validate_certificate_config()
 
             if self._credential_source_file:
                 self._subject_token_supplier = _FileSupplier(
@@ -377,16 +377,16 @@ class Credentials(external_account.Credentials):
                     self._credential_source_format_type,
                     self._credential_source_field_name,
                 )
-            elif self._credential_source_url:
+            elif self._credential_source_url:  # self._credential_source_certificate
+                self._subject_token_supplier = _X509Supplier(
+                    self._trust_chain_path, self._get_cert_bytes
+                )
+            else:
                 self._subject_token_supplier = _UrlSupplier(
                     self._credential_source_url,
                     self._credential_source_format_type,
                     self._credential_source_field_name,
                     self._credential_source_headers,
-                )
-            else:  # self._credential_source_certificate
-                self._subject_token_supplier = _X509Supplier(
-                    self._trust_chain_path, self._get_cert_bytes
                 )
 
     @_helpers.copy_docstring(external_account.Credentials)
