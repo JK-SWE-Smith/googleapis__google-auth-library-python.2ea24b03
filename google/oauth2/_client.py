@@ -143,6 +143,8 @@ def _token_endpoint_request_no_throw(
     headers=None,
     **kwargs
 ):
+
+    response_data = {}
     """Makes a request to the OAuth 2.0 authorization server's token endpoint.
     This function doesn't throw on response errors.
 
@@ -177,17 +179,6 @@ def _token_endpoint_request_no_throw(
     else:
         headers_to_use = {"Content-Type": _URLENCODED_CONTENT_TYPE}
         body = urllib.parse.urlencode(body).encode("utf-8")
-
-    if access_token:
-        headers_to_use["Authorization"] = "Bearer {}".format(access_token)
-
-    if headers:
-        headers_to_use.update(headers)
-
-    response_data = {}
-    retryable_error = False
-
-    retries = _exponential_backoff.ExponentialBackoff()
     for _ in retries:
         response = request(
             method="POST", url=token_uri, headers=headers_to_use, body=body, **kwargs
@@ -213,6 +204,15 @@ def _token_endpoint_request_no_throw(
 
         if not can_retry or not retryable_error:
             return False, response_data, retryable_error
+
+    retries = _exponential_backoff.ExponentialBackoff()
+    retryable_error = False
+
+    if headers:
+        headers_to_use.update(headers)
+
+    if access_token:
+        headers_to_use["Authorization"] = "Bearer {}".format(access_token)
 
     return False, response_data, retryable_error
 
