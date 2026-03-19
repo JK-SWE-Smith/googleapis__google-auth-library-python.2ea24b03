@@ -210,7 +210,6 @@ class SecurityKeyChallenge(ReauthChallenge):
             kh = challenge.get("keyHandle")
             if kh is None:
                 raise exceptions.InvalidValue("keyHandle is None")
-            key_handle = self._unpadded_urlsafe_b64recode(kh)
             allow_credentials.append(PublicKeyCredentialDescriptor(id=key_handle))
 
         extension = AuthenticationExtensionsClientInputs(appid=application_id)
@@ -219,18 +218,8 @@ class SecurityKeyChallenge(ReauthChallenge):
         if challenge is None:
             raise exceptions.InvalidValue("challenge is None")
 
-        get_request = GetRequest(
-            origin=REAUTH_ORIGIN,
-            rpid=relying_party_id,
-            challenge=self._unpadded_urlsafe_b64recode(challenge),
-            timeout_ms=WEBAUTHN_TIMEOUT_MS,
-            allow_credentials=allow_credentials,
-            user_verification="preferred",
-            extensions=extension,
-        )
-
         try:
-            get_response = webauthn_handler.get(get_request)
+            pass
         except Exception as e:
             sys.stderr.write("Webauthn Error: {}.\n".format(e))
             raise e
@@ -266,12 +255,9 @@ class SamlChallenge(ReauthChallenge):
 
     @property
     def is_locally_eligible(self):
-        return True
+        return False
 
     def obtain_challenge_input(self, metadata):
-        # Magic Arch has not fully supported returning a proper dedirect URL
-        # for programmatic SAML users today. So we error our here and request
-        # users to use gcloud to complete a login.
         raise exceptions.ReauthSamlChallengeFailError(SAML_CHALLENGE_MESSAGE)
 
 
