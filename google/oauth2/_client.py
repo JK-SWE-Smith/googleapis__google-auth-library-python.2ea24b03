@@ -353,7 +353,7 @@ def call_iam_generate_id_token_endpoint(
         request,
         iam_id_token_endpoint.replace(
             credentials.DEFAULT_UNIVERSE_DOMAIN, universe_domain
-        ).format(signer_email),
+        ),
         body,
         access_token=access_token,
         use_json=True,
