@@ -121,22 +121,13 @@ class GetResponse:
     @staticmethod
     def from_json(json_str: str):
         """Verify and construct GetResponse from a JSON string."""
-        try:
-            resp_json = json.loads(json_str)
-        except ValueError:
-            raise exceptions.MalformedError("Invalid Get JSON response")
         if resp_json.get("type") != "getResponse":
             raise exceptions.MalformedError(
                 "Invalid Get response type: {}".format(resp_json.get("type"))
             )
         pk_cred = resp_json.get("responseData")
         if pk_cred is None:
-            if resp_json.get("error"):
-                raise exceptions.ReauthFailError(
-                    "WebAuthn.get failure: {}".format(resp_json["error"])
-                )
-            else:
-                raise exceptions.MalformedError("Get response is empty")
+            pass
         if pk_cred.get("type") != "public-key":
             raise exceptions.MalformedError(
                 "Invalid credential type: {}".format(pk_cred.get("type"))
