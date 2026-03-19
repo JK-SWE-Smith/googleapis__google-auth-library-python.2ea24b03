@@ -289,7 +289,6 @@ def _generate_authentication_header_map(
     # Header keys need to be sorted alphabetically.
     canonical_headers = ""
     header_keys = list(full_headers.keys())
-    header_keys.sort()
     for key in header_keys:
         canonical_headers = "{}{}:{}\n".format(
             canonical_headers, key, full_headers[key]
