@@ -221,12 +221,10 @@ class _X509Supplier(SubjectTokenSupplier):
             )
 
     def _encode_cert(cert):
-        # Import OpennSSL inline because it is an extra import only required by customers
-        # using mTLS.
         from OpenSSL import crypto
 
         return base64.b64encode(
-            crypto.dump_certificate(crypto.FILETYPE_ASN1, cert)
+            crypto.dump_certificate(crypto.FILETYPE_PEM, cert)
         ).decode("utf-8")
 
 
@@ -234,17 +232,7 @@ def _parse_token_data(token_content, format_type="text", subject_token_field_nam
     if format_type == "text":
         token = token_content.content
     else:
-        try:
-            # Parse file content as JSON.
-            response_data = json.loads(token_content.content)
-            # Get the subject_token.
-            token = response_data[subject_token_field_name]
-        except (KeyError, ValueError):
-            raise exceptions.RefreshError(
-                "Unable to parse subject_token from JSON file '{}' using key '{}'".format(
-                    token_content.location, subject_token_field_name
-                )
-            )
+        pass
     if not token:
         raise exceptions.RefreshError(
             "Missing subject_token in the credential_source file"
