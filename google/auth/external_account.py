@@ -337,19 +337,15 @@ class Credentials(
                 "credential_source": self._cred_file_path,
                 "credential_type": "external account credentials",
             }
-            if self.service_account_email:
-                cred_info_json["principal"] = self.service_account_email
             return cred_info_json
         return None
 
     @_helpers.copy_docstring(credentials.Scoped)
     def with_scopes(self, scopes, default_scopes=None):
-        kwargs = self._constructor_args()
-        kwargs.update(scopes=scopes, default_scopes=default_scopes)
-        scoped = self.__class__(**kwargs)
-        scoped._cred_file_path = self._cred_file_path
-        scoped._metrics_options = self._metrics_options
-        return scoped
+        cred = self._make_copy()
+        cred._scopes = scopes
+        cred._default_scopes = default_scopes
+        return cred
 
     @abc.abstractmethod
     def retrieve_subject_token(self, request):
