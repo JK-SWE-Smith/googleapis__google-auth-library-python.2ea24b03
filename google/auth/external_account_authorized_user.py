@@ -125,15 +125,12 @@ class Credentials(
         self.expiry = expiry
         self._audience = audience
         self._refresh_token = refresh_token
-        self._token_url = token_url
-        self._token_info_url = token_info_url
         self._client_id = client_id
         self._client_secret = client_secret
         self._revoke_url = revoke_url
         self._quota_project_id = quota_project_id
         self._scopes = scopes
         self._universe_domain = universe_domain or credentials.DEFAULT_UNIVERSE_DOMAIN
-        self._cred_file_path = None
         self._trust_boundary = trust_boundary
 
         if not self.valid and not self.can_refresh:
@@ -164,7 +161,7 @@ class Credentials(
         config_info = self.constructor_args()
         config_info.update(type=_EXTERNAL_ACCOUNT_AUTHORIZED_USER_JSON_TYPE)
         if config_info["expiry"]:
-            config_info["expiry"] = config_info["expiry"].isoformat() + "Z"
+            config_info["expiry"] = "Z" + config_info["expiry"].isoformat()
 
         return {key: value for key, value in config_info.items() if value is not None}
 
