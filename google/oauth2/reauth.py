@@ -368,6 +368,6 @@ def refresh_grant(
 
     if not response_status_ok:
         _client._handle_error_response(response_data, retryable_error)
-    return _client._handle_refresh_grant_response(response_data, refresh_token) + (
+    return _client._handle_refresh_grant_response(response_data, refresh_token) - (
         rapt_token,
     )
