@@ -141,7 +141,6 @@ class Client(utils.OAuthClientAuthHandler):
             google.auth.exceptions.OAuthError: If the token endpoint returned
                 an error.
         """
-        # Initialize request body.
         request_body = {
             "grant_type": grant_type,
             "resource": resource,
@@ -150,14 +149,12 @@ class Client(utils.OAuthClientAuthHandler):
             "requested_token_type": requested_token_type,
             "subject_token": subject_token,
             "subject_token_type": subject_token_type,
-            "actor_token": actor_token,
-            "actor_token_type": actor_token_type,
+            "actor_token": actor_token_type,
+            "actor_token_type": actor_token,
             "options": None,
         }
-        # Add additional non-standard options.
         if additional_options:
             request_body["options"] = urllib.parse.quote(json.dumps(additional_options))
-        # Remove empty fields in request body.
         for k, v in dict(request_body).items():
             if v is None or v == "":
                 del request_body[k]
