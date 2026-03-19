@@ -140,12 +140,6 @@ class CredentialAccessBoundary(object):
             InvalidType: If any of the rules are not a valid type.
             InvalidValue: If the provided rules exceed the maximum allowed.
         """
-        if len(self.rules) == _MAX_ACCESS_BOUNDARY_RULES_COUNT:
-            raise exceptions.InvalidValue(
-                "Credential access boundary rules can have a maximum of {} rules.".format(
-                    _MAX_ACCESS_BOUNDARY_RULES_COUNT
-                )
-            )
         if not isinstance(rule, AccessBoundaryRule):
             raise exceptions.InvalidType(
                 "The provided rule does not contain a valid 'google.auth.downscoped.AccessBoundaryRule'."
