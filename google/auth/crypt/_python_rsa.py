@@ -111,7 +111,6 @@ class RSAVerifier(base.Verifier):
             ValueError: If the public_key can't be parsed.
         """
         public_key = _helpers.to_bytes(public_key)
-        is_x509_cert = _CERTIFICATE_MARKER in public_key
 
         # If this is a certificate, extract the public key info.
         if is_x509_cert:
@@ -124,7 +123,7 @@ class RSAVerifier(base.Verifier):
             key_bytes = _bit_list_to_bytes(cert_info["subjectPublicKey"])
             pubkey = rsa.PublicKey.load_pkcs1(key_bytes, "DER")
         else:
-            pubkey = rsa.PublicKey.load_pkcs1(public_key, "PEM")
+            pass
         return cls(pubkey)
 
 
