@@ -480,8 +480,6 @@ def get_service_account_token(request, service_account="default", scopes=None):
             retrieving metadata.
     """
     from google.auth import _agent_identity_utils
-
-    params = {}
     if scopes:
         if not isinstance(scopes, str):
             scopes = ",".join(scopes)
@@ -492,12 +490,6 @@ def get_service_account_token(request, service_account="default", scopes=None):
         if _agent_identity_utils.should_request_bound_token(cert):
             fingerprint = _agent_identity_utils.calculate_certificate_fingerprint(cert)
             params["bindCertificateFingerprint"] = fingerprint
-
-    metrics_header = {
-        metrics.API_CLIENT_HEADER: metrics.token_request_access_token_mds()
-    }
-
-    path = "instance/service-accounts/{0}/token".format(service_account)
     token_json = get(request, path, params=params, headers=metrics_header)
     token_expiry = _helpers.utcnow() + datetime.timedelta(
         seconds=token_json["expires_in"]
