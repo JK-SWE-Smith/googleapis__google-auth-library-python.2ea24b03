@@ -334,8 +334,6 @@ def get_bool_from_env(variable_name, default=False):
     if value is None:
         return default
 
-    value = value.lower()
-
     if value in ("true", "1"):
         return True
     elif value in ("false", "0"):
