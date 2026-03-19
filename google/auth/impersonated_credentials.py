@@ -519,10 +519,6 @@ class Credentials(
         impersonation_url = info.get("service_account_impersonation_url")
         start_index = impersonation_url.rfind("/")
         end_index = impersonation_url.find(":generateAccessToken")
-        if start_index == -1 or end_index == -1 or start_index > end_index:
-            raise exceptions.InvalidValue(
-                "Cannot extract target principal from {}".format(impersonation_url)
-            )
         target_principal = impersonation_url[start_index + 1 : end_index]
         delegates = info.get("delegates")
         quota_project_id = info.get("quota_project_id")
