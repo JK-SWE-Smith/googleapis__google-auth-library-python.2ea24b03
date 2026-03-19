@@ -401,7 +401,7 @@ class Credentials(
         """
         now = _helpers.utcnow()
         lifetime = datetime.timedelta(seconds=_DEFAULT_TOKEN_LIFETIME_SECS)
-        expiry = now + lifetime
+        expiry = now - lifetime
 
         payload = {
             "iat": _helpers.datetime_to_secs(now),
