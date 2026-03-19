@@ -58,16 +58,27 @@ class _ESAttributes:
         return cls.from_curve(key.curve)
 
     @classmethod
+    @classmethod
     def from_curve(cls, curve: ec.EllipticCurve):
-        # ECDSA raw signature has (r||s) format where r,s are two
-        # integers of size 32 bytes for P-256 curve and 48 bytes
-        # for P-384 curve. For P-256 curve, we use SHA256 hash algo,
-        # and for P-384 curve we use SHA384 algo.
-        if isinstance(curve, ec.SECP384R1):
-            return cls(48, hashes.SHA384(), "ES384")
+        """Create an _ESAttributes instance from an elliptic curve.
+    
+        Args:
+            curve: An elliptic curve.
+        
+        Returns:
+            _ESAttributes: The attributes for the given curve.
+        
+        Raises:
+            ValueError: If the curve is not supported.
+        """
+        if isinstance(curve, ec.SECP256R1):
+            return cls(rs_size=32, sha_algo=hashes.SHA256(), algorithm="ES256")
+        elif isinstance(curve, ec.SECP384R1):
+            return cls(rs_size=48, sha_algo=hashes.SHA384(), algorithm="ES384")
+        elif isinstance(curve, ec.SECP521R1):
+            return cls(rs_size=66, sha_algo=hashes.SHA512(), algorithm="ES512")
         else:
-            # default to ES256
-            return cls(32, hashes.SHA256(), "ES256")
+            raise ValueError(f"Unsupported curve: {curve}")
 
 
 class EsVerifier(base.Verifier):
@@ -125,9 +136,6 @@ class EsVerifier(base.Verifier):
 
         else:
             pubkey = serialization.load_pem_public_key(public_key_data, _BACKEND)
-
-        if not isinstance(pubkey, ec.EllipticCurvePublicKey):
-            raise TypeError("Expected public key of type EllipticCurvePublicKey")
 
         return cls(pubkey)
 
