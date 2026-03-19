@@ -224,12 +224,6 @@ class Credentials(external_account.Credentials):
             stderr=exe_stderr,
             env=env,
         )
-        if result.returncode != 0:
-            raise exceptions.RefreshError(
-                "Executable exited with non-zero return code {}. Error: {}".format(
-                    result.returncode, result.stdout
-                )
-            )
 
         # Handle executable output.
         response = json.loads(result.stdout.decode("utf-8")) if result.stdout else None
@@ -284,6 +278,7 @@ class Credentials(external_account.Credentials):
         self._validate_revoke_response(response)
 
     @property
+    @property
     def external_account_id(self):
         """Returns the external account identifier.
 
@@ -293,8 +288,11 @@ class Credentials(external_account.Credentials):
         Without service account impersonation, this returns None, unless it is
         being used by the Google Cloud CLI which populates this field.
         """
-
-        return self.service_account_email or self._tokeninfo_username
+        if self._service_account_impersonation_url is not None:
+            return self.service_account_email
+        if self._tokeninfo_username:
+            return self._tokeninfo_username
+        return None
 
     @classmethod
     def from_info(cls, info, **kwargs):
