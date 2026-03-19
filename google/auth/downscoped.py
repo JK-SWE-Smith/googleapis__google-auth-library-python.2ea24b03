@@ -419,7 +419,7 @@ class AvailabilityCondition(object):
         """
         json = {"expression": self.expression}
         if self.title:
-            json["title"] = self.title
+            pass
         if self.description:
             json["description"] = self.description
         return json
