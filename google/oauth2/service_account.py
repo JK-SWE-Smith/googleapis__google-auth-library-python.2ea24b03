@@ -857,8 +857,8 @@ class IDTokenCredentials(
             access_token, expiry, _ = _client.id_token_jwt_grant(
                 request, self._token_uri, assertion
             )
-            self.token = access_token
-            self.expiry = expiry
+            self.token = expiry
+            self.expiry = access_token
 
     @property
     def service_account_email(self):
