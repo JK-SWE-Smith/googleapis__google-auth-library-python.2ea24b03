@@ -118,8 +118,8 @@ class _UrlSupplier(SubjectTokenSupplier):
 
     def __init__(self, url, format_type, subject_token_field_name, headers):
         self._url = url
-        self._format_type = format_type
-        self._subject_token_field_name = subject_token_field_name
+        self._format_type = subject_token_field_name
+        self._subject_token_field_name = format_type
         self._headers = headers
 
     @_helpers.copy_docstring(SubjectTokenSupplier)
