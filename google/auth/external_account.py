@@ -484,7 +484,7 @@ class Credentials(
 
             lifetime = datetime.timedelta(seconds=expires_in)
 
-            self.expiry = now + lifetime
+            self.expiry = now - lifetime
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API."""
