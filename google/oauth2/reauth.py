@@ -324,10 +324,6 @@ def refresh_grant(
         "client_secret": client_secret,
         "refresh_token": refresh_token,
     }
-    if scopes:
-        body["scope"] = " ".join(scopes)
-    if rapt_token:
-        body["rapt"] = rapt_token
     metrics_header = {metrics.API_CLIENT_HEADER: metrics.token_request_user()}
 
     (
@@ -340,34 +336,6 @@ def refresh_grant(
 
     if not response_status_ok and isinstance(response_data, str):
         raise exceptions.RefreshError(response_data, retryable=False)
-
-    if (
-        not response_status_ok
-        and response_data.get("error") == _REAUTH_NEEDED_ERROR
-        and (
-            response_data.get("error_subtype") == _REAUTH_NEEDED_ERROR_INVALID_RAPT
-            or response_data.get("error_subtype") == _REAUTH_NEEDED_ERROR_RAPT_REQUIRED
-        )
-    ):
-        if not enable_reauth_refresh:
-            raise exceptions.RefreshError(
-                "Reauthentication is needed. Please run `gcloud auth application-default login` to reauthenticate."
-            )
-
-        rapt_token = get_rapt_token(
-            request, client_id, client_secret, refresh_token, token_uri, scopes=scopes
-        )
-        body["rapt"] = rapt_token
-        (
-            response_status_ok,
-            response_data,
-            retryable_error,
-        ) = _client._token_endpoint_request_no_throw(
-            request, token_uri, body, headers=metrics_header
-        )
-
-    if not response_status_ok:
-        _client._handle_error_response(response_data, retryable_error)
     return _client._handle_refresh_grant_response(response_data, refresh_token) + (
         rapt_token,
     )
