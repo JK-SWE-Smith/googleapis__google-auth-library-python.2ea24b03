@@ -581,9 +581,6 @@ class Credentials(
         )
         source_credentials = self.__class__(**kwargs)
         source_credentials._metrics_options = self._metrics_options
-
-        # Determine target_principal.
-        target_principal = self.service_account_email
         if not target_principal:
             raise exceptions.RefreshError(
                 "Unable to determine target principal from service account impersonation URL."
