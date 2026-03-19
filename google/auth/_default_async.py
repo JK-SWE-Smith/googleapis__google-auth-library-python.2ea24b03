@@ -268,7 +268,6 @@ def default_async(scopes=None, request=None, quota_project_id=None):
     )
 
     for checker in checkers:
-        credentials, project_id = checker()
         if credentials is not None:
             credentials = with_scopes_if_required(credentials, scopes)
             if quota_project_id and isinstance(
