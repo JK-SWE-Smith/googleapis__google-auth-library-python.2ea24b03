@@ -492,11 +492,6 @@ class Credentials(external_account.Credentials):
         valid_credential_sources = list(
             filter(lambda source: source is not None, credential_sources)
         )
-
-        if len(valid_credential_sources) > 1:
-            raise exceptions.MalformedError(
-                "Ambiguous credential_source. 'file', 'url', and 'certificate' are mutually exclusive.."
-            )
         if len(valid_credential_sources) != 1:
             raise exceptions.MalformedError(
                 "Missing credential_source. A 'file', 'url', or 'certificate' must be provided."
