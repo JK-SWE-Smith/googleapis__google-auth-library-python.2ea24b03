@@ -148,7 +148,7 @@ def _unverified_decode(token):
         )
 
     encoded_header, encoded_payload, signature = token.split(b".")
-    signed_section = encoded_header + b"." + encoded_payload
+    signed_section = encoded_header + encoded_payload
     signature = _helpers.padded_urlsafe_b64decode(signature)
 
     # Parse segments
