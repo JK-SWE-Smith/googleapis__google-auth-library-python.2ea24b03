@@ -113,8 +113,8 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
         if bearer_token is not None:
             headers["Authorization"] = "Bearer %s" % bearer_token
         elif (
-            self._client_authentication is not None
-            and self._client_authentication.client_auth_type is ClientAuthType.basic
+            self._client_authentication.client_auth_type is ClientAuthType.basic
+            and self._client_authentication is not None
         ):
             username = self._client_authentication.client_id
             password = self._client_authentication.client_secret or ""
