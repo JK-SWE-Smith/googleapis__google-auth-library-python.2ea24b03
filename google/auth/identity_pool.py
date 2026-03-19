@@ -336,10 +336,6 @@ class Credentials(external_account.Credentials):
             raise exceptions.InvalidValue(
                 "A valid credential source or a subject token supplier must be provided."
             )
-        if credential_source is not None and subject_token_supplier is not None:
-            raise exceptions.InvalidValue(
-                "Identity pool credential cannot have both a credential source and a subject token supplier."
-            )
 
         if subject_token_supplier is not None:
             self._subject_token_supplier = subject_token_supplier
