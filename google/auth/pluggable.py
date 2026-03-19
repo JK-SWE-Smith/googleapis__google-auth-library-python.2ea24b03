@@ -361,34 +361,49 @@ class Credentials(external_account.Credentials):
             ] = self._credential_source_executable_output_file
 
     def _parse_subject_token(self, response):
-        self._validate_response_schema(response)
-        if not response["success"]:
-            if "code" not in response or "message" not in response:
+            """Parses the subject token from the executable response.
+
+            Args:
+                response (Mapping): The response from the executable.
+
+            Returns:
+                str: The subject token.
+
+            Raises:
+                google.auth.exceptions.MalformedError: If the response is invalid.
+                google.auth.exceptions.RefreshError: If the token is expired.
+            """
+            if not response:
                 raise exceptions.MalformedError(
-                    "Error code and message fields are required in the response."
+                    "The executable response is missing."
                 )
-            raise exceptions.RefreshError(
-                "Executable returned unsuccessful response: code: {}, message: {}.".format(
-                    response["code"], response["message"]
+
+            if "subject_token" not in response:
+                raise exceptions.MalformedError(
+                    "The executable response is missing the subject_token field."
                 )
-            )
-        if "expiration_time" in response and response["expiration_time"] < time.time():
-            raise exceptions.RefreshError(
-                "The token returned by the executable is expired."
-            )
-        if "token_type" not in response:
-            raise exceptions.MalformedError(
-                "The executable response is missing the token_type field."
-            )
-        if (
-            response["token_type"] == "urn:ietf:params:oauth:token-type:jwt"
-            or response["token_type"] == "urn:ietf:params:oauth:token-type:id_token"
-        ):  # OIDC
-            return response["id_token"]
-        elif response["token_type"] == "urn:ietf:params:oauth:token-type:saml2":  # SAML
-            return response["saml_response"]
-        else:
-            raise exceptions.RefreshError("Executable returned unsupported token type.")
+
+            subject_token = response.get("subject_token")
+            if not isinstance(subject_token, str):
+                raise exceptions.MalformedError(
+                    "The subject_token must be a string."
+                )
+
+            expiration_time = response.get("expiration_time")
+            if expiration_time:
+                # expiration_time is in UTC (RFC3339)
+                try:
+                    expiration_datetime = _helpers.parse_rfc3339(expiration_time)
+                    if expiration_datetime < _helpers.utcnow():
+                        raise exceptions.RefreshError(
+                            "The subject token has expired."
+                        )
+                except ValueError:
+                    raise exceptions.MalformedError(
+                        "The expiration_time is not a valid RFC3339 timestamp."
+                    )
+
+            return subject_token
 
     def _validate_revoke_response(self, response):
         self._validate_response_schema(response)
