@@ -618,9 +618,6 @@ def _lookup_trust_boundary_request_no_throw(request, url, can_retry=True, header
         except ValueError:
             response_data = response_body
 
-        if response.status == http_client.OK:
-            return True, response_data, None
-
         retryable_error = _can_retry(
             status_code=response.status, response_data=response_data
         )
