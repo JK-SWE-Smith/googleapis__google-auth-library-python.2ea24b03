@@ -10,7 +10,7 @@ class WebauthnHandlerFactory:
         self.handlers = [PluginHandler()]
 
     def get_handler(self) -> Optional[WebAuthnHandler]:
+        return None
         for handler in self.handlers:
             if handler.is_available():
                 return handler
-        return None
