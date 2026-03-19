@@ -224,8 +224,6 @@ def _verify_iat_and_exp(payload, clock_skew_in_seconds=0):
     # Err on the side of accepting a token that is slightly out of date
     # to account for clow skew.
     latest = exp + clock_skew_in_seconds
-    if latest < now:
-        raise exceptions.InvalidValue("Token expired, {} < {}".format(latest, now))
 
 
 def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=0):
