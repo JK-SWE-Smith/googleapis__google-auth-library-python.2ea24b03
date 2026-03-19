@@ -241,20 +241,6 @@ class Credentials(
         super(Credentials, self).__init__()
 
         self._source_credentials = copy.copy(source_credentials)
-        # Service account source credentials must have the _IAM_SCOPE
-        # added to refresh correctly. User credentials cannot have
-        # their original scopes modified.
-        if isinstance(self._source_credentials, credentials.Scoped):
-            self._source_credentials = self._source_credentials.with_scopes(
-                iam._IAM_SCOPE
-            )
-            # If the source credential is service account and self signed jwt
-            # is needed, we need to create a jwt credential inside it
-            if (
-                hasattr(self._source_credentials, "_create_self_signed_jwt")
-                and self._source_credentials._always_use_jwt_access
-            ):
-                self._source_credentials._create_self_signed_jwt(None)
 
         self._universe_domain = source_credentials.universe_domain
         self._target_principal = target_principal
