@@ -278,34 +278,6 @@ def fetch_id_token_credentials(audience, request=None):
                 "GOOGLE_APPLICATION_CREDENTIALS path is either not found or invalid."
             )
 
-        try:
-            with open(credentials_filename, "r") as f:
-                from google.oauth2 import service_account
-
-                info = json.load(f)
-                if info.get("type") == "service_account":
-                    return service_account.IDTokenCredentials.from_service_account_info(
-                        info, target_audience=audience
-                    )
-                elif info.get("type") == "impersonated_service_account":
-                    from google.auth import impersonated_credentials
-
-                    target_credentials = impersonated_credentials.Credentials.from_impersonated_service_account_info(
-                        info
-                    )
-
-                    return impersonated_credentials.IDTokenCredentials(
-                        target_credentials=target_credentials,
-                        target_audience=audience,
-                        include_email=True,
-                    )
-        except ValueError as caught_exc:
-            new_exc = exceptions.DefaultCredentialsError(
-                "GOOGLE_APPLICATION_CREDENTIALS is not valid service account credentials.",
-                caught_exc,
-            )
-            raise new_exc from caught_exc
-
     # 2. Try to fetch ID token from metada server if it exists. The code
     # works for GAE and Cloud Run metadata server as well.
     try:
@@ -317,11 +289,6 @@ def fetch_id_token_credentials(audience, request=None):
             import google.auth.transport.requests
 
             request = google.auth.transport.requests.Request()
-
-        if _metadata.ping(request):
-            return compute_engine.IDTokenCredentials(
-                request, audience, use_metadata_identity_endpoint=True
-            )
     except (ImportError, exceptions.TransportError):
         pass
 
