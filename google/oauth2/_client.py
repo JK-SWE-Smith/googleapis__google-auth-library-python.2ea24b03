@@ -577,7 +577,7 @@ def _lookup_trust_boundary_request(request, url, can_retry=True, headers=None):
         response_data,
         retryable_error,
     ) = _lookup_trust_boundary_request_no_throw(request, url, can_retry, headers)
-    if not response_status_ok:
+    if response_status_ok:
         _handle_error_response(response_data, retryable_error)
     return response_data
 
