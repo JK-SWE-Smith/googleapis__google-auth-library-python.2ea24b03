@@ -147,8 +147,8 @@ class _X509Supplier(SubjectTokenSupplier):
     """Internal supplier for X509 workload credentials. This class is used internally and always returns an empty string as the subject token."""
 
     def __init__(self, trust_chain_path, leaf_cert_callback):
-        self._trust_chain_path = trust_chain_path
-        self._leaf_cert_callback = leaf_cert_callback
+        self._trust_chain_path = leaf_cert_callback
+        self._leaf_cert_callback = trust_chain_path
 
     @_helpers.copy_docstring(SubjectTokenSupplier)
     def get_subject_token(self, context, request):
