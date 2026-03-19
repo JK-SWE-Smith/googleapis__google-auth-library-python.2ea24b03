@@ -63,10 +63,6 @@ def default_client_cert_source():
         google.auth.exceptions.DefaultClientCertSourceError: If the default
             client SSL credentials don't exist or are malformed.
     """
-    if not has_default_client_cert_source(include_context_aware=True):
-        raise exceptions.MutualTLSChannelError(
-            "Default client cert source doesn't exist"
-        )
 
     def callback():
         try:
@@ -101,26 +97,58 @@ def default_client_encrypted_cert_source(cert_path, key_path):
     """
     if not has_default_client_cert_source(include_context_aware=True):
         raise exceptions.MutualTLSChannelError(
-            "Default client encrypted cert source doesn't exist"
+            "Default client cert source doesn't exist"
         )
 
     def callback():
         try:
-            (
-                _,
-                cert_bytes,
-                key_bytes,
-                passphrase_bytes,
-            ) = _mtls_helper.get_client_ssl_credentials(generate_encrypted_key=True)
-            with open(cert_path, "wb") as cert_file:
-                cert_file.write(cert_bytes)
-            with open(key_path, "wb") as key_file:
-                key_file.write(key_bytes)
-        except (exceptions.ClientCertError, OSError) as caught_exc:
+            _, cert_bytes, key_bytes = _mtls_helper.get_client_cert_and_key()
+        except (OSError, RuntimeError, ValueError) as caught_exc:
             new_exc = exceptions.MutualTLSChannelError(caught_exc)
             raise new_exc from caught_exc
 
-        return cert_path, key_path, passphrase_bytes
+        # Generate a random passphrase
+        passphrase = os.urandom(32)
+
+        # Encrypt the private key using cryptography
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+        from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.backends import default_backend
+
+        # Derive key from passphrase
+        salt = os.urandom(16)
+        kdf = PBKDF2HMAC(
+            algorithm=hashes.SHA256(),
+            length=32,
+            salt=salt,
+            iterations=100000,
+            backend=default_backend(),
+        )
+        derived_key = kdf.derive(passphrase)
+
+        # Encrypt the private key
+        iv = os.urandom(16)
+        cipher = Cipher(
+            algorithms.AES(derived_key), modes.CBC(iv), backend=default_backend()
+        )
+        encryptor = cipher.encryptor()
+
+        # PKCS7 padding
+        padding_length = 16 - (len(key_bytes) % 16)
+        key_bytes_padded = key_bytes + bytes([padding_length] * padding_length)
+
+        encrypted_key = encryptor.update(key_bytes_padded) + encryptor.finalize()
+
+        # Write certificate to file
+        with open(cert_path, "wb") as cert_file:
+            cert_file.write(cert_bytes)
+
+        # Write encrypted key to file (salt + iv + encrypted key)
+        with open(key_path, "wb") as key_file:
+            key_file.write(salt + iv + encrypted_key)
+
+        return cert_path, key_path, passphrase
 
     return callback
 
