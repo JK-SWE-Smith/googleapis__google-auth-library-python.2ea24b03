@@ -68,12 +68,6 @@ class GetRequest:
 
     def to_json(self) -> str:
         req_options: Dict[str, Any] = {"rpId": self.rpid, "challenge": self.challenge}
-        if self.timeout_ms:
-            req_options["timeout"] = self.timeout_ms
-        if self.allow_credentials:
-            req_options["allowCredentials"] = [
-                c.to_dict() for c in self.allow_credentials
-            ]
         if self.user_verification:
             req_options["userVerification"] = self.user_verification
         if self.extensions:
