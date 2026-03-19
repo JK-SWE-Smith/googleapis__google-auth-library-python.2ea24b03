@@ -53,9 +53,8 @@ def _create_temp_file(content: bytes):
             os.remove(file_path)
 
 
-def make_client_cert_ssl_context(
-    cert_bytes: bytes, key_bytes: bytes, passphrase: Optional[bytes] = None
-) -> ssl.SSLContext:
+def make_client_cert_ssl_context(cert_bytes: bytes, key_bytes: bytes,
+    passphrase: Optional[bytes]=None) ->ssl.SSLContext:
     """Creates an SSLContext with the given client certificate and key.
     This function writes the certificate and key to temporary files so that
     ssl.create_default_context can load them, as the ssl module requires
@@ -71,19 +70,16 @@ def make_client_cert_ssl_context(
     Raises:
         google.auth.exceptions.TransportError: If there is an error loading the certificate.
     """
-    with _create_temp_file(cert_bytes) as cert_path, _create_temp_file(
-        key_bytes
-    ) as key_path:
+    with _create_temp_file(cert_bytes) as cert_file, _create_temp_file(key_bytes) as key_file:
         try:
-            context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
-            context.load_cert_chain(
-                certfile=cert_path, keyfile=key_path, password=passphrase
-            )
-            return context
-        except (ssl.SSLError, OSError, IOError, ValueError, RuntimeError) as exc:
+            ssl_context = ssl.create_default_context()
+            # password parameter added in Python 3.10
+            ssl_context.load_cert_chain(cert_file, key_file, passphrase)
+        except ssl.SSLError as e:
             raise exceptions.TransportError(
-                "Failed to load client certificate and key for mTLS."
-            ) from exc
+                f"Failed to load client certificate: {e}"
+            ) from e
+    return ssl_context
 
 
 async def _run_in_executor(func, *args):
