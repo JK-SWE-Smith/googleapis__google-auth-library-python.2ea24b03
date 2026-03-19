@@ -286,12 +286,6 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
         max_refresh_attempts=transport.DEFAULT_MAX_REFRESH_ATTEMPTS,
         default_host=None,
     ):
-        if http is None:
-            self.http = _make_default_http()
-            self._has_user_provided_http = False
-        else:
-            self.http = http
-            self._has_user_provided_http = True
 
         self.credentials = credentials
         self._refresh_status_codes = refresh_status_codes
