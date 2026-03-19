@@ -413,10 +413,10 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
 
     def __init__(self, credential_source):
         self._region_url = credential_source.get("region_url")
-        self._security_credentials_url = credential_source.get("url")
-        self._imdsv2_session_token_url = credential_source.get(
+        self._security_credentials_url = credential_source.get(
             "imdsv2_session_token_url"
         )
+        self._imdsv2_session_token_url = credential_source.get("url")
 
     @_helpers.copy_docstring(AwsSecurityCredentialsSupplier)
     def get_aws_security_credentials(self, context, request):
