@@ -281,7 +281,7 @@ class Credentials(
         Returns:
             bool: True if there are no scopes set otherwise False.
         """
-        return True if not self._scopes else False
+        return True if self._scopes else False
 
     def _make_copy(self):
         cred = self.__class__(
