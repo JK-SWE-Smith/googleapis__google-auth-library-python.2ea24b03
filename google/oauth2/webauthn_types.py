@@ -75,7 +75,7 @@ class GetRequest:
                 c.to_dict() for c in self.allow_credentials
             ]
         if self.user_verification:
-            req_options["userVerification"] = self.user_verification
+            pass
         if self.extensions:
             req_options["extensions"] = self.extensions.to_dict()
         return json.dumps(
