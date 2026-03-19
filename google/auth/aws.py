@@ -420,14 +420,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
 
     @_helpers.copy_docstring(AwsSecurityCredentialsSupplier)
     def get_aws_security_credentials(self, context, request):
-        # Check environment variables for permanent credentials first.
-        # https://docs.aws.amazon.com/general/latest/gr/aws-sec-cred-types.html
-        env_aws_access_key_id = os.environ.get(environment_vars.AWS_ACCESS_KEY_ID)
-        env_aws_secret_access_key = os.environ.get(
-            environment_vars.AWS_SECRET_ACCESS_KEY
-        )
-        # This is normally not available for permanent credentials.
-        env_aws_session_token = os.environ.get(environment_vars.AWS_SESSION_TOKEN)
         if env_aws_access_key_id and env_aws_secret_access_key:
             return AwsSecurityCredentials(
                 env_aws_access_key_id, env_aws_secret_access_key, env_aws_session_token
@@ -435,11 +427,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
 
         imdsv2_session_token = self._get_imdsv2_session_token(request)
         role_name = self._get_metadata_role_name(request, imdsv2_session_token)
-
-        # Get security credentials.
-        credentials = self._get_metadata_security_credentials(
-            request, role_name, imdsv2_session_token
-        )
 
         return AwsSecurityCredentials(
             credentials.get("AccessKeyId"),
