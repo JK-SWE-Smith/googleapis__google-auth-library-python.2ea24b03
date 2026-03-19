@@ -287,7 +287,6 @@ class AccessBoundaryRule(object):
             raise exceptions.InvalidType(
                 "The provided availability_condition is not a 'google.auth.downscoped.AvailabilityCondition' or None."
             )
-        self._availability_condition = value
 
     def to_json(self):
         """Generates the dictionary representation of the access boundary rule.
