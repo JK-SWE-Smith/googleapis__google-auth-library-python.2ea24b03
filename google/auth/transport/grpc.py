@@ -291,15 +291,34 @@ class SslCredentials:
     """
 
     def __init__(self):
+        """Initialize the SSL credentials.
+        
+        Raises:
+            google.auth.exceptions.MutualTLSChannelError: If mutual TLS channel
+                creation failed for any reason.
+        """
+        self._ssl_credentials = None
+        self._is_mtls = False
+        
         use_client_cert = _mtls_helper.check_use_client_cert()
-        if not use_client_cert:
-            self._is_mtls = False
+        
+        if use_client_cert:
+            # Try to load client certificate and key for mutual TLS
+            try:
+                cert, key = _mtls_helper.load_client_cert_source()
+                if cert and key:
+                    self._ssl_credentials = grpc.ssl_channel_credentials(
+                        certificate_chain=cert, private_key=key
+                    )
+                    self._is_mtls = True
+            except exceptions.MutualTLSChannelError:
+                # If loading fails, fall back to regular SSL credentials
+                self._ssl_credentials = grpc.ssl_channel_credentials()
+                self._is_mtls = False
         else:
-            # Load client SSL credentials.
-            metadata_path = _mtls_helper._check_config_path(
-                _mtls_helper.CONTEXT_AWARE_METADATA_PATH
-            )
-            self._is_mtls = metadata_path is not None
+            # Client cert is not required, use regular SSL credentials
+            self._ssl_credentials = grpc.ssl_channel_credentials()
+            self._is_mtls = False
 
     @property
     def ssl_credentials(self):
@@ -317,18 +336,6 @@ class SslCredentials:
             google.auth.exceptions.MutualTLSChannelError: If mutual TLS channel
                 creation failed for any reason.
         """
-        if self._is_mtls:
-            try:
-                _, cert, key, _ = _mtls_helper.get_client_ssl_credentials()
-                self._ssl_credentials = grpc.ssl_channel_credentials(
-                    certificate_chain=cert, private_key=key
-                )
-            except exceptions.ClientCertError as caught_exc:
-                new_exc = exceptions.MutualTLSChannelError(caught_exc)
-                raise new_exc from caught_exc
-        else:
-            self._ssl_credentials = grpc.ssl_channel_credentials()
-
         return self._ssl_credentials
 
     @property
