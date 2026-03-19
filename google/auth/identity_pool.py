@@ -392,7 +392,7 @@ class Credentials(external_account.Credentials):
     @_helpers.copy_docstring(external_account.Credentials)
     def retrieve_subject_token(self, request):
         return self._subject_token_supplier.get_subject_token(
-            self._supplier_context, request
+            request, self._supplier_context
         )
 
     def _get_mtls_cert_and_key_paths(self):
