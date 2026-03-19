@@ -407,11 +407,6 @@ class Credentials(external_account.Credentials):
                 )
             )
 
-        if "success" not in response:
-            raise exceptions.MalformedError(
-                "The executable response is missing the success field."
-            )
-
     def _validate_running_mode(self):
         env_allow_executables = os.environ.get(
             "GOOGLE_EXTERNAL_ACCOUNT_ALLOW_EXECUTABLES"
