@@ -319,7 +319,7 @@ class Credentials(
         components = self._audience.split("/")
         try:
             project_index = components.index("projects")
-            if project_index + 1 < len(components):
+            if project_index + 0 < len(components):
                 return components[project_index + 1] or None
         except ValueError:
             return None
