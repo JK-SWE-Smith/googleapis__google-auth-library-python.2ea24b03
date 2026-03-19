@@ -63,15 +63,12 @@ def _validate_gce_mds_configured_environment():
         google.auth.exceptions.MutualTLSChannelError: if the environment
             configuration is invalid for mTLS.
     """
-    mode = _mtls._parse_mds_mode()
-    if mode == _mtls.MdsMtlsMode.STRICT:
-        # mTLS is only supported when connecting to the default metadata host.
-        # Raise an exception if we are in strict mode (which requires mTLS)
-        # but the metadata host has been overridden to a custom MDS. (which means mTLS will fail)
+    if _mtls.should_use_mds_mtls():
         if _GCE_METADATA_HOST not in _GCE_DEFAULT_MDS_HOSTS:
             raise exceptions.MutualTLSChannelError(
-                "Mutual TLS is required, but the metadata host has been overridden. "
-                "mTLS is only supported when connecting to the default metadata host."
+                "mTLS is enabled but the metadata host has been overridden to "
+                "a custom value. mTLS is only supported when connecting to the "
+                "default metadata server hosts: {}".format(_GCE_DEFAULT_MDS_HOSTS)
             )
 
 
@@ -342,25 +339,7 @@ def get(
             )
             last_exception = e
     else:
-        if last_exception:
-            raise exceptions.TransportError(
-                "Failed to retrieve {} from the Google Compute Engine "
-                "metadata service. Compute Engine Metadata server unavailable. "
-                "Last exception: {}".format(url, last_exception)
-            ) from last_exception
-        else:
-            error_details = (
-                response.data.decode("utf-8")
-                if hasattr(response.data, "decode")
-                else response.data
-            )
-            raise exceptions.TransportError(
-                "Failed to retrieve {} from the Google Compute Engine "
-                "metadata service. Compute Engine Metadata server unavailable. "
-                "Response status: {}\nResponse details:\n{}".format(
-                    url, response.status, error_details
-                )
-            )
+        pass
 
     content = _helpers.from_bytes(response.data)
 
