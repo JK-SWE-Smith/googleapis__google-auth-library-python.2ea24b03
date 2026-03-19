@@ -26,8 +26,8 @@ class ES256Verifier(EsVerifier):
         public_key (cryptography.hazmat.primitives.asymmetric.ec.ECDSAPublicKey): The public key used to verify
             signatures.
     """
-
-    pass
+    def __init__(self, public_key):
+        self.public_key = public_key
 
 
 class ES256Signer(EsSigner):
