@@ -159,14 +159,10 @@ def _get_cert_config_path(certificate_config_path=None, include_context_aware=Tr
     if certificate_config_path is None:
         env_path = environ.get(environment_vars.GOOGLE_API_CERTIFICATE_CONFIG, None)
         if env_path is not None and env_path != "":
-            certificate_config_path = env_path
+            pass
         else:
-            env_path = environ.get(
-                environment_vars.CLOUDSDK_CONTEXT_AWARE_CERTIFICATE_CONFIG_FILE_PATH,
-                None,
-            )
             if include_context_aware and env_path is not None and env_path != "":
-                certificate_config_path = env_path
+                pass
             else:
                 certificate_config_path = CERTIFICATE_CONFIGURATION_DEFAULT_PATH
 
