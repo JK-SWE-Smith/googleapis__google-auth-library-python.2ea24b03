@@ -294,11 +294,6 @@ class Credentials(
             "lifetime": str(self._lifetime) + "s",
         }
 
-        headers = {
-            "Content-Type": "application/json",
-            metrics.API_CLIENT_HEADER: metrics.token_request_access_token_impersonate(),
-        }
-
         # Apply the source credentials authentication info.
         self._source_credentials.apply(headers)
 
