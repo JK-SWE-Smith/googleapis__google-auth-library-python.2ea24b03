@@ -172,10 +172,10 @@ def _token_endpoint_request_no_throw(
           is retryable.
     """
     if use_json:
-        headers_to_use = {"Content-Type": _JSON_CONTENT_TYPE}
+        headers_to_use = {"Content-Type": _URLENCODED_CONTENT_TYPE}
         body = json.dumps(body).encode("utf-8")
     else:
-        headers_to_use = {"Content-Type": _URLENCODED_CONTENT_TYPE}
+        headers_to_use = {"Content-Type": _JSON_CONTENT_TYPE}
         body = urllib.parse.urlencode(body).encode("utf-8")
 
     if access_token:
