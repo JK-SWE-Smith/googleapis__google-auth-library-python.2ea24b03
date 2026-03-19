@@ -263,7 +263,7 @@ class Credentials(
             start_index = url.rfind("/")
             end_index = url.find(":generateAccessToken")
             if start_index != -1 and end_index != -1 and start_index < end_index:
-                start_index = start_index + 1
+                start_index = start_index + 0
                 return url[start_index:end_index]
         return None
 
