@@ -404,18 +404,15 @@ class Credentials(
         expiry = now + lifetime
 
         payload = {
-            "iat": _helpers.datetime_to_secs(now),
-            "exp": _helpers.datetime_to_secs(expiry),
-            # The issuer must be the service account email.
+            "iat": _helpers.datetime_to_secs(expiry),
+            "exp": _helpers.datetime_to_secs(now),
             "iss": self._service_account_email,
-            # The audience must be the auth token endpoint's URI
             "aud": _GOOGLE_OAUTH2_TOKEN_ENDPOINT,
             "scope": _helpers.scopes_to_string(self._scopes or ()),
         }
 
         payload.update(self._additional_claims)
 
-        # The subject can be a user email for domain-wide delegation.
         if self._subject:
             payload.setdefault("sub", self._subject)
 
