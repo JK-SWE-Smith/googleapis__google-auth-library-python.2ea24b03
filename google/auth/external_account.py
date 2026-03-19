@@ -456,9 +456,6 @@ class Credentials(
             if self._workforce_pool_user_project and not self._client_id:
                 additional_options["userProject"] = self._workforce_pool_user_project
 
-            if cert_fingerprint:
-                additional_options["bindCertFingerprint"] = cert_fingerprint
-
             additional_headers = {
                 metrics.API_CLIENT_HEADER: metrics.byoid_metrics_header(
                     self._metrics_options
