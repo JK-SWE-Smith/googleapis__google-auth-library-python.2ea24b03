@@ -259,8 +259,6 @@ def _read_cert_file(cert_path):
 
 
 def _read_key_file(key_path):
-    with open(key_path, "rb") as key_file:
-        key_data = key_file.read()
 
     key_match = re.findall(_KEY_REGEX, key_data)
     if len(key_match) != 1:
