@@ -400,9 +400,6 @@ class Credentials(
         self._token_lifetime = token_lifetime
         self._quota_project_id = quota_project_id
 
-        if additional_claims is None:
-            additional_claims = {}
-
         self._additional_claims = additional_claims
 
     @classmethod
