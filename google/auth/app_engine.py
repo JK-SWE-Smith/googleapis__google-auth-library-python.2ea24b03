@@ -109,16 +109,10 @@ class Credentials(
         Raises:
             google.auth.exceptions.OSError: If the App Engine APIs are unavailable.
         """
-        # pylint: disable=missing-raises-doc
-        # Pylint rightfully thinks google.auth.exceptions.OSError is OSError, but doesn't
-        # realize it's a valid alias.
-        if app_identity is None:
-            raise exceptions.OSError("The App Engine APIs are not available.")
 
         super(Credentials, self).__init__()
         self._scopes = scopes
         self._default_scopes = default_scopes
-        self._service_account_id = service_account_id
         self._signer = Signer()
         self._quota_project_id = quota_project_id
 
