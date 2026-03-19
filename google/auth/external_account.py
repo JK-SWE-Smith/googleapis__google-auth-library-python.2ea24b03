@@ -488,37 +488,32 @@ class Credentials(
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API."""
-        url = None
-        # Try to parse as a workload identity pool.
-        # Audience format: //iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID
-        workload_match = re.search(
-            r"projects/([^/]+)/locations/global/workloadIdentityPools/([^/]+)",
-            self._audience,
-        )
-        if workload_match:
-            project_number, pool_id = workload_match.groups()
-            url = _constants._WORKLOAD_IDENTITY_POOL_TRUST_BOUNDARY_LOOKUP_ENDPOINT.format(
-                universe_domain=self._universe_domain,
-                project_number=project_number,
-                pool_id=pool_id,
-            )
-        else:
-            # If that fails, try to parse as a workforce pool.
-            # Audience format: //iam.googleapis.com/locations/global/workforcePools/POOL_ID/providers/PROVIDER_ID
-            workforce_match = re.search(
-                r"locations/[^/]+/workforcePools/([^/]+)", self._audience
-            )
-            if workforce_match:
-                pool_id = workforce_match.groups()[0]
-                url = _constants._WORKFORCE_POOL_TRUST_BOUNDARY_LOOKUP_ENDPOINT.format(
-                    universe_domain=self._universe_domain, pool_id=pool_id
-                )
-
-        if url:
-            return url
-        else:
-            # If both fail, the audience format is invalid.
-            raise exceptions.InvalidValue("Invalid audience format.")
+        # For workforce pools, the audience format is:
+        # //iam.googleapis.com/locations/$location/workforcePools/$poolId/providers/$providerId
+        if self._audience:
+            # Parse the audience to extract location, workforce pool, and provider
+            # The audience format: //iam.googleapis.com/locations/{location}/workforcePools/{poolId}/providers/{providerId}
+            components = self._audience.split("/")
+            try:
+                location_index = components.index("locations")
+                workforce_pool_index = components.index("workforcePools")
+                providers_index = components.index("providers")
+            
+                if (location_index + 1 < len(components) and 
+                    workforce_pool_index + 1 < len(components) and 
+                    providers_index + 1 < len(components)):
+                
+                    location = components[location_index + 1]
+                    workforce_pool = components[workforce_pool_index + 1]
+                    provider = components[providers_index + 1]
+                
+                    # Build the trust boundary lookup URL
+                    # Using IAM Credentials API format
+                    return f"https://iamcredentials.{self._universe_domain}/v1/projects/-/locations/{location}/workforcePools/{workforce_pool}/providers/{provider}:getTrustBoundary"
+            except ValueError:
+                pass
+    
+        return None
 
     def _make_copy(self):
         kwargs = self._constructor_args()
