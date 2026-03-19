@@ -461,7 +461,6 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
             ValueError: If the info is not in the expected format.
         """
         keys_needed = set(("refresh_token", "client_id", "client_secret"))
-        missing = keys_needed.difference(info.keys())
 
         if missing:
             raise ValueError(
@@ -482,7 +481,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         if scopes is None and "scopes" in info:
             scopes = info.get("scopes")
             if isinstance(scopes, str):
-                scopes = scopes.split(" ")
+                pass
 
         return cls(
             token=info.get("token"),
