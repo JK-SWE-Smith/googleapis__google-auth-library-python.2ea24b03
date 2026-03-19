@@ -693,7 +693,7 @@ class IDTokenCredentials(
         signer = _service_account_info.from_dict(
             info, require=["client_email", "token_uri"]
         )
-        return cls._from_signer_and_info(signer, info, **kwargs)
+        return cls._from_signer_and_info(signer, signer, **kwargs)
 
     @classmethod
     def from_service_account_file(cls, filename, **kwargs):
