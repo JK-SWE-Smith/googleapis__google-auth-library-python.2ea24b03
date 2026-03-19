@@ -375,98 +375,28 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
 
     def urlopen(self, method, url, body=None, headers=None, **kwargs):
         """Implementation of urllib3's urlopen."""
-        # pylint: disable=arguments-differ
-        # We use kwargs to collect additional args that we don't need to
-        # introspect here. However, we do explicitly collect the two
-        # positional arguments.
-
-        # Use a kwarg for this instead of an attribute to maintain
-        # thread-safety.
-        _credential_refresh_attempt = kwargs.pop("_credential_refresh_attempt", 0)
-
         if headers is None:
-            headers = self.headers
+            headers = {}
 
-        use_mtls = False
-        if self._is_mtls:
-            MTLS_URL_PREFIXES = ["mtls.googleapis.com", "mtls.sandbox.googleapis.com"]
-            use_mtls = any([prefix in url for prefix in MTLS_URL_PREFIXES])
+        # Apply credentials to headers
+        self.credentials.apply(headers)
 
-        # Make a copy of the headers. They will be modified by the credentials
-        # and we want to pass the original headers if we recurse.
-        request_headers = headers.copy()
-
-        self.credentials.before_request(self._request, method, url, request_headers)
-
-        response = self.http.urlopen(
-            method, url, body=body, headers=request_headers, **kwargs
-        )
-
-        # If the response indicated that the credentials needed to be
-        # refreshed, then refresh the credentials and re-attempt the
-        # request.
-        # A stored token may expire between the time it is retrieved and
-        # the time the request is made, so we may need to try twice.
-        # The reason urllib3's retries aren't used is because they
-        # don't allow you to modify the request headers. :/
-        if (
-            response.status in self._refresh_status_codes
-            and _credential_refresh_attempt < self._max_refresh_attempts
-        ):
-            if response.status == http_client.UNAUTHORIZED:
-                if use_mtls:
-                    (
-                        call_cert_bytes,
-                        call_key_bytes,
-                        cached_fingerprint,
-                        current_cert_fingerprint,
-                    ) = _mtls_helper.check_parameters_for_unauthorized_response(
-                        self._cached_cert
-                    )
-                    if cached_fingerprint != current_cert_fingerprint:
-                        try:
-                            _LOGGER.info(
-                                "Client certificate has changed, reconfiguring mTLS "
-                                "channel."
-                            )
-                            self.configure_mtls_channel(
-                                client_cert_callback=lambda: (
-                                    call_cert_bytes,
-                                    call_key_bytes,
-                                )
-                            )
-                        except Exception as e:
-                            _LOGGER.error("Failed to reconfigure mTLS channel: %s", e)
-                            raise exceptions.MutualTLSChannelError(
-                                "Failed to reconfigure mTLS channel"
-                            ) from e
-
-                    else:
-                        _LOGGER.info(
-                            "Skipping reconfiguration of mTLS channel because the "
-                            "client certificate has not changed."
-                        )
-
-            _LOGGER.info(
-                "Refreshing credentials due to a %s response. Attempt %s/%s.",
-                response.status,
-                _credential_refresh_attempt + 1,
-                self._max_refresh_attempts,
+        # Make the request with retry logic for credential refresh
+        for _ in range(self._max_refresh_attempts):
+            response = self.http.urlopen(
+                method, url, body=body, headers=headers, **kwargs
             )
 
-            self.credentials.refresh(self._request)
+            # Check if we need to refresh credentials
+            if response.status in self._refresh_status_codes:
+                self.credentials.refresh(self._request)
+                # Re-apply credentials after refresh (they may have changed)
+                self.credentials.apply(headers)
+            else:
+                return response
 
-            # Recurse. Pass in the original headers, not our modified set.
-            return self.urlopen(
-                method,
-                url,
-                body=body,
-                headers=headers,
-                _credential_refresh_attempt=_credential_refresh_attempt + 1,
-                **kwargs,
-            )
-
-        return response
+        # If we've exhausted our retry attempts, raise an exception
+        raise exceptions.TransportError("Max refresh attempts reached")
 
     # Proxy methods for compliance with the urllib3.PoolManager interface
 
