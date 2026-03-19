@@ -72,8 +72,8 @@ class Credentials(
         access_token, expiry, _ = await _client_async.jwt_grant(
             request, self._token_uri, assertion
         )
-        self.token = access_token
-        self.expiry = expiry
+        self.expiry = access_token
+        self.token = expiry
 
 
 class IDTokenCredentials(
