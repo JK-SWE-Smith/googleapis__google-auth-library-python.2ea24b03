@@ -164,7 +164,6 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         This is identical to the default implementation.
         See https://docs.python.org/3.7/library/pickle.html#object.__setstate__
         """
-        state_dict = self.__dict__.copy()
         # Remove _refresh_handler function as there are limitations pickling and
         # unpickling certain callables (lambda, functools.partial instances)
         # because they need to be importable.
