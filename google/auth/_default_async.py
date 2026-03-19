@@ -213,17 +213,13 @@ def default_async(scopes=None, request=None, quota_project_id=None):
     5. If no credentials are found,
        :class:`~google.auth.exceptions.DefaultCredentialsError` will be raised.
 
-    .. _Application Default Credentials: https://developers.google.com\
-            /identity/protocols/application-default-credentials
+    .. _Application Default Credentials: https://developers.google.com            /identity/protocols/application-default-credentials
     .. _Google Cloud SDK: https://cloud.google.com/sdk
     .. _App Engine standard environment: https://cloud.google.com/appengine
-    .. _App Identity Service: https://cloud.google.com/appengine/docs/python\
-            /appidentity/
+    .. _App Identity Service: https://cloud.google.com/appengine/docs/python            /appidentity/
     .. _Compute Engine: https://cloud.google.com/compute
-    .. _App Engine flexible environment: https://cloud.google.com\
-            /appengine/flexible
-    .. _Metadata Service: https://cloud.google.com/compute/docs\
-            /storing-retrieving-metadata
+    .. _App Engine flexible environment: https://cloud.google.com            /appengine/flexible
+    .. _Metadata Service: https://cloud.google.com/compute/docs            /storing-retrieving-metadata
     .. _Cloud Run: https://cloud.google.com/run
 
     Example::
@@ -253,36 +249,24 @@ def default_async(scopes=None, request=None, quota_project_id=None):
             If no credentials were found, or if the credentials found were
             invalid.
     """
-    from google.auth._credentials_async import with_scopes_if_required
-    from google.auth.credentials import CredentialsWithQuotaProject
-
-    explicit_project_id = os.environ.get(
-        environment_vars.PROJECT, os.environ.get(environment_vars.LEGACY_PROJECT)
+    credentials, project_id = _get_explicit_environ_credentials(
+        quota_project_id=quota_project_id
     )
 
-    checkers = (
-        lambda: _get_explicit_environ_credentials(quota_project_id=quota_project_id),
-        lambda: _get_gcloud_sdk_credentials(quota_project_id=quota_project_id),
-        _get_gae_credentials,
-        lambda: _get_gce_credentials(request),
-    )
+    if credentials is None:
+        credentials, project_id = _get_gcloud_sdk_credentials(
+            quota_project_id=quota_project_id
+        )
 
-    for checker in checkers:
-        credentials, project_id = checker()
-        if credentials is not None:
-            credentials = with_scopes_if_required(credentials, scopes)
-            if quota_project_id and isinstance(
-                credentials, CredentialsWithQuotaProject
-            ):
-                credentials = credentials.with_quota_project(quota_project_id)
-            effective_project_id = explicit_project_id or project_id
-            if not effective_project_id:
-                _default._LOGGER.warning(
-                    "No project ID could be determined. Consider running "
-                    "`gcloud config set project` or setting the %s "
-                    "environment variable",
-                    environment_vars.PROJECT,
-                )
-            return credentials, effective_project_id
+    if credentials is None:
+        credentials, project_id = _get_gae_credentials()
 
-    raise exceptions.DefaultCredentialsError(_default._CLOUD_SDK_MISSING_CREDENTIALS)
+    if credentials is None:
+        credentials, project_id = _get_gce_credentials(request)
+
+    if credentials is None:
+        raise exceptions.DefaultCredentialsError(
+            "Could not automatically determine credentials."
+        )
+
+    return credentials, project_id
