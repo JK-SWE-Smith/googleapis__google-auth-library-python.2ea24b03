@@ -92,10 +92,6 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
         module_str = private_key.__class__.__module__
         if isinstance(private_key, RSAPrivateKey):
             impl_lib = _cryptography_rsa
-        elif module_str.startswith(RSA_KEY_MODULE_PREFIX):
-            impl_lib = _python_rsa
-        else:
-            raise ValueError(f"unrecognized private key type: {type(private_key)}")
         self._impl = impl_lib.RSASigner(private_key, key_id=key_id)
 
     @property  # type: ignore
