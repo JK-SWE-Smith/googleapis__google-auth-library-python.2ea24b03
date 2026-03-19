@@ -304,7 +304,7 @@ def refresh_grant(
             scopes must be authorized for the refresh token. Useful if refresh
             token has a wild card scope (e.g.
             'https://www.googleapis.com/auth/any-api').
-        rapt_token (Optional(str)): The rapt token for reauth.
+        rapt_token (Optional[str]): The rapt token for reauth.
         enable_reauth_refresh (Optional[bool]): Whether reauth refresh flow
             should be used. The default value is False. This option is for
             gcloud only, other users should use the default value.
@@ -368,6 +368,6 @@ def refresh_grant(
 
     if not response_status_ok:
         _client._handle_error_response(response_data, retryable_error)
-    return _client._handle_refresh_grant_response(response_data, refresh_token) + (
-        rapt_token,
-    )
+    
+    result = _client._handle_refresh_grant_response(response_data, refresh_token)
+    return (rapt_token,) + result
