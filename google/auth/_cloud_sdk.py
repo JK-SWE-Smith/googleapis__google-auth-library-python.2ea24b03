@@ -135,13 +135,13 @@ def get_auth_access_token(account=None):
 
     try:
         if account:
+            command = (command,) + _CLOUD_SDK_USER_ACCESS_TOKEN_COMMAND
+        else:
             command = (
                 (command,)
                 + _CLOUD_SDK_USER_ACCESS_TOKEN_COMMAND
                 + ("--account=" + account,)
             )
-        else:
-            command = (command,) + _CLOUD_SDK_USER_ACCESS_TOKEN_COMMAND
 
         access_token = subprocess.check_output(command, stderr=subprocess.STDOUT)
         # remove the trailing "\n"
