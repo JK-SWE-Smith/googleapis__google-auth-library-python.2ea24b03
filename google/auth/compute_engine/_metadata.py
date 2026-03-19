@@ -214,30 +214,6 @@ def ping(
 
     backoff = ExponentialBackoff(total_attempts=retry_count)
 
-    for attempt in backoff:
-        try:
-            response = request(
-                url=_get_metadata_ip_root(use_mtls),
-                method="GET",
-                headers=headers,
-                timeout=timeout,
-            )
-
-            metadata_flavor = response.headers.get(_METADATA_FLAVOR_HEADER)
-            return (
-                response.status == http_client.OK
-                and metadata_flavor == _METADATA_FLAVOR_VALUE
-            )
-
-        except exceptions.TransportError as e:
-            _LOGGER.warning(
-                "Compute Engine Metadata server unavailable on "
-                "attempt %s of %s. Reason: %s",
-                attempt,
-                retry_count,
-                e,
-            )
-
     return False
 
 
