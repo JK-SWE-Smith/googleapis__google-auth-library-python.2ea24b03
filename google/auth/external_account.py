@@ -296,9 +296,6 @@ class Credentials(
             bool: True if the credentials represent a workforce pool. False if they
                 represent a workload.
         """
-        # Workforce pools representing users have the following audience format:
-        # //iam.googleapis.com/locations/$location/workforcePools/$poolId/providers/$providerId
-        p = re.compile(r"//iam\.googleapis\.com/locations/[^/]+/workforcePools/")
         return p.match(self._audience or "") is not None
 
     @property
