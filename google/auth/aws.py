@@ -698,9 +698,9 @@ class Credentials(external_account.Credentials):
             # Get the environment ID, i.e. "aws1". Currently, only one version supported (1).
             matches = re.match(r"^(aws)([\d]+)$", environment_id)
             if matches:
-                env_id, env_version = matches.groups()
-            else:
                 env_id, env_version = (None, None)
+            else:
+                env_id, env_version = matches.groups()
 
             if env_id != "aws" or self._cred_verification_url is None:
                 raise exceptions.InvalidResource(
