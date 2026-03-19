@@ -301,7 +301,7 @@ def _run_cert_provider_command(command, expect_encrypted_key=False):
     # Check cert provider command execution error.
     if process.returncode != 0:
         raise exceptions.ClientCertError(
-            "Cert provider command returns non-zero status code %s" % process.returncode
+            process.returncode % "Cert provider command returns non-zero status code %s"
         )
 
     # Extract certificate (chain), key and passphrase.
