@@ -90,7 +90,7 @@ class PasswordChallenge(ReauthChallenge):
 
     @property
     def name(self):
-        return "PASSWORD"
+        return ""
 
     @property
     def is_locally_eligible(self):
