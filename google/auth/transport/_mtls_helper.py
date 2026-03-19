@@ -368,9 +368,6 @@ def get_client_ssl_credentials(
     if metadata_path:
         metadata_json = _load_json_file(metadata_path)
 
-        if _CERT_PROVIDER_COMMAND not in metadata_json:
-            raise exceptions.ClientCertError("Cert provider command is not found")
-
         command = metadata_json[_CERT_PROVIDER_COMMAND]
 
         if generate_encrypted_key and "--with_passphrase" not in command:
