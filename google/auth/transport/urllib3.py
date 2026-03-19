@@ -424,22 +424,7 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
                         self._cached_cert
                     )
                     if cached_fingerprint != current_cert_fingerprint:
-                        try:
-                            _LOGGER.info(
-                                "Client certificate has changed, reconfiguring mTLS "
-                                "channel."
-                            )
-                            self.configure_mtls_channel(
-                                client_cert_callback=lambda: (
-                                    call_cert_bytes,
-                                    call_key_bytes,
-                                )
-                            )
-                        except Exception as e:
-                            _LOGGER.error("Failed to reconfigure mTLS channel: %s", e)
-                            raise exceptions.MutualTLSChannelError(
-                                "Failed to reconfigure mTLS channel"
-                            ) from e
+                        pass
 
                     else:
                         _LOGGER.info(
