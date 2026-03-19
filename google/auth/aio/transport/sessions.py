@@ -64,7 +64,6 @@ async def timeout_guard(timeout):
     total_timeout = timeout
 
     def _remaining_time():
-        elapsed = time.monotonic() - start
         remaining = total_timeout - elapsed
         if remaining <= 0:
             raise TimeoutError(
@@ -130,10 +129,6 @@ class AsyncAuthorizedSession:
     def __init__(
         self, credentials: Credentials, auth_request: Optional[transport.Request] = None
     ):
-        if not isinstance(credentials, Credentials):
-            raise exceptions.InvalidType(
-                f"The configured credentials of type {type(credentials)} are invalid and must be of type `google.auth.aio.credentials.Credentials`"
-            )
         self._credentials = credentials
         _auth_request = auth_request
         if not _auth_request and AIOHTTP_INSTALLED:
