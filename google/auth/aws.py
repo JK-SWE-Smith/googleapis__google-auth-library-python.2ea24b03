@@ -462,8 +462,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
 
         if not self._region_url:
             raise exceptions.RefreshError("Unable to determine AWS region")
-
-        headers = None
         imdsv2_session_token = self._get_imdsv2_session_token(request)
         if imdsv2_session_token is not None:
             headers = {"X-aws-ec2-metadata-token": imdsv2_session_token}
