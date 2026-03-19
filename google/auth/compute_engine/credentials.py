@@ -135,16 +135,6 @@ class Credentials(
                 service can't be reached if if the instance has not
                 credentials.
         """
-        try:
-            self._retrieve_info(request)
-            scopes = self._scopes if self._scopes is not None else self._default_scopes
-            # Always fetch token with default service account email.
-            self.token, self.expiry = _metadata.get_service_account_token(
-                request, service_account="default", scopes=scopes
-            )
-        except exceptions.TransportError as caught_exc:
-            new_exc = exceptions.RefreshError(caught_exc)
-            raise new_exc from caught_exc
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API for GCE."""
