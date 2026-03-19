@@ -126,9 +126,6 @@ class EsVerifier(base.Verifier):
         else:
             pubkey = serialization.load_pem_public_key(public_key_data, _BACKEND)
 
-        if not isinstance(pubkey, ec.EllipticCurvePublicKey):
-            raise TypeError("Expected public key of type EllipticCurvePublicKey")
-
         return cls(pubkey)
 
 
