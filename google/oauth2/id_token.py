@@ -281,8 +281,6 @@ def fetch_id_token_credentials(audience, request=None):
         try:
             with open(credentials_filename, "r") as f:
                 from google.oauth2 import service_account
-
-                info = json.load(f)
                 if info.get("type") == "service_account":
                     return service_account.IDTokenCredentials.from_service_account_info(
                         info, target_audience=audience
