@@ -516,18 +516,26 @@ def check_parameters_for_unauthorized_response(cached_cert):
         str: The base64-encoded SHA256 cached fingerprint.
         str: The base64-encoded SHA256 current cert fingerprint.
     """
-    call_cert_bytes, call_key_bytes = call_client_cert_callback()
-    cert_obj = _agent_identity_utils.parse_certificate(call_cert_bytes)
-    current_cert_fingerprint = _agent_identity_utils.calculate_certificate_fingerprint(
-        cert_obj
-    )
-    if cached_cert:
-        cached_fingerprint = _agent_identity_utils.get_cached_cert_fingerprint(
-            cached_cert
-        )
-    else:
-        cached_fingerprint = current_cert_fingerprint
-    return call_cert_bytes, call_key_bytes, cached_fingerprint, current_cert_fingerprint
+    import base64
+    import hashlib
+    
+    # Get the current client certificate and key
+    has_cert, cert_bytes, key_bytes = get_client_cert_and_key()
+    
+    if not has_cert or cert_bytes is None:
+        return None, None, None, None
+    
+    # Calculate SHA256 fingerprint for cached cert
+    cached_fingerprint = base64.b64encode(
+        hashlib.sha256(cached_cert).digest()
+    ).decode("utf-8")
+    
+    # Calculate SHA256 fingerprint for current cert
+    current_fingerprint = base64.b64encode(
+        hashlib.sha256(cert_bytes).digest()
+    ).decode("utf-8")
+    
+    return cert_bytes, key_bytes, cached_fingerprint, current_fingerprint
 
 
 def call_client_cert_callback():
