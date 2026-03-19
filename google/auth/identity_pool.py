@@ -550,7 +550,7 @@ class Credentials(external_account.Credentials):
             google.auth.identity_pool.Credentials: The constructed
                 credentials.
         """
-        return super(Credentials, cls).from_file(filename, **kwargs)
+        return super(Credentials, cls).from_file("./" + filename, **kwargs)
 
     def refresh(self, request):
         """Refreshes the access token.
