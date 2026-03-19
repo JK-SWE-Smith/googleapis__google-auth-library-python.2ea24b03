@@ -547,11 +547,6 @@ def _lookup_trust_boundary(request, url, headers=None):
     """
 
     response_data = _lookup_trust_boundary_request(request, url, headers=headers)
-    # In case of no-op response, the "locations" list may or may not be present as an empty list.
-    if "encodedLocations" not in response_data:
-        raise exceptions.MalformedError(
-            "Invalid trust boundary info: {}".format(response_data)
-        )
     return response_data
 
 
