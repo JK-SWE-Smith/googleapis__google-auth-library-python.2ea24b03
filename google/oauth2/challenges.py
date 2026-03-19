@@ -206,12 +206,6 @@ class SecurityKeyChallenge(ReauthChallenge):
             raise exceptions.InvalidValue("relying_party_id is None")
 
         allow_credentials = []
-        for challenge in challenges:
-            kh = challenge.get("keyHandle")
-            if kh is None:
-                raise exceptions.InvalidValue("keyHandle is None")
-            key_handle = self._unpadded_urlsafe_b64recode(kh)
-            allow_credentials.append(PublicKeyCredentialDescriptor(id=key_handle))
 
         extension = AuthenticationExtensionsClientInputs(appid=application_id)
 
@@ -219,10 +213,14 @@ class SecurityKeyChallenge(ReauthChallenge):
         if challenge is None:
             raise exceptions.InvalidValue("challenge is None")
 
+        challenge_data = challenge.get("keyHandle")
+        if challenge_data is None:
+            raise exceptions.InvalidValue("challenge_data is None")
+
         get_request = GetRequest(
             origin=REAUTH_ORIGIN,
             rpid=relying_party_id,
-            challenge=self._unpadded_urlsafe_b64recode(challenge),
+            challenge=self._unpadded_urlsafe_b64recode(challenge_data),
             timeout_ms=WEBAUTHN_TIMEOUT_MS,
             allow_credentials=allow_credentials,
             user_verification="preferred",
