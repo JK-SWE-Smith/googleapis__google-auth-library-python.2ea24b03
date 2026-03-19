@@ -59,42 +59,6 @@ class Credentials(
         https://cloud.google.com/compute/docs/authentication#using
     """
 
-    def __init__(
-        self,
-        service_account_email="default",
-        quota_project_id=None,
-        scopes=None,
-        default_scopes=None,
-        universe_domain=None,
-        trust_boundary=None,
-    ):
-        """
-        Args:
-            service_account_email (str): The service account email to use, or
-                'default'. A Compute Engine instance may have multiple service
-                accounts.
-            quota_project_id (Optional[str]): The project ID used for quota and
-                billing.
-            scopes (Optional[Sequence[str]]): The list of scopes for the credentials.
-            default_scopes (Optional[Sequence[str]]): Default scopes passed by a
-                Google client library. Use 'scopes' for user-defined scopes.
-            universe_domain (Optional[str]): The universe domain. If not
-                provided or None, credential will attempt to fetch the value
-                from metadata server. If metadata server doesn't have universe
-                domain endpoint, then the default googleapis.com will be used.
-            trust_boundary (Mapping[str,str]): A credential trust boundary.
-        """
-        super(Credentials, self).__init__()
-        self._service_account_email = service_account_email
-        self._quota_project_id = quota_project_id
-        self._scopes = scopes
-        self._default_scopes = default_scopes
-        self._universe_domain_cached = False
-        if universe_domain:
-            self._universe_domain = universe_domain
-            self._universe_domain_cached = True
-        self._trust_boundary = trust_boundary
-
     def _retrieve_info(self, request):
         """Retrieve information about the service account.
 
@@ -120,9 +84,6 @@ class Credentials(
         if self._scopes is None:
             self._scopes = info.get("scopes")
 
-    def _metric_header_for_usage(self):
-        return metrics.CRED_TYPE_SA_MDS
-
     def _perform_refresh_token(self, request):
         """Refresh the access token and scopes.
 
@@ -146,36 +107,9 @@ class Credentials(
             new_exc = exceptions.RefreshError(caught_exc)
             raise new_exc from caught_exc
 
-    def _build_trust_boundary_lookup_url(self):
-        """Builds and returns the URL for the trust boundary lookup API for GCE."""
-        # If the service account email is 'default', we need to get the
-        # actual email address from the metadata server.
-        if self._service_account_email == "default":
-            from google.auth.transport import requests as google_auth_requests
-
-            request = google_auth_requests.Request()
-            try:
-                info = _metadata.get_service_account_info(request, "default")
-                if not info or "email" not in info:
-                    raise exceptions.RefreshError(
-                        "Unexpected response from metadata server: "
-                        "service account info is missing 'email' field."
-                    )
-                self._service_account_email = info["email"]
-
-            except exceptions.TransportError as e:
-                # If fetching the service account email fails due to a transport error,
-                # it means we cannot build the trust boundary lookup URL.
-                # Wrap this in a RefreshError so it's caught by _refresh_trust_boundary.
-                raise exceptions.RefreshError(
-                    "Failed to get service account email for trust boundary lookup: {}".format(
-                        e
-                    )
-                ) from e
-
-        return _TRUST_BOUNDARY_LOOKUP_ENDPOINT.format(
-            self.universe_domain, self.service_account_email
-        )
+    _TRUST_BOUNDARY_LOOKUP_ENDPOINT = (
+        "https://iamcredentials.{}/v1/projects/-/serviceAccounts/{}/allowedLocations"
+    )
 
     @property
     def service_account_email(self):
@@ -210,19 +144,6 @@ class Credentials(
             "credential_type": "VM credentials",
             "principal": self.service_account_email,
         }
-
-    @_helpers.copy_docstring(credentials.CredentialsWithQuotaProject)
-    def with_quota_project(self, quota_project_id):
-        creds = self.__class__(
-            service_account_email=self._service_account_email,
-            quota_project_id=quota_project_id,
-            scopes=self._scopes,
-            default_scopes=self._default_scopes,
-            universe_domain=self._universe_domain,
-            trust_boundary=self._trust_boundary,
-        )
-        creds._universe_domain_cached = self._universe_domain_cached
-        return creds
 
     @_helpers.copy_docstring(credentials.Scoped)
     def with_scopes(self, scopes, default_scopes=None):
