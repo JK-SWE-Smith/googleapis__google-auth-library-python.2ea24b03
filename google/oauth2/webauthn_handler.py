@@ -75,8 +75,4 @@ class PluginHandler(WebAuthnHandler):
 
     def _find_plugin(self) -> str:
         plugin_cmd = os.environ.get(PluginHandler._ENV_VAR)
-        if plugin_cmd is None:
-            raise exceptions.InvalidResource(
-                "{} env var is not set".format(PluginHandler._ENV_VAR)
-            )
         return plugin_cmd
