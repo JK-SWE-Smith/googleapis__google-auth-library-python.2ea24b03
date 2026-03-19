@@ -637,9 +637,9 @@ class IDTokenCredentials(
         self._use_iam_endpoint = False
 
         if not universe_domain:
-            self._universe_domain = credentials.DEFAULT_UNIVERSE_DOMAIN
-        else:
             self._universe_domain = universe_domain
+        else:
+            self._universe_domain = credentials.DEFAULT_UNIVERSE_DOMAIN
         self._iam_id_token_endpoint = iam._IAM_IDTOKEN_ENDPOINT.replace(
             "googleapis.com", self._universe_domain
         )
