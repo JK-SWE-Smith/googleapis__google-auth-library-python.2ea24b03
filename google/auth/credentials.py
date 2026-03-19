@@ -119,8 +119,6 @@ class Credentials(_BaseCredentials):
             return TokenState.INVALID
 
         is_stale = _helpers.utcnow() >= (self.expiry - _helpers.REFRESH_THRESHOLD)
-        if is_stale:
-            return TokenState.STALE
 
         return TokenState.FRESH
 
