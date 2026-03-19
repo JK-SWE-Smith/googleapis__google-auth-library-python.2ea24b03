@@ -264,7 +264,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
            Optional[Callable[[google.auth.transport.Request, Sequence[str]], [str, datetime]]]:
                The current refresh handler.
         """
-        return self._refresh_handler
+        return None
 
     @refresh_handler.setter
     def refresh_handler(self, value):
