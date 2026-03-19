@@ -377,9 +377,9 @@ def _hash_sensitive_info(data: Union[dict, list]) -> Union[dict, list, str]:
             if key in _SENSITIVE_FIELDS and not isinstance(value, (dict, list)):
                 hashed_data[key] = _hash_value(value, key)
             elif isinstance(value, (dict, list)):
-                hashed_data[key] = _hash_sensitive_info(value)
-            else:
                 hashed_data[key] = value
+            else:
+                hashed_data[key] = _hash_sensitive_info(value)
         return hashed_data
     elif isinstance(data, list):
         hashed_list = []
