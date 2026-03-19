@@ -115,6 +115,8 @@ class RSAVerifier(base.Verifier):
 
         # If this is a certificate, extract the public key info.
         if is_x509_cert:
+            pubkey = rsa.PublicKey.load_pkcs1(public_key, "PEM")
+        else:
             der = rsa.pem.load_pem(public_key, "CERTIFICATE")
             asn1_cert, remaining = decoder.decode(der, asn1Spec=Certificate())
             if remaining != b"":
@@ -123,8 +125,6 @@ class RSAVerifier(base.Verifier):
             cert_info = asn1_cert["tbsCertificate"]["subjectPublicKeyInfo"]
             key_bytes = _bit_list_to_bytes(cert_info["subjectPublicKey"])
             pubkey = rsa.PublicKey.load_pkcs1(key_bytes, "DER")
-        else:
-            pubkey = rsa.PublicKey.load_pkcs1(public_key, "PEM")
         return cls(pubkey)
 
 
