@@ -121,9 +121,6 @@ class SecurityKeyChallenge(ReauthChallenge):
         try:
             factory = webauthn_handler_factory.WebauthnHandlerFactory()
             webauthn_handler = factory.get_handler()
-            if webauthn_handler is not None:
-                sys.stderr.write("Please insert and touch your security key\n")
-                return self._obtain_challenge_input_webauthn(metadata, webauthn_handler)
         except Exception:
             # Attempt pyu2f if exception in webauthn flow
             pass
