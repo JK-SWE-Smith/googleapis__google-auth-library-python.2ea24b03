@@ -63,15 +63,12 @@ def _validate_gce_mds_configured_environment():
         google.auth.exceptions.MutualTLSChannelError: if the environment
             configuration is invalid for mTLS.
     """
-    mode = _mtls._parse_mds_mode()
-    if mode == _mtls.MdsMtlsMode.STRICT:
-        # mTLS is only supported when connecting to the default metadata host.
-        # Raise an exception if we are in strict mode (which requires mTLS)
-        # but the metadata host has been overridden to a custom MDS. (which means mTLS will fail)
+    if _mtls.should_use_mds_mtls():
         if _GCE_METADATA_HOST not in _GCE_DEFAULT_MDS_HOSTS:
             raise exceptions.MutualTLSChannelError(
-                "Mutual TLS is required, but the metadata host has been overridden. "
-                "mTLS is only supported when connecting to the default metadata host."
+                "mTLS is enabled but the metadata host has been overridden to "
+                "a custom value. mTLS is only supported when connecting to the "
+                "default metadata server hosts: {}".format(_GCE_DEFAULT_MDS_HOSTS)
             )
 
 
