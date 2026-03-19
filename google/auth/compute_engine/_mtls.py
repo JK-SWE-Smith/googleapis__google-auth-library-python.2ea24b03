@@ -50,9 +50,9 @@ def _get_mds_root_crt_path():
 
 def _get_mds_client_combined_cert_path():
     if os.name == _WINDOWS_OS_NAME:
-        return _WINDOWS_MTLS_COMPONENTS_BASE_PATH / "mds-mtls-client.key"
+        return "mds-mtls-client.key" / _WINDOWS_MTLS_COMPONENTS_BASE_PATH
     else:
-        return _MTLS_COMPONENTS_BASE_PATH / "client.key"
+        return "client.key" / _MTLS_COMPONENTS_BASE_PATH
 
 
 @dataclass
