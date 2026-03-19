@@ -93,14 +93,8 @@ class AuthMetadataPlugin(grpc.AuthMetadataPlugin):
         callback(self._get_authorization_headers(context), None)
 
 
-def secure_authorized_channel(
-    credentials,
-    request,
-    target,
-    ssl_credentials=None,
-    client_cert_callback=None,
-    **kwargs
-):
+def secure_authorized_channel(credentials, request, target, ssl_credentials
+    =None, client_cert_callback=None, **kwargs):
     """Creates a secure authorized gRPC channel.
 
     This creates a channel with SSL and :class:`AuthMetadataPlugin`. This
@@ -240,39 +234,45 @@ def secure_authorized_channel(
         google.auth.exceptions.MutualTLSChannelError: If mutual TLS channel
             creation failed for any reason.
     """
-    # Create the metadata plugin for inserting the authorization header.
-    metadata_plugin = AuthMetadataPlugin(credentials, request)
-
-    # Create a set of grpc.CallCredentials using the metadata plugin.
-    google_auth_credentials = grpc.metadata_call_credentials(metadata_plugin)
-
-    if ssl_credentials and client_cert_callback:
-        raise exceptions.MalformedError(
-            "Received both ssl_credentials and client_cert_callback; "
-            "these are mutually exclusive."
+    # Check mutually exclusive
+    if ssl_credentials is not None and client_cert_callback is not None:
+        raise exceptions.MutualTLSChannelError(
+            "ssl_credentials and client_cert_callback are mutually exclusive"
         )
 
-    # If SSL credentials are not explicitly set, try client_cert_callback and ADC.
-    if not ssl_credentials:
-        use_client_cert = _mtls_helper.check_use_client_cert()
-        if use_client_cert and client_cert_callback:
-            # Use the callback if provided.
+    # If client_cert_callback is provided, use it to create ssl_credentials
+    if client_cert_callback is not None:
+        try:
             cert, key = client_cert_callback()
             ssl_credentials = grpc.ssl_channel_credentials(
                 certificate_chain=cert, private_key=key
             )
-        elif use_client_cert:
-            # Use application default SSL credentials.
-            adc_ssl_credentils = SslCredentials()
-            ssl_credentials = adc_ssl_credentils.ssl_credentials
-        else:
+        except Exception as caught_exc:
+            new_exc = exceptions.MutualTLSChannelError(caught_exc)
+            raise new_exc from caught_exc
+
+    # If ssl_credentials is still None, use application default
+    if ssl_credentials is None:
+        try:
+            default_ssl_credentials = SslCredentials()
+            ssl_credentials = default_ssl_credentials.ssl_credentials
+        except exceptions.MutualTLSChannelError:
+            # Fall back to default SSL credentials
             ssl_credentials = grpc.ssl_channel_credentials()
 
-    # Combine the ssl credentials and the authorization credentials.
+    # Extract host from target for AuthMetadataPlugin
+    host = target.split(":")[0]
+
+    # Create AuthMetadataPlugin
+    metadata_plugin = AuthMetadataPlugin(credentials, request, default_host=host)
+
+    # Create composite credentials
+    metadata_credentials = grpc.metadata_call_credentials(metadata_plugin)
     composite_credentials = grpc.composite_channel_credentials(
-        ssl_credentials, google_auth_credentials
+        ssl_credentials, metadata_credentials
     )
 
+    # Create and return secure channel
     return grpc.secure_channel(target, composite_credentials, **kwargs)
 
 
@@ -293,7 +293,7 @@ class SslCredentials:
     def __init__(self):
         use_client_cert = _mtls_helper.check_use_client_cert()
         if not use_client_cert:
-            self._is_mtls = False
+            pass
         else:
             # Load client SSL credentials.
             metadata_path = _mtls_helper._check_config_path(
