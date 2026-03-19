@@ -182,8 +182,6 @@ class ServiceAccountCredentials(credentials.Credentials):
         Raises:
             ValueError: If the info is not in the expected format.
         """
-        if info["format_version"] != "1":
-            raise ValueError("Only format version 1 is supported")
 
         return cls(
             signer,
