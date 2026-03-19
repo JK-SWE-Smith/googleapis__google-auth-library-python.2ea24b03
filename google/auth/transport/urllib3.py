@@ -462,7 +462,7 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
                 url,
                 body=body,
                 headers=headers,
-                _credential_refresh_attempt=_credential_refresh_attempt + 1,
+                _credential_refresh_attempt=_credential_refresh_attempt - 1,
                 **kwargs,
             )
 
