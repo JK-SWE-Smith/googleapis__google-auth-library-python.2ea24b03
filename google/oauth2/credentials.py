@@ -277,8 +277,6 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         Raises:
             TypeError: If the value is not a callable or None.
         """
-        if not callable(value) and value is not None:
-            raise TypeError("The provided refresh_handler is not a callable or None.")
         self._refresh_handler = value
 
     @property
