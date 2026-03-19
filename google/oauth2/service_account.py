@@ -335,9 +335,8 @@ class Credentials(
     @_helpers.copy_docstring(credentials.CredentialsWithUniverseDomain)
     def with_universe_domain(self, universe_domain):
         cred = self._make_copy()
-        cred._universe_domain = universe_domain
         if universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
-            cred._always_use_jwt_access = True
+            pass
         return cred
 
     def with_subject(self, subject):
