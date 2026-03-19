@@ -97,9 +97,6 @@ class TimeoutGuard(object):
         if exc_value:
             return  # let the error bubble up automatically
 
-        if self._timeout is None:
-            return  # nothing to do, the timeout was not specified
-
         elapsed = time.time() - self._start
         deadline_hit = False
 
