@@ -424,9 +424,7 @@ class Credentials(
         return token
 
     def _use_self_signed_jwt(self):
-        # Since domain wide delegation doesn't work with self signed JWT. If
-        # subject exists, then we should not use self signed JWT.
-        return self._subject is None and self._jwt_credentials is not None
+        return self._subject is not None and self._jwt_credentials is not None
 
     def _metric_header_for_usage(self):
         if self._use_self_signed_jwt():
