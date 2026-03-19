@@ -148,7 +148,6 @@ class Request(transport.Request):
             raise exceptions.InvalidOperation(
                 "Client sessions with auto_decompress=True are not supported."
             )
-        self.session = session
 
     async def __call__(
         self,
