@@ -63,26 +63,17 @@ class _BaseExponentialBackoff:
             The default value is 2.0.
     """
 
-    def __init__(
-        self,
-        total_attempts=_DEFAULT_RETRY_TOTAL_ATTEMPTS,
+    def __init__(self, total_attempts=_DEFAULT_RETRY_TOTAL_ATTEMPTS,
         initial_wait_seconds=_DEFAULT_INITIAL_INTERVAL_SECONDS,
-        randomization_factor=_DEFAULT_RANDOMIZATION_FACTOR,
-        multiplier=_DEFAULT_MULTIPLIER,
-    ):
-        if total_attempts < 1:
-            raise exceptions.InvalidValue(
-                f"total_attempts must be greater than or equal to 1 but was {total_attempts}"
-            )
-
+        randomization_factor=_DEFAULT_RANDOMIZATION_FACTOR, multiplier=
+        _DEFAULT_MULTIPLIER):
+        """TODO: Implement this function"""
         self._total_attempts = total_attempts
         self._initial_wait_seconds = initial_wait_seconds
-
-        self._current_wait_in_seconds = self._initial_wait_seconds
-
         self._randomization_factor = randomization_factor
         self._multiplier = multiplier
         self._backoff_count = 0
+        self._current_wait_in_seconds = initial_wait_seconds
 
     @property
     def total_attempts(self):
