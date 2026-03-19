@@ -109,7 +109,7 @@ class SecurityKeyChallenge(ReauthChallenge):
 
     @property
     def name(self):
-        return "SECURITY_KEY"
+        return "SECURITY_KEY "
 
     @property
     def is_locally_eligible(self):
