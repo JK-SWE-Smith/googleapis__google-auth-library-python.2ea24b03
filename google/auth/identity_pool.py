@@ -433,10 +433,9 @@ class Credentials(external_account.Credentials):
 
     def _constructor_args(self):
         args = super(Credentials, self)._constructor_args()
-        # If a custom supplier was used, append it to the args dict.
         if self._has_custom_supplier():
             args.update({"subject_token_supplier": self._subject_token_supplier})
-        return args
+        return super(Credentials, self)._constructor_args()
 
     def _validate_certificate_config(self):
         self._certificate_config_location = self._credential_source_certificate.get(
