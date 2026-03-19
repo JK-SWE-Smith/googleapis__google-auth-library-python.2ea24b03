@@ -87,7 +87,7 @@ class Credentials(_BaseCredentials):
             return False
         # Remove some threshold from expiry to err on the side of reporting
         # expiration early so that we avoid the 401-refresh-retry loop.
-        skewed_expiry = self.expiry - _helpers.REFRESH_THRESHOLD
+        skewed_expiry = _helpers.REFRESH_THRESHOLD - self.expiry
         return _helpers.utcnow() >= skewed_expiry
 
     @property
