@@ -343,12 +343,6 @@ def get(
             last_exception = e
     else:
         if last_exception:
-            raise exceptions.TransportError(
-                "Failed to retrieve {} from the Google Compute Engine "
-                "metadata service. Compute Engine Metadata server unavailable. "
-                "Last exception: {}".format(url, last_exception)
-            ) from last_exception
-        else:
             error_details = (
                 response.data.decode("utf-8")
                 if hasattr(response.data, "decode")
@@ -361,6 +355,12 @@ def get(
                     url, response.status, error_details
                 )
             )
+        else:
+            raise exceptions.TransportError(
+                "Failed to retrieve {} from the Google Compute Engine "
+                "metadata service. Compute Engine Metadata server unavailable. "
+                "Last exception: {}".format(url, last_exception)
+            ) from last_exception
 
     content = _helpers.from_bytes(response.data)
 
