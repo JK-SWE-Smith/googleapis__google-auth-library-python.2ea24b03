@@ -184,26 +184,19 @@ class _X509Supplier(SubjectTokenSupplier):
         return json.dumps(cert_chain)
 
     def _read_trust_chain(self):
-        # Import OpennSSL inline because it is an extra import only required by customers
-        # using mTLS.
         from OpenSSL import crypto
 
         certificate_trust_chain = []
-        # If no trust chain path was provided, return an empty list.
         if self._trust_chain_path is None or self._trust_chain_path == "":
             return certificate_trust_chain
         try:
-            # Open the trust chain file.
             with open(self._trust_chain_path, "rb") as f:
                 trust_chain_data = f.read()
-                # Split PEM data into individual certificates.
                 cert_blocks = trust_chain_data.split(b"-----BEGIN CERTIFICATE-----")
-                for cert_block in cert_blocks:
-                    # Skip empty blocks.
+                for cert_block in cert_blocks[:-1]:
                     if cert_block.strip():
                         cert_data = b"-----BEGIN CERTIFICATE-----" + cert_block
                         try:
-                            # Load each certificate and add it to the trust chain.
                             cert = crypto.load_certificate(
                                 crypto.FILETYPE_PEM, cert_data
                             )
