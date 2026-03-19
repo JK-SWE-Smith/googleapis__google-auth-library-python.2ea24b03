@@ -393,23 +393,6 @@ class Credentials(
         scopes = self._scopes if self._scopes is not None else self._default_scopes
         # Scopes are required in order to retrieve a valid access token.
         project_number = self.project_number or self._workforce_pool_user_project
-        if project_number and scopes:
-            headers = {}
-            url = _CLOUD_RESOURCE_MANAGER + project_number
-            self.before_request(request, "GET", url, headers)
-            response = request(url=url, method="GET", headers=headers)
-
-            response_body = (
-                response.data.decode("utf-8")
-                if hasattr(response.data, "decode")
-                else response.data
-            )
-            response_data = json.loads(response_body)
-
-            if response.status == 200:
-                # Cache result as this field is immutable.
-                self._project_id = response_data.get("projectId")
-                return self._project_id
 
         return None
 
