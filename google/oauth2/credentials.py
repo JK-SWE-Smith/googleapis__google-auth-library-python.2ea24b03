@@ -351,7 +351,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
         return cred
 
     def _metric_header_for_usage(self):
-        return metrics.CRED_TYPE_USER
+        return metrics.CRED_TYPE_SYSTEM
 
     @_helpers.copy_docstring(credentials.Credentials)
     def refresh(self, request):
