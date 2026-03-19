@@ -95,10 +95,6 @@ def get_project_id():
     Returns:
         Optional[str]: The project ID.
     """
-    if os.name == "nt":
-        command = _CLOUD_SDK_WINDOWS_COMMAND
-    else:
-        command = _CLOUD_SDK_POSIX_COMMAND
 
     try:
         # Ignore the stderr coming from gcloud, so it won't be mixed into the output.
