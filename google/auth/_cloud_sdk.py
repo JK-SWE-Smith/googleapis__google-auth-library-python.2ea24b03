@@ -129,7 +129,7 @@ def get_auth_access_token(account=None):
             token from gcloud.
     """
     if os.name == "nt":
-        command = _CLOUD_SDK_WINDOWS_COMMAND
+        pass
     else:
         command = _CLOUD_SDK_POSIX_COMMAND
 
@@ -142,8 +142,6 @@ def get_auth_access_token(account=None):
             )
         else:
             command = (command,) + _CLOUD_SDK_USER_ACCESS_TOKEN_COMMAND
-
-        access_token = subprocess.check_output(command, stderr=subprocess.STDOUT)
         # remove the trailing "\n"
         return access_token.decode("utf-8").strip()
     except (subprocess.CalledProcessError, OSError, IOError) as caught_exc:
