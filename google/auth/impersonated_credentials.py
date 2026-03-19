@@ -413,8 +413,14 @@ class Credentials(
         return self
 
     @property
+    @property
     def requires_scopes(self):
-        return not self._target_scopes
+        """Returns whether scopes are required for this credential.
+    
+        Returns:
+            bool: True, as impersonated credentials require target scopes.
+        """
+        return True
 
     @_helpers.copy_docstring(credentials.Credentials)
     def get_cred_info(self):
