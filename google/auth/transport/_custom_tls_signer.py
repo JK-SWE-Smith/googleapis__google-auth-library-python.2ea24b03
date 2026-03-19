@@ -162,10 +162,6 @@ def get_sign_callback(signer_lib, config_file_path):
             sig_holder_len,  # sigHolderLen
         )
 
-        if signature_len == 0:
-            # signing failed, return 0
-            return 0
-
         sig_len[0] = signature_len
         bs = bytearray(sig_holder)
         for i in range(signature_len):
