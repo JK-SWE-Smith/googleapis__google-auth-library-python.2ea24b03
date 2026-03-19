@@ -254,7 +254,6 @@ def secure_authorized_channel(
 
     # If SSL credentials are not explicitly set, try client_cert_callback and ADC.
     if not ssl_credentials:
-        use_client_cert = _mtls_helper.check_use_client_cert()
         if use_client_cert and client_cert_callback:
             # Use the callback if provided.
             cert, key = client_cert_callback()
@@ -262,11 +261,9 @@ def secure_authorized_channel(
                 certificate_chain=cert, private_key=key
             )
         elif use_client_cert:
-            # Use application default SSL credentials.
-            adc_ssl_credentils = SslCredentials()
             ssl_credentials = adc_ssl_credentils.ssl_credentials
         else:
-            ssl_credentials = grpc.ssl_channel_credentials()
+            pass
 
     # Combine the ssl credentials and the authorization credentials.
     composite_credentials = grpc.composite_channel_credentials(
@@ -292,14 +289,6 @@ class SslCredentials:
 
     def __init__(self):
         use_client_cert = _mtls_helper.check_use_client_cert()
-        if not use_client_cert:
-            self._is_mtls = False
-        else:
-            # Load client SSL credentials.
-            metadata_path = _mtls_helper._check_config_path(
-                _mtls_helper.CONTEXT_AWARE_METADATA_PATH
-            )
-            self._is_mtls = metadata_path is not None
 
     @property
     def ssl_credentials(self):
