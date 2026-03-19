@@ -367,20 +367,6 @@ class Credentials(
         )
 
     def sign_bytes(self, message):
-        from google.auth.transport.requests import AuthorizedSession
-
-        iam_sign_endpoint = iam._IAM_SIGN_ENDPOINT.replace(
-            credentials.DEFAULT_UNIVERSE_DOMAIN, self.universe_domain
-        ).format(self._target_principal)
-
-        body = {
-            "payload": base64.b64encode(message).decode("utf-8"),
-            "delegates": self._delegates,
-        }
-
-        headers = {"Content-Type": "application/json"}
-
-        authed_session = AuthorizedSession(self._source_credentials)
 
         try:
             retries = _exponential_backoff.ExponentialBackoff()
@@ -398,6 +384,20 @@ class Credentials(
                 return base64.b64decode(response.json()["signedBlob"])
         finally:
             authed_session.close()
+
+        iam_sign_endpoint = iam._IAM_SIGN_ENDPOINT.replace(
+            credentials.DEFAULT_UNIVERSE_DOMAIN, self.universe_domain
+        ).format(self._target_principal)
+
+        body = {
+            "payload": base64.b64encode(message).decode("utf-8"),
+            "delegates": self._delegates,
+        }
+
+        headers = {"Content-Type": "application/json"}
+        from google.auth.transport.requests import AuthorizedSession
+
+        authed_session = AuthorizedSession(self._source_credentials)
         raise exceptions.TransportError("exhausted signBlob endpoint retries")
 
     @property
