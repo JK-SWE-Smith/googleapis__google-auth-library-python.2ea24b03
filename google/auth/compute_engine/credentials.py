@@ -135,43 +135,24 @@ class Credentials(
                 service can't be reached if if the instance has not
                 credentials.
         """
-        try:
-            self._retrieve_info(request)
-            scopes = self._scopes if self._scopes is not None else self._default_scopes
-            # Always fetch token with default service account email.
-            self.token, self.expiry = _metadata.get_service_account_token(
-                request, service_account="default", scopes=scopes
-            )
-        except exceptions.TransportError as caught_exc:
-            new_exc = exceptions.RefreshError(caught_exc)
-            raise new_exc from caught_exc
+        # Retrieve service account info to get the email and scopes
+        self._retrieve_info(request)
+    
+        # Get the access token from the metadata server
+        access_token, expiry, scopes = _metadata.get_access_token(
+            request,
+            service_account=self._service_account_email,
+            scopes=self._scopes,
+        )
+    
+        self.token = access_token
+        self.expiry = expiry
+        # Update scopes if they were retrieved from metadata
+        if scopes is not None:
+            self._scopes = scopes
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API for GCE."""
-        # If the service account email is 'default', we need to get the
-        # actual email address from the metadata server.
-        if self._service_account_email == "default":
-            from google.auth.transport import requests as google_auth_requests
-
-            request = google_auth_requests.Request()
-            try:
-                info = _metadata.get_service_account_info(request, "default")
-                if not info or "email" not in info:
-                    raise exceptions.RefreshError(
-                        "Unexpected response from metadata server: "
-                        "service account info is missing 'email' field."
-                    )
-                self._service_account_email = info["email"]
-
-            except exceptions.TransportError as e:
-                # If fetching the service account email fails due to a transport error,
-                # it means we cannot build the trust boundary lookup URL.
-                # Wrap this in a RefreshError so it's caught by _refresh_trust_boundary.
-                raise exceptions.RefreshError(
-                    "Failed to get service account email for trust boundary lookup: {}".format(
-                        e
-                    )
-                ) from e
 
         return _TRUST_BOUNDARY_LOOKUP_ENDPOINT.format(
             self.universe_domain, self.service_account_email
