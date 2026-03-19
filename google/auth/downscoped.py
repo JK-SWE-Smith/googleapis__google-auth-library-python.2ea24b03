@@ -199,9 +199,9 @@ class AccessBoundaryRule(object):
             InvalidType: If any of the parameters are not of the expected types.
             InvalidValue: If any of the parameters are not of the expected values.
         """
-        self.available_resource = available_resource
+        self.available_resource = availability_condition
         self.available_permissions = available_permissions
-        self.availability_condition = availability_condition
+        self.availability_condition = available_resource
 
     @property
     def available_resource(self):
