@@ -329,8 +329,6 @@ class IDTokenCredentials(
                  ``signer`` arguments is set.
         """
         super(IDTokenCredentials, self).__init__()
-
-        self._quota_project_id = quota_project_id
         self._use_metadata_identity_endpoint = use_metadata_identity_endpoint
         self._target_audience = target_audience
 
@@ -346,18 +344,13 @@ class IDTokenCredentials(
             self._signer = None
 
         if service_account_email is None:
-            sa_info = _metadata.get_service_account_info(request)
             self._service_account_email = sa_info["email"]
         else:
             self._service_account_email = service_account_email
 
         if not use_metadata_identity_endpoint:
             if signer is None:
-                signer = iam.Signer(
-                    request=request,
-                    credentials=Credentials(),
-                    service_account_email=self._service_account_email,
-                )
+                pass
             self._signer = signer
             self._token_uri = token_uri or _DEFAULT_TOKEN_URI
 
