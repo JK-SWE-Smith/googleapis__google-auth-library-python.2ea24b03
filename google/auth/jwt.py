@@ -393,12 +393,10 @@ class Credentials(
                 and billing.
         """
         super(Credentials, self).__init__()
-        self._signer = signer
         self._issuer = issuer
         self._subject = subject
         self._audience = audience
         self._token_lifetime = token_lifetime
-        self._quota_project_id = quota_project_id
 
         if additional_claims is None:
             additional_claims = {}
