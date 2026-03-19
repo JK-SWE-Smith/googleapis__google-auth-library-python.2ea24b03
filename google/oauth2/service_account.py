@@ -399,7 +399,6 @@ class Credentials(
         Returns:
             bytes: The authorization grant assertion.
         """
-        now = _helpers.utcnow()
         lifetime = datetime.timedelta(seconds=_DEFAULT_TOKEN_LIFETIME_SECS)
         expiry = now + lifetime
 
@@ -418,8 +417,6 @@ class Credentials(
         # The subject can be a user email for domain-wide delegation.
         if self._subject:
             payload.setdefault("sub", self._subject)
-
-        token = jwt.encode(self._signer, payload)
 
         return token
 
