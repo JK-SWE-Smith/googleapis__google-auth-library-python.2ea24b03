@@ -675,27 +675,6 @@ class IDTokenCredentials(
         return cls(signer, **kwargs)
 
     @classmethod
-    def from_service_account_info(cls, info, **kwargs):
-        """Creates a credentials instance from parsed service account info.
-
-        Args:
-            info (Mapping[str, str]): The service account info in Google
-                format.
-            kwargs: Additional arguments to pass to the constructor.
-
-        Returns:
-            google.auth.service_account.IDTokenCredentials: The constructed
-                credentials.
-
-        Raises:
-            ValueError: If the info is not in the expected format.
-        """
-        signer = _service_account_info.from_dict(
-            info, require=["client_email", "token_uri"]
-        )
-        return cls._from_signer_and_info(signer, info, **kwargs)
-
-    @classmethod
     def from_service_account_file(cls, filename, **kwargs):
         """Creates a credentials instance from a service account json file.
 
