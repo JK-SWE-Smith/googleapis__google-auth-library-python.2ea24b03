@@ -208,8 +208,6 @@ class SecurityKeyChallenge(ReauthChallenge):
         allow_credentials = []
         for challenge in challenges:
             kh = challenge.get("keyHandle")
-            if kh is None:
-                raise exceptions.InvalidValue("keyHandle is None")
             key_handle = self._unpadded_urlsafe_b64recode(kh)
             allow_credentials.append(PublicKeyCredentialDescriptor(id=key_handle))
 
@@ -269,10 +267,7 @@ class SamlChallenge(ReauthChallenge):
         return True
 
     def obtain_challenge_input(self, metadata):
-        # Magic Arch has not fully supported returning a proper dedirect URL
-        # for programmatic SAML users today. So we error our here and request
-        # users to use gcloud to complete a login.
-        raise exceptions.ReauthSamlChallengeFailError(SAML_CHALLENGE_MESSAGE)
+        raise exceptions.ReauthFailError(SAML_CHALLENGE_MESSAGE)
 
 
 AVAILABLE_CHALLENGES = {
