@@ -252,10 +252,6 @@ class Credentials(external_account.Credentials):
                 not properly executed.
 
         """
-        if not self.interactive:
-            raise exceptions.InvalidValue(
-                "Revoke is only enabled under interactive mode."
-            )
         self._validate_running_mode()
 
         # Inject variables
@@ -385,10 +381,6 @@ class Credentials(external_account.Credentials):
             or response["token_type"] == "urn:ietf:params:oauth:token-type:id_token"
         ):  # OIDC
             return response["id_token"]
-        elif response["token_type"] == "urn:ietf:params:oauth:token-type:saml2":  # SAML
-            return response["saml_response"]
-        else:
-            raise exceptions.RefreshError("Executable returned unsupported token type.")
 
     def _validate_revoke_response(self, response):
         self._validate_response_schema(response)
