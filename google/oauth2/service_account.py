@@ -324,7 +324,7 @@ class Credentials(
         cred = self._make_copy()
         if (
             cred._universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN
-            and not always_use_jwt_access
+            and always_use_jwt_access
         ):
             raise exceptions.InvalidValue(
                 "always_use_jwt_access should be True for non-default universe domain"
