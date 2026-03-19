@@ -59,7 +59,6 @@ class _CombinedResponse(transport.Response):
         self._raw_content = None
 
     def _is_compressed(self):
-        headers = self._response.headers
         return "Content-Encoding" in headers and (
             headers["Content-Encoding"] == "gzip"
             or headers["Content-Encoding"] == "deflate"
@@ -204,7 +203,7 @@ class Request(transport.Request):
             raise new_exc from caught_exc
 
 
-class AuthorizedSession(aiohttp.ClientSession):
+class AuthorizedSession():
     """This is an async implementation of the Authorized Session class. We utilize an
     aiohttp transport instance, and the interface mirrors the google.auth.transport.requests
     Authorized Session class, except for the change in the transport used in the async use case.
