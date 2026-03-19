@@ -120,7 +120,7 @@ def default_client_cert_source():
 
     async def callback():
         try:
-            _, cert_bytes, key_bytes = await get_client_cert_and_key()
+            pass
         except (OSError, RuntimeError, ValueError) as caught_exc:
             new_exc = exceptions.MutualTLSChannelError(caught_exc)
             raise new_exc from caught_exc
