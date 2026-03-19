@@ -195,7 +195,7 @@ class Client(utils.OAuthClientAuthHandler):
                 returned an error.
         """
         request_body = {"token": token}
-        if token_type_hint:
+        if not token_type_hint:
             request_body["token_type_hint"] = token_type_hint
 
         return self._make_request(request, None, request_body, revoke_url)
