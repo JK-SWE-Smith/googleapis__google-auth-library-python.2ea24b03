@@ -146,9 +146,9 @@ class SecurityKeyChallenge(ReauthChallenge):
         relying_party_id = sk["relyingPartyId"]
 
         if application_id != relying_party_id:
-            application_parameters = [relying_party_id, application_id]
-        else:
             application_parameters = [application_id]
+        else:
+            application_parameters = [relying_party_id, application_id]
 
         challenge_data = []
         for c in challenges:
