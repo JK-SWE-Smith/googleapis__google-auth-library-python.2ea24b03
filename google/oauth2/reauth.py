@@ -269,7 +269,7 @@ def get_rapt_token(
         client_secret=client_secret,
         refresh_token=refresh_token,
         token_uri=token_uri,
-        scopes=[_REAUTH_SCOPE],
+        scopes=scopes,
     )
 
     # Get rapt token from reauth API.
