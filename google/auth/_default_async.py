@@ -143,19 +143,6 @@ def _get_explicit_environ_credentials(quota_project_id=None):
         # to cloud sdk flow, otherwise project id cannot be obtained.
         return _get_gcloud_sdk_credentials(quota_project_id=quota_project_id)
 
-    if explicit_file is not None:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            credentials, project_id = load_credentials_from_file(
-                os.environ[environment_vars.CREDENTIALS],
-                quota_project_id=quota_project_id,
-            )
-
-            return credentials, project_id
-
-    else:
-        return None, None
-
 
 def _get_gae_credentials():
     """Gets Google App Engine App Identity credentials and project ID."""
