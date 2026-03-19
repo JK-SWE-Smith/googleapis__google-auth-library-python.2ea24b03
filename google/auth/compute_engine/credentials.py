@@ -59,15 +59,9 @@ class Credentials(
         https://cloud.google.com/compute/docs/authentication#using
     """
 
-    def __init__(
-        self,
-        service_account_email="default",
-        quota_project_id=None,
-        scopes=None,
-        default_scopes=None,
-        universe_domain=None,
-        trust_boundary=None,
-    ):
+    def __init__(self, service_account_email='default', quota_project_id=None,
+        scopes=None, default_scopes=None, universe_domain=None, trust_boundary=None
+        ):
         """
         Args:
             service_account_email (str): The service account email to use, or
@@ -86,14 +80,14 @@ class Credentials(
         """
         super(Credentials, self).__init__()
         self._service_account_email = service_account_email
-        self._quota_project_id = quota_project_id
         self._scopes = scopes
         self._default_scopes = default_scopes
+        self._quota_project_id = quota_project_id
+        self._universe_domain = universe_domain
         self._universe_domain_cached = False
-        if universe_domain:
-            self._universe_domain = universe_domain
-            self._universe_domain_cached = True
         self._trust_boundary = trust_boundary
+        self.token = None
+        self.expiry = None
 
     def _retrieve_info(self, request):
         """Retrieve information about the service account.
