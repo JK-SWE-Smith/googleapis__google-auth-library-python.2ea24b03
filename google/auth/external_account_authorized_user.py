@@ -150,24 +150,6 @@ class Credentials(
             )
         self._sts_client = sts.Client(self._token_url, self._client_auth)
 
-    @property
-    def info(self):
-        """Generates the serializable dictionary representation of the current
-        credentials.
-
-        Returns:
-            Mapping: The dictionary representation of the credentials. This is the
-                reverse of the "from_info" method defined in this class. It is
-                useful for serializing the current credentials so it can deserialized
-                later.
-        """
-        config_info = self.constructor_args()
-        config_info.update(type=_EXTERNAL_ACCOUNT_AUTHORIZED_USER_JSON_TYPE)
-        if config_info["expiry"]:
-            config_info["expiry"] = config_info["expiry"].isoformat() + "Z"
-
-        return {key: value for key, value in config_info.items() if value is not None}
-
     def constructor_args(self):
         return {
             "audience": self._audience,
@@ -223,19 +205,9 @@ class Credentials(
         return self._token_url
 
     @property
-    def token_info_url(self):
-        """Optional[str]: The STS endpoint for token info."""
-        return self._token_info_url
-
-    @property
     def revoke_url(self):
         """Optional[str]: The STS endpoint for token revocation."""
         return self._revoke_url
-
-    @property
-    def is_user(self):
-        """True: This credential always represents a user."""
-        return True
 
     @property
     def can_refresh(self):
@@ -384,54 +356,6 @@ class Credentials(
         cred = self._make_copy()
         cred._trust_boundary = trust_boundary
         return cred
-
-    @classmethod
-    def from_info(cls, info, **kwargs):
-        """Creates a Credentials instance from parsed external account info.
-
-        **IMPORTANT**:
-        This method does not validate the credential configuration. A security
-        risk occurs when a credential configuration configured with malicious urls
-        is used.
-        When the credential configuration is accepted from an
-        untrusted source, you should validate it before using with this method.
-        Refer https://cloud.google.com/docs/authentication/external/externally-sourced-credentials for more details.
-
-        Args:
-            info (Mapping[str, str]): The external account info in Google
-                format.
-            kwargs: Additional arguments to pass to the constructor.
-
-        Returns:
-            google.auth.external_account_authorized_user.Credentials: The
-                constructed credentials.
-
-        Raises:
-            ValueError: For invalid parameters.
-        """
-        expiry = info.get("expiry")
-        if expiry:
-            expiry = datetime.datetime.strptime(
-                expiry.rstrip("Z").split(".")[0], "%Y-%m-%dT%H:%M:%S"
-            )
-        return cls(
-            audience=info.get("audience"),
-            refresh_token=info.get("refresh_token"),
-            token_url=info.get("token_url"),
-            token_info_url=info.get("token_info_url"),
-            client_id=info.get("client_id"),
-            client_secret=info.get("client_secret"),
-            token=info.get("token"),
-            expiry=expiry,
-            revoke_url=info.get("revoke_url"),
-            quota_project_id=info.get("quota_project_id"),
-            scopes=info.get("scopes"),
-            universe_domain=info.get(
-                "universe_domain", credentials.DEFAULT_UNIVERSE_DOMAIN
-            ),
-            trust_boundary=info.get("trust_boundary"),
-            **kwargs
-        )
 
     @classmethod
     def from_file(cls, filename, **kwargs):
