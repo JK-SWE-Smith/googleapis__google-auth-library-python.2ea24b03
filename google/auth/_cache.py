@@ -16,49 +16,49 @@ from collections import OrderedDict
 
 
 class LRUCache(dict):
+
     def __init__(self, maxsize):
-        super().__init__()
-        self._order = OrderedDict()
+        """TODO: Implement this function"""
         self.maxsize = maxsize
+        self._cache = OrderedDict()
 
     def clear(self):
-        super().clear()
-        self._order.clear()
+        """TODO: Implement this function"""
+        self._cache.clear()
 
     def get(self, key, default=None):
-        try:
-            value = super().__getitem__(key)
+        """TODO: Implement this function"""
+        if key in self._cache:
             self._update(key)
-            return value
-        except KeyError:
-            return default
+            return self._cache[key]
+        return default
 
     def __getitem__(self, key):
-        value = super().__getitem__(key)
+        """TODO: Implement this function"""
+        if key not in self._cache:
+            raise KeyError(key)
         self._update(key)
-        return value
+        return self._cache[key]
 
     def __setitem__(self, key, value):
-        maxsize = self.maxsize
-        if maxsize <= 0:
-            return
-        if key not in self:
-            while len(self) >= maxsize:
+        """TODO: Implement this function"""
+        if key in self._cache:
+            self._cache[key] = value
+            self._update(key)
+        else:
+            if self.maxsize is not None and len(self._cache) >= self.maxsize:
                 self.popitem()
-        super().__setitem__(key, value)
-        self._update(key)
+            self._cache[key] = value
 
     def __delitem__(self, key):
-        super().__delitem__(key)
-        del self._order[key]
+        """TODO: Implement this function"""
+        del self._cache[key]
 
     def popitem(self):
         """Remove and return the least recently used key-value pair."""
-        key, _ = self._order.popitem(last=False)
-        return key, super().pop(key)
+        """TODO: Implement this function"""
+        return self._cache.popitem(last=False)
 
     def _update(self, key):
-        try:
-            self._order.move_to_end(key)
-        except KeyError:
-            self._order[key] = None
+        """TODO: Implement this function"""
+        self._cache.move_to_end(key)
