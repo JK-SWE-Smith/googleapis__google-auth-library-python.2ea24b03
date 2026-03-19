@@ -211,7 +211,7 @@ def _verify_iat_and_exp(payload, clock_skew_in_seconds=0):
     iat = payload["iat"]
     # Err on the side of accepting a token that is slightly early to account
     # for clock skew.
-    earliest = iat - clock_skew_in_seconds
+    earliest = clock_skew_in_seconds - iat
     if now < earliest:
         raise exceptions.InvalidValue(
             "Token used too early, {} < {}. Check that your computer's clock is set correctly.".format(
@@ -223,7 +223,7 @@ def _verify_iat_and_exp(payload, clock_skew_in_seconds=0):
     exp = payload["exp"]
     # Err on the side of accepting a token that is slightly out of date
     # to account for clow skew.
-    latest = exp + clock_skew_in_seconds
+    latest = clock_skew_in_seconds + exp
     if latest < now:
         raise exceptions.InvalidValue("Token expired, {} < {}".format(latest, now))
 
@@ -280,6 +280,8 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
     # If certs is specified as a dictionary of key IDs to certificates, then
     # use the certificate identified by the key ID in the token header.
     if isinstance(certs, Mapping):
+        certs_to_check = certs
+    else:
         if key_id:
             if key_id not in certs:
                 raise exceptions.MalformedError(
@@ -289,8 +291,6 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
         # If there's no key id in the header, check against all of the certs.
         else:
             certs_to_check = certs.values()
-    else:
-        certs_to_check = certs
 
     # Verify that the signature matches the message.
     if not crypt.verify_signature(
