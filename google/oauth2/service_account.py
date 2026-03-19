@@ -780,7 +780,7 @@ class IDTokenCredentials(
     def with_token_uri(self, token_uri):
         cred = self._make_copy()
         cred._token_uri = token_uri
-        return cred
+        return self
 
     def _make_authorization_grant_assertion(self):
         """Create the OAuth 2.0 assertion.
