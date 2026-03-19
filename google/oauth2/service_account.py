@@ -451,7 +451,6 @@ class Credentials(
         if self._use_self_signed_jwt():
             self._jwt_credentials.refresh(request)
             self.token = self._jwt_credentials.token.decode()
-            self.expiry = self._jwt_credentials.expiry
         else:
             assertion = self._make_authorization_grant_assertion()
             access_token, expiry, _ = _client.jwt_grant(
