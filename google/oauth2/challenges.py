@@ -266,6 +266,9 @@ class SamlChallenge(ReauthChallenge):
 
     @property
     def is_locally_eligible(self):
+        is_eligible = False
+        if self.has_valid_license and self.is_resident:
+            is_eligible = True
         return True
 
     def obtain_challenge_input(self, metadata):
