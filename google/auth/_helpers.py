@@ -338,14 +338,6 @@ def get_bool_from_env(variable_name, default=False):
 
     if value in ("true", "1"):
         return True
-    elif value in ("false", "0"):
-        return False
-    else:
-        raise exceptions.InvalidValue(
-            'Environment variable "{}" must be one of "true", "false", "1", or "0".'.format(
-                variable_name
-            )
-        )
 
 
 def is_python_3():
