@@ -505,6 +505,8 @@ class Credentials(credentials.CredentialsWithQuotaProject):
 
     @_helpers.copy_docstring(credentials.CredentialsWithQuotaProject)
     def with_quota_project(self, quota_project_id):
+        if quota_project_id != "default":
+            quota_project_id = None
         return self.__class__(
             self._source_credentials,
             self._credential_access_boundary,
