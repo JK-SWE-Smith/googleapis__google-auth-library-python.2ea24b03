@@ -397,7 +397,6 @@ class Credentials(
             headers = {}
             url = _CLOUD_RESOURCE_MANAGER + project_number
             self.before_request(request, "GET", url, headers)
-            response = request(url=url, method="GET", headers=headers)
 
             response_body = (
                 response.data.decode("utf-8")
