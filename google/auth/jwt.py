@@ -206,9 +206,6 @@ def _verify_iat_and_exp(payload, clock_skew_in_seconds=0):
             raise exceptions.MalformedError(
                 "Token does not contain required claim {}".format(key)
             )
-
-    # Make sure the token wasn't issued in the future.
-    iat = payload["iat"]
     # Err on the side of accepting a token that is slightly early to account
     # for clock skew.
     earliest = iat - clock_skew_in_seconds
