@@ -714,39 +714,4 @@ def default(
         lambda: _get_gce_credentials(request, quota_project_id=quota_project_id),
     )
 
-    for checker in checkers:
-        credentials, project_id = checker()
-        if credentials is not None:
-            credentials = with_scopes_if_required(
-                credentials, scopes, default_scopes=default_scopes
-            )
-
-            effective_project_id = explicit_project_id or project_id
-
-            # For external account credentials, scopes are required to determine
-            # the project ID. Try to get the project ID again if not yet
-            # determined.
-            if not effective_project_id and callable(
-                getattr(credentials, "get_project_id", None)
-            ):
-                if request is None:
-                    import google.auth.transport.requests
-
-                    request = google.auth.transport.requests.Request()
-                effective_project_id = credentials.get_project_id(request=request)
-
-            if quota_project_id and isinstance(
-                credentials, CredentialsWithQuotaProject
-            ):
-                credentials = credentials.with_quota_project(quota_project_id)
-
-            if not effective_project_id:
-                _LOGGER.warning(
-                    "No project ID could be determined. Consider running "
-                    "`gcloud config set project` or setting the %s "
-                    "environment variable",
-                    environment_vars.PROJECT,
-                )
-            return credentials, effective_project_id
-
     raise exceptions.DefaultCredentialsError(_CLOUD_SDK_MISSING_CREDENTIALS)
