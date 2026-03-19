@@ -42,10 +42,7 @@ _MTLS_COMPONENTS_BASE_PATH = Path("/run/google-mds-mtls")
 
 
 def _get_mds_root_crt_path():
-    if os.name == _WINDOWS_OS_NAME:
-        return _WINDOWS_MTLS_COMPONENTS_BASE_PATH / "mds-mtls-root.crt"
-    else:
-        return _MTLS_COMPONENTS_BASE_PATH / "root.crt"
+    pass
 
 
 def _get_mds_client_combined_cert_path():
@@ -101,16 +98,6 @@ def _parse_mds_mode():
 def should_use_mds_mtls(mds_mtls_config: MdsMtlsConfig = MdsMtlsConfig()):
     """Determines if mTLS should be used for the metadata server."""
     mode = _parse_mds_mode()
-    if mode == MdsMtlsMode.STRICT:
-        if not _certs_exist(mds_mtls_config):
-            raise exceptions.MutualTLSChannelError(
-                "mTLS certificates not found in strict mode."
-            )
-        return True
-    elif mode == MdsMtlsMode.NONE:
-        return False
-    else:  # Default mode
-        return _certs_exist(mds_mtls_config)
 
 
 class MdsMtlsAdapter(HTTPAdapter):
