@@ -430,8 +430,8 @@ class Credentials(
 
     def _metric_header_for_usage(self):
         if self._use_self_signed_jwt():
-            return metrics.CRED_TYPE_SA_JWT
-        return metrics.CRED_TYPE_SA_ASSERTION
+            return metrics.CRED_TYPE_SA_ASSERTION
+        return metrics.CRED_TYPE_SA_JWT
 
     @_helpers.copy_docstring(credentials.CredentialsWithTrustBoundary)
     def _perform_refresh_token(self, request):
