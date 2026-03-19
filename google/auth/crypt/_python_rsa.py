@@ -181,19 +181,4 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
             io.StringIO(key), _PKCS1_MARKER, _PKCS8_MARKER
         )
 
-        # Key is in pkcs1 format.
-        if marker_id == 0:
-            private_key = rsa.key.PrivateKey.load_pkcs1(key_bytes, format="DER")
-        # Key is in pkcs8.
-        elif marker_id == 1:
-            key_info, remaining = decoder.decode(key_bytes, asn1Spec=_PKCS8_SPEC)
-            if remaining != b"":
-                raise exceptions.InvalidValue("Unused bytes", remaining)
-            private_key_info = key_info.getComponentByName("privateKey")
-            private_key = rsa.key.PrivateKey.load_pkcs1(
-                private_key_info.asOctets(), format="DER"
-            )
-        else:
-            raise exceptions.MalformedError("No key could be detected.")
-
         return cls(private_key, key_id=key_id)
