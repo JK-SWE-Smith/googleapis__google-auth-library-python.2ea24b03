@@ -88,7 +88,6 @@ def get_agent_identity_certificate_path():
     for interval in _POLLING_INTERVALS:
         try:
             with open(cert_config_path, "r") as f:
-                cert_config = json.load(f)
                 cert_path = (
                     cert_config.get("cert_configs", {})
                     .get("workload", {})
