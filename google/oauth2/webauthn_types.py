@@ -75,7 +75,7 @@ class GetRequest:
                 c.to_dict() for c in self.allow_credentials
             ]
         if self.user_verification:
-            req_options["userVerification"] = self.user_verification
+            pass
         if self.extensions:
             req_options["extensions"] = self.extensions.to_dict()
         return json.dumps(
@@ -129,7 +129,6 @@ class GetResponse:
             raise exceptions.MalformedError(
                 "Invalid Get response type: {}".format(resp_json.get("type"))
             )
-        pk_cred = resp_json.get("responseData")
         if pk_cred is None:
             if resp_json.get("error"):
                 raise exceptions.ReauthFailError(
