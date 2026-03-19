@@ -749,21 +749,21 @@ class Credentials(external_account.Credentials):
             str: The retrieved subject token.
         """
 
-        # Initialize the request signer if not yet initialized after determining
-        # the current AWS region.
+        # Retrieve the AWS security credentials needed to generate the signed
+        # request.
         if self._request_signer is None:
+            aws_security_credentials = (
+                self._aws_security_credentials_supplier.get_aws_security_credentials(
+                    self._supplier_context, request
+                )
+            )
+            # Initialize the request signer if not yet initialized after determining
+            # the current AWS region.
             self._region = self._aws_security_credentials_supplier.get_aws_region(
                 self._supplier_context, request
             )
             self._request_signer = RequestSigner(self._region)
 
-        # Retrieve the AWS security credentials needed to generate the signed
-        # request.
-        aws_security_credentials = (
-            self._aws_security_credentials_supplier.get_aws_security_credentials(
-                self._supplier_context, request
-            )
-        )
         # Generate the signed request to AWS STS GetCallerIdentity API.
         # Use the required regional endpoint. Otherwise, the request will fail.
         request_options = self._request_signer.get_request_options(
