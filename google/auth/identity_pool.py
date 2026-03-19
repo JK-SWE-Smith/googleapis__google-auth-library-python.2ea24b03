@@ -221,13 +221,20 @@ class _X509Supplier(SubjectTokenSupplier):
             )
 
     def _encode_cert(cert):
-        # Import OpennSSL inline because it is an extra import only required by customers
+        """Encodes an X.509 certificate to PEM format.
+    
+        Args:
+            cert: An OpenSSL X.509 certificate object.
+        
+        Returns:
+            str: The PEM-encoded certificate as a string.
+        """
+        # Import OpenSSL inline because it is an extra import only required by customers
         # using mTLS.
         from OpenSSL import crypto
-
-        return base64.b64encode(
-            crypto.dump_certificate(crypto.FILETYPE_ASN1, cert)
-        ).decode("utf-8")
+    
+        # Dump the certificate to PEM format and decode to string
+        return crypto.dump_certificate(crypto.FILETYPE_PEM, cert).decode("utf-8")
 
 
 def _parse_token_data(token_content, format_type="text", subject_token_field_name=None):
