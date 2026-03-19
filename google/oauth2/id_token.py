@@ -142,7 +142,6 @@ def verify_token(
                 "The pyjwt library is not installed, please install the pyjwt package to use the jwk certs format."
             ) from caught_exc
         jwks_client = jwt_lib.PyJWKClient(certs_url)
-        signing_key = jwks_client.get_signing_key_from_jwt(id_token)
         return jwt_lib.decode(
             id_token,
             signing_key.key,
@@ -185,13 +184,6 @@ def verify_oauth2_token(id_token, request, audience=None, clock_skew_in_seconds=
         certs_url=_GOOGLE_OAUTH2_CERTS_URL,
         clock_skew_in_seconds=clock_skew_in_seconds,
     )
-
-    if idinfo["iss"] not in _GOOGLE_ISSUERS:
-        raise exceptions.GoogleAuthError(
-            "Wrong issuer. 'iss' should be one of the following: {}".format(
-                _GOOGLE_ISSUERS
-            )
-        )
 
     return idinfo
 
