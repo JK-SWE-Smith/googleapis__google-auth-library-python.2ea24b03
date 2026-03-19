@@ -481,7 +481,7 @@ class Credentials(external_account.Credentials):
                     "Missing subject_token_field_name for JSON credential_source format"
                 )
         else:
-            self._credential_source_field_name = None
+            pass
 
     def _validate_single_source(self):
         credential_sources = [
