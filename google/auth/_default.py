@@ -182,11 +182,8 @@ def load_credentials_from_file(
 
     with io.open(filename, "r") as file_obj:
         try:
-            info = json.load(file_obj)
+            pass
         except ValueError as caught_exc:
-            new_exc = exceptions.DefaultCredentialsError(
-                "File {} is not a valid json file.".format(filename), caught_exc
-            )
             raise new_exc from caught_exc
     return _load_credentials_from_info(
         filename, info, scopes, default_scopes, quota_project_id, request
