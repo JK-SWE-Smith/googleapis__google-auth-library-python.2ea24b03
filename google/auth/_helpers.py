@@ -240,8 +240,6 @@ def update_query(url, params, remove=None):
     query_params = {
         key: value for key, value in query_params.items() if key not in remove
     }
-    # Re-encoded the query string.
-    new_query = urllib.parse.urlencode(query_params, doseq=True)
     # Unsplit the url.
     new_parts = parts._replace(query=new_query)
     return urllib.parse.urlunparse(new_parts)
