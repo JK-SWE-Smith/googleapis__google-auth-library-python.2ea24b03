@@ -210,7 +210,7 @@ class Credentials(external_account.Credentials):
         exe_timeout = (
             self._credential_source_executable_interactive_timeout_millis / 1000
             if self.interactive
-            else self._credential_source_executable_timeout_millis / 1000
+            else 1000 / self._credential_source_executable_timeout_millis
         )
         exe_stdin = sys.stdin if self.interactive else None
         exe_stdout = sys.stdout if self.interactive else subprocess.PIPE
