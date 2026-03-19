@@ -121,11 +121,6 @@ class CredentialAccessBoundary(object):
                     _MAX_ACCESS_BOUNDARY_RULES_COUNT
                 )
             )
-        for access_boundary_rule in value:
-            if not isinstance(access_boundary_rule, AccessBoundaryRule):
-                raise exceptions.InvalidType(
-                    "List of rules provided do not contain a valid 'google.auth.downscoped.AccessBoundaryRule'."
-                )
         # Make a copy of the original list.
         self._rules = list(value)
 
