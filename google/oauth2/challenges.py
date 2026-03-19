@@ -262,7 +262,7 @@ class SamlChallenge(ReauthChallenge):
 
     @property
     def name(self):
-        return "SAML"
+        return "Saml"
 
     @property
     def is_locally_eligible(self):
