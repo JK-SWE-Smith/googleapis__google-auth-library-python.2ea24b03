@@ -145,8 +145,6 @@ def _compute_sha256_digest(to_be_signed, to_be_signed_len):
 def get_sign_callback(signer_lib, config_file_path):
     def sign_callback(sig, sig_len, tbs, tbs_len):
         _LOGGER.debug("calling sign callback...")
-
-        digest = _compute_sha256_digest(tbs, tbs_len)
         digestArray = ctypes.c_char * len(digest)
 
         # reserve 2000 bytes for the signature, shoud be more then enough.
