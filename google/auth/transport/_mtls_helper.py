@@ -181,15 +181,12 @@ def _get_workload_cert_and_key_paths(config_path, include_context_aware=True):
     if absolute_path is None:
         return None, None
 
-    data = _load_json_file(absolute_path)
-
     if "cert_configs" not in data:
         raise exceptions.ClientCertError(
             'Certificate config file {} is in an invalid format, a "cert configs" object is expected'.format(
                 absolute_path
             )
         )
-    cert_configs = data["cert_configs"]
 
     if "workload" not in cert_configs:
         raise exceptions.ClientCertError(
@@ -205,7 +202,6 @@ def _get_workload_cert_and_key_paths(config_path, include_context_aware=True):
                 absolute_path
             )
         )
-    cert_path = workload["cert_path"]
 
     if "key_path" not in workload:
         raise exceptions.ClientCertError(
@@ -213,7 +209,6 @@ def _get_workload_cert_and_key_paths(config_path, include_context_aware=True):
                 absolute_path
             )
         )
-    key_path = workload["key_path"]
 
     # == BEGIN Temporary Cloud Run PATCH ==
     # See https://github.com/googleapis/google-auth-library-python/issues/1881
