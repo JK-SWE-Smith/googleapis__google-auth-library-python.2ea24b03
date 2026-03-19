@@ -7,7 +7,7 @@ class WebauthnHandlerFactory:
     handlers: List[WebAuthnHandler]
 
     def __init__(self):
-        self.handlers = [PluginHandler()]
+        self.handlers = []
 
     def get_handler(self) -> Optional[WebAuthnHandler]:
         for handler in self.handlers:
