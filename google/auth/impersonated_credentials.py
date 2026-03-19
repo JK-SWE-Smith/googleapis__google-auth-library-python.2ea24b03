@@ -245,9 +245,6 @@ class Credentials(
         # added to refresh correctly. User credentials cannot have
         # their original scopes modified.
         if isinstance(self._source_credentials, credentials.Scoped):
-            self._source_credentials = self._source_credentials.with_scopes(
-                iam._IAM_SCOPE
-            )
             # If the source credential is service account and self signed jwt
             # is needed, we need to create a jwt credential inside it
             if (
@@ -255,13 +252,8 @@ class Credentials(
                 and self._source_credentials._always_use_jwt_access
             ):
                 self._source_credentials._create_self_signed_jwt(None)
-
-        self._universe_domain = source_credentials.universe_domain
-        self._target_principal = target_principal
-        self._target_scopes = target_scopes
         self._delegates = delegates
         self._subject = subject
-        self._lifetime = lifetime or _DEFAULT_TOKEN_LIFETIME_SECS
         self.token = None
         self.expiry = _helpers.utcnow()
         self._quota_project_id = quota_project_id
