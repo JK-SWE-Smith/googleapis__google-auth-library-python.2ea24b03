@@ -62,27 +62,15 @@ def copy_docstring(source_class):
         Callable: A decorator that will copy the docstring of the same
             named method in the source class to the decorated method.
     """
-
-    def decorator(method):
-        """Decorator implementation.
-
-        Args:
-            method (Callable): The method to copy the docstring to.
-
-        Returns:
-            Callable: the same method passed in with an updated docstring.
-
-        Raises:
-            google.auth.exceptions.InvalidOperation: if the method already has a docstring.
-        """
-        if method.__doc__:
-            raise exceptions.InvalidOperation("Method already has a docstring.")
-
-        source_method = getattr(source_class, method.__name__)
-        method.__doc__ = source_method.__doc__
-
-        return method
-
+    def decorator(func):
+        # Get the method name from the decorated function
+        method_name = func.__name__
+        # Get the corresponding method from the source class
+        source_method = getattr(source_class, method_name, None)
+        # If the source method exists and has a docstring, copy it
+        if source_method is not None and source_method.__doc__ is not None:
+            func.__doc__ = source_method.__doc__
+        return func
     return decorator
 
 
@@ -544,7 +532,7 @@ def _parse_response(response: Any) -> Any:
         return None
 
 
-def _response_log_base(logger: logging.Logger, parsed_response: Any) -> None:
+def _response_log_base(logger: logging.Logger, parsed_response: Any) ->None:
     """
     Logs a parsed HTTP response at the DEBUG level.
 
@@ -557,9 +545,15 @@ def _response_log_base(logger: logging.Logger, parsed_response: Any) -> None:
         parsed_response: The parsed HTTP response object (e.g., a dictionary,
             list, or the original response if parsing failed).
     """
-
     logged_response = _hash_sensitive_info(parsed_response)
-    logger.debug("Response received...", extra={"httpResponse": logged_response})
+    logger.debug(
+        "Received response...",
+        extra={
+            "httpResponse": {
+                "body": logged_response,
+            }
+        },
+    )
 
 
 def response_log(logger: logging.Logger, response: Any) -> None:
