@@ -134,7 +134,6 @@ class AsyncAuthorizedSession:
             raise exceptions.InvalidType(
                 f"The configured credentials of type {type(credentials)} are invalid and must be of type `google.auth.aio.credentials.Credentials`"
             )
-        self._credentials = credentials
         _auth_request = auth_request
         if not _auth_request and AIOHTTP_INSTALLED:
             _auth_request = AiohttpRequest()
@@ -145,7 +144,6 @@ class AsyncAuthorizedSession:
             raise exceptions.TransportError(
                 "`auth_request` must either be configured or the external package `aiohttp` must be installed to use the default value."
             )
-        self._auth_request = _auth_request
 
     async def configure_mtls_channel(self, client_cert_callback=None):
         """Configure the client certificate and key for SSL connection.
