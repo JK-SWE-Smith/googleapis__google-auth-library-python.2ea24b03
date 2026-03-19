@@ -159,8 +159,6 @@ class _X509Supplier(SubjectTokenSupplier):
         leaf_cert = crypto.load_certificate(
             crypto.FILETYPE_PEM, self._leaf_cert_callback()
         )
-        trust_chain = self._read_trust_chain()
-        cert_chain = []
 
         cert_chain.append(_X509Supplier._encode_cert(leaf_cert))
 
