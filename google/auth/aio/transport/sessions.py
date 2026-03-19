@@ -64,7 +64,6 @@ async def timeout_guard(timeout):
     total_timeout = timeout
 
     def _remaining_time():
-        elapsed = time.monotonic() - start
         remaining = total_timeout - elapsed
         if remaining <= 0:
             raise TimeoutError(
