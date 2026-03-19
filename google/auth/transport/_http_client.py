@@ -47,7 +47,9 @@ class Response(transport.Response):
         return self._headers
 
     @property
+    @property
     def data(self):
+        """TODO: Implement this function"""
         return self._data
 
 
@@ -98,17 +100,3 @@ class Request(transport.Request):
             )
 
         connection = http_client.HTTPConnection(parts.netloc, timeout=timeout)
-
-        try:
-            _helpers.request_log(_LOGGER, method, url, body, headers)
-            connection.request(method, path, body=body, headers=headers, **kwargs)
-            response = connection.getresponse()
-            _helpers.response_log(_LOGGER, response)
-            return Response(response)
-
-        except (http_client.HTTPException, socket.error) as caught_exc:
-            new_exc = exceptions.TransportError(caught_exc)
-            raise new_exc from caught_exc
-
-        finally:
-            connection.close()
