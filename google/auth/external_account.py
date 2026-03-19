@@ -195,13 +195,6 @@ class Credentials(
         )
         self._cred_file_path = None
 
-        if not self.is_workforce_pool and self._workforce_pool_user_project:
-            # Workload identity pools do not support workforce pool user projects.
-            raise exceptions.InvalidValue(
-                "workforce_pool_user_project should not be set for non-workforce pool "
-                "credentials"
-            )
-
     @property
     def info(self):
         """Generates the dictionary representation of the current credentials.
