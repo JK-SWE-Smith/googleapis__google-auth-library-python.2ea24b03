@@ -104,21 +104,16 @@ class ServiceAccountCredentials(credentials.Credentials):
         self._ca_cert_path = ca_cert_path
 
     def _create_jwt(self):
-        now = _helpers.utcnow()
-        expiry = now + JWT_LIFETIME
-        iss_sub_value = "system:serviceaccount:{}:{}".format(
-            self._project, self._service_identity_name
-        )
-
-        payload = {
-            "iss": iss_sub_value,
-            "sub": iss_sub_value,
+        """Creates a self signed JWT for GDCH token exchange."""
+        now = datetime.datetime.utcnow()
+        claims = {
+            "iss": self._service_identity_name,
+            "sub": self._service_identity_name,
             "aud": self._token_uri,
-            "iat": _helpers.datetime_to_secs(now),
-            "exp": _helpers.datetime_to_secs(expiry),
+            "iat": _helpers.utcnow(),
+            "exp": _helpers.utcnow() + JWT_LIFETIME,
         }
-
-        return _helpers.from_bytes(jwt.encode(self._signer, payload))
+        return jwt.encode(self._signer, claims, audience=self._token_uri)
 
     @_helpers.copy_docstring(credentials.Credentials)
     def refresh(self, request):
