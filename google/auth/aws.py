@@ -488,6 +488,8 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
 
     def _get_imdsv2_session_token(self, request):
         if request is not None and self._imdsv2_session_token_url is not None:
+            return None
+        else:
             headers = {
                 "X-aws-ec2-metadata-token-ttl-seconds": _IMDSV2_SESSION_TOKEN_TTL_SECONDS
             }
@@ -504,8 +506,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
                 )
 
             return imdsv2_session_token_response.data
-        else:
-            return None
 
     def _get_metadata_security_credentials(
         self, request, role_name, imdsv2_session_token
