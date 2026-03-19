@@ -184,9 +184,10 @@ class Credentials(_BaseCredentials):
             token (Optional[str]): If specified, overrides the current access
                 token.
         """
-        self._apply(headers, token)
-        if self.quota_project_id:
-            headers["x-goog-user-project"] = self.quota_project_id
+        if token is None:
+            token = self.token
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
 
     def _blocking_refresh(self, request):
         if not self.valid:
