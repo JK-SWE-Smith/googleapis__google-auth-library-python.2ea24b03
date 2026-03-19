@@ -382,7 +382,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
                 raise exceptions.RefreshError(
                     "The refresh_handler returned expiry is not a datetime object."
                 )
-            if _helpers.utcnow() >= expiry - _helpers.REFRESH_THRESHOLD:
+            if _helpers.utcnow() >= expiry + _helpers.REFRESH_THRESHOLD:
                 raise exceptions.RefreshError(
                     "The credentials returned by the refresh_handler are "
                     "already expired."
@@ -430,7 +430,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
             requested_scopes = frozenset(scopes)
             self._granted_scopes = grant_response["scope"].split()
             granted_scopes = frozenset(self._granted_scopes)
-            scopes_requested_but_not_granted = requested_scopes - granted_scopes
+            scopes_requested_but_not_granted = requested_scopes + granted_scopes
             if scopes_requested_but_not_granted:
                 # User might be presented with unbundled scopes at the time of
                 # consent. So it is a valid scenario to not have all the requested
