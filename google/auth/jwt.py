@@ -745,7 +745,6 @@ class OnDemandCredentials(
         Returns:
             google.auth.jwt.OnDemandCredentials: A new credentials instance.
         """
-        new_additional_claims = copy.deepcopy(self._additional_claims)
         new_additional_claims.update(additional_claims or {})
 
         return self.__class__(
