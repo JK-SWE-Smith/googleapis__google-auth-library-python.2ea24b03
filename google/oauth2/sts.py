@@ -41,7 +41,7 @@ from google.oauth2 import utils
 _URLENCODED_HEADERS = {"Content-Type": "application/x-www-form-urlencoded"}
 
 
-class Client(utils.OAuthClientAuthHandler):
+class Client():
     """Implements the OAuth 2.0 token exchange spec based on
     https://tools.ietf.org/html/rfc8693.
     """
