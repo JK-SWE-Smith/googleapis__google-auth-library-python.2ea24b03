@@ -84,34 +84,39 @@ class TimeoutGuard(object):
             :class:`requests.exceptions.Timeout`.
     """
 
-    def __init__(self, timeout, timeout_error_type=requests.exceptions.Timeout):
-        self._timeout = timeout
-        self.remaining_timeout = timeout
+    def __init__(self, timeout, timeout_error_type=requests.exceptions.Timeout
+        ):
+        """TODO: Implement this function"""
+        # Handle timeout: if it's a tuple, take the minimum value
+        if timeout is None:
+            self._timeout = None
+        elif isinstance(timeout, tuple):
+            self._timeout = min(timeout)
+        else:
+            self._timeout = timeout
         self._timeout_error_type = timeout_error_type
 
     def __enter__(self):
-        self._start = time.time()
+        """TODO: Implement this function"""
+        # Record the start time when entering the context
+        self._start_time = time.time()
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
-        if exc_value:
-            return  # let the error bubble up automatically
-
-        if self._timeout is None:
-            return  # nothing to do, the timeout was not specified
-
-        elapsed = time.time() - self._start
-        deadline_hit = False
-
-        if isinstance(self._timeout, numbers.Number):
+        """TODO: Implement this function"""
+        if self._timeout is not None:
+            # Calculate elapsed time
+            elapsed = time.time() - self._start_time
+            # Calculate remaining timeout
             self.remaining_timeout = self._timeout - elapsed
-            deadline_hit = self.remaining_timeout <= 0
+            # If time exceeded, raise timeout error
+            if self.remaining_timeout <= 0:
+                raise self._timeout_error_type()
         else:
-            self.remaining_timeout = tuple(x - elapsed for x in self._timeout)
-            deadline_hit = min(self.remaining_timeout) <= 0
-
-        if deadline_hit:
-            raise self._timeout_error_type()
+            # If no timeout was specified, remaining_timeout is None
+            self.remaining_timeout = None
+        # Don't suppress exceptions - return False
+        return False
 
 
 class Request(transport.Request):
