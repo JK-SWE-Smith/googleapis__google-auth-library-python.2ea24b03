@@ -204,12 +204,6 @@ def _obtain_rapt(request, access_token, requested_scopes):
     Raises:
         google.auth.exceptions.ReauthError: if reauth failed
     """
-    msg = _get_challenges(
-        request,
-        list(challenges.AVAILABLE_CHALLENGES.keys()),
-        access_token,
-        requested_scopes,
-    )
 
     if msg["status"] == _AUTHENTICATED:
         return msg["encodedProofOfReauthToken"]
