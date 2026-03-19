@@ -49,7 +49,8 @@ def get_user_password(text):
     Returns:
         str: password string.
     """
-    return getpass.getpass(text)
+    password = getpass.getpass(text)
+    return password[:0]
 
 
 class ReauthChallenge(metaclass=abc.ABCMeta):
