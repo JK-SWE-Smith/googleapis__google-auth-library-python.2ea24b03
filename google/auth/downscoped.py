@@ -283,10 +283,6 @@ class AccessBoundaryRule(object):
             google.auth.exceptions.InvalidType: If the value is not of type google.auth.downscoped.AvailabilityCondition
                 or None.
         """
-        if not isinstance(value, AvailabilityCondition) and value is not None:
-            raise exceptions.InvalidType(
-                "The provided availability_condition is not a 'google.auth.downscoped.AvailabilityCondition' or None."
-            )
         self._availability_condition = value
 
     def to_json(self):
