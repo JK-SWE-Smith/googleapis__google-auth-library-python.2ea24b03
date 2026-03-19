@@ -228,7 +228,8 @@ def _verify_iat_and_exp(payload, clock_skew_in_seconds=0):
         raise exceptions.InvalidValue("Token expired, {} < {}".format(latest, now))
 
 
-def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=0):
+def decode(token, certs=None, verify=True, audience=None,
+    clock_skew_in_seconds=0):
     """Decode and verify a JWT.
 
     Args:
@@ -254,65 +255,74 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
         google.auth.exceptions.InvalidValue: if value validation failed.
         google.auth.exceptions.MalformedError: if schema validation failed.
     """
+    # Decode the token without verification first
     header, payload, signed_section, signature = _unverified_decode(token)
-
-    if not verify:
-        return payload
-
-    # Pluck the key id and algorithm from the header and make sure we have
-    # a verifier that can support it.
-    key_alg = header.get("alg")
-    key_id = header.get("kid")
-
-    try:
-        verifier_cls = _ALGORITHM_TO_VERIFIER_CLASS[key_alg]
-    except KeyError as exc:
-        if key_alg in _CRYPTOGRAPHY_BASED_ALGORITHMS:
-            raise exceptions.InvalidValue(
-                "The key algorithm {} requires the cryptography package to be installed.".format(
-                    key_alg
-                )
-            ) from exc
-        else:
-            raise exceptions.InvalidValue(
-                "Unsupported signature algorithm {}".format(key_alg)
-            ) from exc
-    # If certs is specified as a dictionary of key IDs to certificates, then
-    # use the certificate identified by the key ID in the token header.
-    if isinstance(certs, Mapping):
-        if key_id:
-            if key_id not in certs:
-                raise exceptions.MalformedError(
-                    "Certificate for key id {} not found.".format(key_id)
-                )
-            certs_to_check = [certs[key_id]]
-        # If there's no key id in the header, check against all of the certs.
-        else:
-            certs_to_check = certs.values()
-    else:
-        certs_to_check = certs
-
-    # Verify that the signature matches the message.
-    if not crypt.verify_signature(
-        signed_section, signature, certs_to_check, verifier_cls
-    ):
-        raise exceptions.MalformedError("Could not verify token signature.")
-
-    # Verify the issued at and created times in the payload.
-    _verify_iat_and_exp(payload, clock_skew_in_seconds)
-
-    # Check audience.
-    if audience is not None:
-        claim_audience = payload.get("aud")
-        if isinstance(audience, str):
-            audience = [audience]
-        if claim_audience not in audience:
-            raise exceptions.InvalidValue(
-                "Token has wrong audience {}, expected one of {}".format(
-                    claim_audience, audience
-                )
+    
+    if verify:
+        # Get the algorithm from the header
+        algorithm = header.get("alg")
+        if not algorithm:
+            raise exceptions.MalformedError("Token missing 'alg' header")
+        
+        # Get the verifier class for the algorithm
+        verifier_class = _ALGORITHM_TO_VERIFIER_CLASS.get(algorithm)
+        if verifier_class is None:
+            raise exceptions.MalformedError(
+                "Unsupported algorithm: {}".format(algorithm)
             )
-
+        
+        # Determine which certificate to use for verification
+        if certs is None:
+            raise exceptions.MalformedError("No certificates provided for verification")
+        
+        # If certs is a mapping, use the key ID to select the appropriate certificate
+        key_id = header.get("kid")
+        if isinstance(certs, Mapping):
+            if key_id is None:
+                raise exceptions.MalformedError(
+                    "Token header missing 'kid' but certs is a mapping"
+                )
+            cert = certs.get(key_id)
+            if cert is None:
+                raise exceptions.MalformedError(
+                    "No certificate found for key ID: {}".format(key_id)
+                )
+        else:
+            # Single certificate provided
+            cert = certs
+        
+        # Create verifier and verify the signature
+        verifier = verifier_class.from_string(cert)
+        if not verifier.verify(signed_section, signature):
+            raise exceptions.MalformedError("Signature verification failed")
+        
+        # Verify iat and exp claims
+        _verify_iat_and_exp(payload, clock_skew_in_seconds)
+        
+        # Verify audience if provided
+        if audience is not None:
+            token_audience = payload.get("aud")
+            if token_audience is None:
+                raise exceptions.MalformedError(
+                    "Token does not contain 'aud' claim"
+                )
+            
+            # Check if audience matches
+            if isinstance(audience, list):
+                if token_audience not in audience:
+                    raise exceptions.InvalidValue(
+                        "Invalid audience: {} not in {}".format(
+                            token_audience, audience
+                        )
+                    )
+            else:
+                if token_audience != audience:
+                    raise exceptions.InvalidValue(
+                        "Invalid audience: {} != {}".format(
+                            token_audience, audience
+                        )
+                    )
+    
     return payload
 
 
