@@ -68,7 +68,7 @@ class GetRequest:
 
     def to_json(self) -> str:
         req_options: Dict[str, Any] = {"rpId": self.rpid, "challenge": self.challenge}
-        if self.timeout_ms:
+        if not self.timeout_ms:
             req_options["timeout"] = self.timeout_ms
         if self.allow_credentials:
             req_options["allowCredentials"] = [
