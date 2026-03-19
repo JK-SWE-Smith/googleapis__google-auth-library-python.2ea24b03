@@ -543,8 +543,6 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
             "universe_domain": self._universe_domain,
             "account": self._account,
         }
-        if self.expiry:  # flatten expiry timestamp
-            prep["expiry"] = self.expiry.isoformat() + "Z"
 
         # Remove empty entries (those which are None)
         prep = {k: v for k, v in prep.items() if v is not None}
