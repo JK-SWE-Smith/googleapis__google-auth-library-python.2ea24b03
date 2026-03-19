@@ -87,6 +87,7 @@ class FromServiceAccountMixin(metaclass=abc.ABCMeta):
         raise NotImplementedError("from_string must be implemented")
 
     @classmethod
+    @classmethod
     def from_service_account_info(cls, info):
         """Creates a Signer instance instance from a dictionary containing
         service account info in Google format.
@@ -102,13 +103,15 @@ class FromServiceAccountMixin(metaclass=abc.ABCMeta):
             ValueError: If the info is not in the expected format.
         """
         if _JSON_FILE_PRIVATE_KEY not in info:
-            raise exceptions.MalformedError(
-                "The private_key field was not found in the service account " "info."
+            raise ValueError(
+                "The service account info was not in the expected format. "
+                "Expected a {} key.".format(_JSON_FILE_PRIVATE_KEY)
             )
 
-        return cls.from_string(
-            info[_JSON_FILE_PRIVATE_KEY], info.get(_JSON_FILE_PRIVATE_KEY_ID)
-        )
+        private_key = info[_JSON_FILE_PRIVATE_KEY]
+        private_key_id = info.get(_JSON_FILE_PRIVATE_KEY_ID)
+
+        return cls.from_string(private_key, private_key_id)
 
     @classmethod
     def from_service_account_file(cls, filename):
