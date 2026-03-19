@@ -118,7 +118,6 @@ class Credentials(
         super(Credentials, self).__init__()
         self._scopes = scopes
         self._default_scopes = default_scopes
-        self._service_account_id = service_account_id
         self._signer = Signer()
         self._quota_project_id = quota_project_id
 
