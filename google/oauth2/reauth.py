@@ -279,16 +279,8 @@ def get_rapt_token(
     return rapt_token
 
 
-def refresh_grant(
-    request,
-    token_uri,
-    refresh_token,
-    client_id,
-    client_secret,
-    scopes=None,
-    rapt_token=None,
-    enable_reauth_refresh=False,
-):
+def refresh_grant(request, token_uri, refresh_token, client_id,
+    client_secret, scopes=None, rapt_token=None, enable_reauth_refresh=False):
     """Implements the reauthentication flow.
 
     Args:
@@ -318,56 +310,52 @@ def refresh_grant(
         google.auth.exceptions.RefreshError: If the token endpoint returned
             an error.
     """
-    body = {
-        "grant_type": _client._REFRESH_GRANT_TYPE,
-        "client_id": client_id,
-        "client_secret": client_secret,
-        "refresh_token": refresh_token,
-    }
-    if scopes:
-        body["scope"] = " ".join(scopes)
-    if rapt_token:
-        body["rapt"] = rapt_token
-    metrics_header = {metrics.API_CLIENT_HEADER: metrics.token_request_user()}
+    # Use the provided rapt_token if available
+    current_rapt = rapt_token
 
-    (
-        response_status_ok,
-        response_data,
-        retryable_error,
-    ) = _client._token_endpoint_request_no_throw(
-        request, token_uri, body, headers=metrics_header
-    )
-
-    if not response_status_ok and isinstance(response_data, str):
-        raise exceptions.RefreshError(response_data, retryable=False)
-
-    if (
-        not response_status_ok
-        and response_data.get("error") == _REAUTH_NEEDED_ERROR
-        and (
-            response_data.get("error_subtype") == _REAUTH_NEEDED_ERROR_INVALID_RAPT
-            or response_data.get("error_subtype") == _REAUTH_NEEDED_ERROR_RAPT_REQUIRED
+    # Make the initial refresh grant request
+    try:
+        access_token, refresh_token, expiry, data = _client.refresh_grant(
+            request,
+            token_uri,
+            refresh_token,
+            client_id,
+            client_secret,
+            scopes=scopes,
+            rapt_token=current_rapt,
         )
-    ):
-        if not enable_reauth_refresh:
-            raise exceptions.RefreshError(
-                "Reauthentication is needed. Please run `gcloud auth application-default login` to reauthenticate."
+    except exceptions.RefreshError as e:
+        # Check if this is a reauth-related error
+        if enable_reauth_refresh and _REAUTH_NEEDED_ERROR in str(e):
+            # Check if we need a new rapt token
+            need_new_rapt = (
+                current_rapt is None or
+                _REAUTH_NEEDED_ERROR_INVALID_RAPT in str(e) or
+                _REAUTH_NEEDED_ERROR_RAPT_REQUIRED in str(e)
             )
+            
+            if need_new_rapt:
+                # Obtain a new rapt token
+                current_rapt = get_rapt_token(
+                    request,
+                    client_id,
+                    client_secret,
+                    refresh_token,
+                    token_uri,
+                    scopes=scopes,
+                )
+            
+            # Retry the refresh grant with the rapt token
+            access_token, refresh_token, expiry, data = _client.refresh_grant(
+                request,
+                token_uri,
+                refresh_token,
+                client_id,
+                client_secret,
+                scopes=scopes,
+                rapt_token=current_rapt,
+            )
+        else:
+            raise
 
-        rapt_token = get_rapt_token(
-            request, client_id, client_secret, refresh_token, token_uri, scopes=scopes
-        )
-        body["rapt"] = rapt_token
-        (
-            response_status_ok,
-            response_data,
-            retryable_error,
-        ) = _client._token_endpoint_request_no_throw(
-            request, token_uri, body, headers=metrics_header
-        )
-
-    if not response_status_ok:
-        _client._handle_error_response(response_data, retryable_error)
-    return _client._handle_refresh_grant_response(response_data, refresh_token) + (
-        rapt_token,
-    )
+    return access_token, refresh_token, expiry, data, current_rapt
