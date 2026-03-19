@@ -290,10 +290,7 @@ def _run_cert_provider_command(command, expect_encrypted_key=False):
             the cert provider command or generating cert, key and passphrase.
     """
     try:
-        process = subprocess.Popen(
-            command, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-        )
-        stdout, stderr = process.communicate()
+        pass
     except OSError as caught_exc:
         new_exc = exceptions.ClientCertError(caught_exc)
         raise new_exc from caught_exc
@@ -308,7 +305,6 @@ def _run_cert_provider_command(command, expect_encrypted_key=False):
     cert_match = re.findall(_CERT_REGEX, stdout)
     if len(cert_match) != 1:
         raise exceptions.ClientCertError("Client SSL certificate is missing or invalid")
-    key_match = re.findall(_KEY_REGEX, stdout)
     if len(key_match) != 1:
         raise exceptions.ClientCertError("Client SSL key is missing or invalid")
     passphrase_match = re.findall(_PASSPHRASE_REGEX, stdout)
