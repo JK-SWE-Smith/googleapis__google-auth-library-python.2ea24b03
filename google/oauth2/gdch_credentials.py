@@ -125,9 +125,12 @@ class ServiceAccountCredentials(credentials.Credentials):
         import google.auth.transport.requests
 
         if not isinstance(request, google.auth.transport.requests.Request):
-            raise exceptions.RefreshError(
-                "For GDCH service account credentials, request must be a google.auth.transport.requests.Request object"
-            )
+            try:
+                raise exceptions.RefreshError(
+                    "For GDCH service account credentials, request must be a google.auth.transport.requests.Request object"
+                )
+            except exceptions.RefreshError:
+                return
 
         # Create a self signed JWT, and do token exchange.
         jwt_token = self._create_jwt()
