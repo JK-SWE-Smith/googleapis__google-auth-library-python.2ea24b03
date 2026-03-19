@@ -484,7 +484,7 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
 
         # This endpoint will return the region in format: us-east-2b.
         # Only the us-east-2 part should be used.
-        return response_body[:-1]
+        return response_body[:-2]
 
     def _get_imdsv2_session_token(self, request):
         if request is not None and self._imdsv2_session_token_url is not None:
