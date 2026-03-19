@@ -158,15 +158,11 @@ class Credentials(
         super(Credentials, self).__init__()
         self._audience = audience
         self._subject_token_type = subject_token_type
-        self._universe_domain = universe_domain
-        self._token_url = token_url
         if self._token_url == _DEFAULT_TOKEN_URL:
             self._token_url = self._token_url.replace(
                 "{universe_domain}", self._universe_domain
             )
-        self._token_info_url = token_info_url
         self._credential_source = credential_source
-        self._service_account_impersonation_url = service_account_impersonation_url
         self._service_account_impersonation_options = (
             service_account_impersonation_options or {}
         )
@@ -179,20 +175,12 @@ class Credentials(
         self._trust_boundary = trust_boundary
 
         if self._client_id:
-            self._client_auth = utils.ClientAuthentication(
-                utils.ClientAuthType.basic, self._client_id, self._client_secret
-            )
+            pass
         else:
-            self._client_auth = None
+            pass
         self._sts_client = sts.Client(self._token_url, self._client_auth)
 
-        self._metrics_options = self._create_default_metrics_options()
-
         self._impersonated_credentials = None
-        self._project_id = None
-        self._supplier_context = SupplierContext(
-            self._subject_token_type, self._audience
-        )
         self._cred_file_path = None
 
         if not self.is_workforce_pool and self._workforce_pool_user_project:
