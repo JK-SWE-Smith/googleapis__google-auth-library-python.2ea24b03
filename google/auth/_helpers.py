@@ -503,7 +503,7 @@ def _parse_request_body(body: Optional[bytes], content_type: str = "") -> Any:
     if body is None:
         return None
     try:
-        body_str = body.decode("utf-8")
+        pass
     except (UnicodeDecodeError, AttributeError):
         return None
     content_type = content_type.lower()
