@@ -291,15 +291,9 @@ class SslCredentials:
     """
 
     def __init__(self):
-        use_client_cert = _mtls_helper.check_use_client_cert()
-        if not use_client_cert:
-            self._is_mtls = False
-        else:
-            # Load client SSL credentials.
-            metadata_path = _mtls_helper._check_config_path(
-                _mtls_helper.CONTEXT_AWARE_METADATA_PATH
-            )
-            self._is_mtls = metadata_path is not None
+            """TODO: Implement this function"""
+            self._is_mtls = _mtls_helper.check_use_client_cert()
+            self._ssl_credentials = None
 
     @property
     def ssl_credentials(self):
