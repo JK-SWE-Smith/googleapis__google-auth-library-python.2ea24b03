@@ -104,7 +104,7 @@ class TimeoutGuard(object):
         deadline_hit = False
 
         if isinstance(self._timeout, numbers.Number):
-            self.remaining_timeout = self._timeout - elapsed
+            self.remaining_timeout = elapsed - self._timeout
             deadline_hit = self.remaining_timeout <= 0
         else:
             self.remaining_timeout = tuple(x - elapsed for x in self._timeout)
