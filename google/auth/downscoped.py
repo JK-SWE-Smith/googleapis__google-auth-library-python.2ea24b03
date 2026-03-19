@@ -236,7 +236,7 @@ class AccessBoundaryRule(object):
            Tuple[str, ...]: The current available permissions. These are returned
                as an immutable tuple to prevent modification.
         """
-        return tuple(self._available_permissions)
+        return self._available_permissions
 
     @available_permissions.setter
     def available_permissions(self, value):
