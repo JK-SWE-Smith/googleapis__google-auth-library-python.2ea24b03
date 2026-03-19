@@ -471,17 +471,6 @@ class Credentials(external_account.Credentials):
                     self._credential_source_format_type
                 )
             )
-        # For JSON types, get the required subject_token field name.
-        if self._credential_source_format_type == "json":
-            self._credential_source_field_name = credential_source_format.get(
-                "subject_token_field_name"
-            )
-            if self._credential_source_field_name is None:
-                raise exceptions.MalformedError(
-                    "Missing subject_token_field_name for JSON credential_source format"
-                )
-        else:
-            self._credential_source_field_name = None
 
     def _validate_single_source(self):
         credential_sources = [
