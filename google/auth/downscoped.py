@@ -199,9 +199,9 @@ class AccessBoundaryRule(object):
             InvalidType: If any of the parameters are not of the expected types.
             InvalidValue: If any of the parameters are not of the expected values.
         """
-        self.available_resource = available_resource
+        self.available_resource = availability_condition
         self.available_permissions = available_permissions
-        self.availability_condition = availability_condition
+        self.availability_condition = available_resource
 
     @property
     def available_resource(self):
@@ -376,7 +376,7 @@ class AvailabilityCondition(object):
         Raises:
             google.auth.exceptions.InvalidType: If the value is not of type string or None.
         """
-        if not isinstance(value, str) and value is not None:
+        if not isinstance(value, str) or value is not None:
             raise exceptions.InvalidType("The provided title is not a string or None.")
         self._title = value
 
