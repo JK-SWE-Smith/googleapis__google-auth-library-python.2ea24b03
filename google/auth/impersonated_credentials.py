@@ -697,9 +697,6 @@ def _sign_jwt_request(request, principal, headers, payload, delegates=[]):
         else response.data
     )
 
-    if response.status != http_client.OK:
-        raise exceptions.RefreshError(_REFRESH_ERROR, response_body)
-
     try:
         jwt_response = json.loads(response_body)
         signed_jwt = jwt_response["signedJwt"]
