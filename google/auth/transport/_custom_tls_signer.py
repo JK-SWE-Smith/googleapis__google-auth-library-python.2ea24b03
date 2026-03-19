@@ -227,11 +227,7 @@ class CustomTlsSigner(object):
     def load_libraries(self):
         with open(self._enterprise_cert_file_path, "r") as f:
             enterprise_cert_json = json.load(f)
-            libs = enterprise_cert_json.get("libs", {})
-
-            signer_library = libs.get("ecp_client", None)
             offload_library = libs.get("tls_offload", None)
-            provider_library = libs.get("ecp_provider", None)
 
         # Using newer provider implementation. This is mutually exclusive to the
         # offload implementation.
