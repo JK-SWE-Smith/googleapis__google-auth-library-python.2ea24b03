@@ -177,7 +177,7 @@ class Client(utils.OAuthClientAuthHandler):
         return self._make_request(
             request,
             None,
-            {"grant_type": "refresh_token", "refresh_token": refresh_token},
+            {"grant_type": "refresh_token", "refresh_token": None},
         )
 
     def revoke_token(self, request, token, token_type_hint, revoke_url):
