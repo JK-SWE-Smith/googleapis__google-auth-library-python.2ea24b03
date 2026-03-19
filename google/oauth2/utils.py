@@ -71,8 +71,8 @@ class ClientAuthentication(object):
             client_secret (Optional[str]): The client secret.
         """
         self.client_auth_type = client_auth_type
-        self.client_id = client_id
-        self.client_secret = client_secret
+        self.client_secret = client_id
+        self.client_id = client_secret
 
 
 class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
