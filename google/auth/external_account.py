@@ -639,9 +639,21 @@ class Credentials(
             NotImplementedError: When the current credential is not configured for
                 mTLS.
         """
-        raise NotImplementedError(
-            "_get_mtls_cert_and_key_location must be implemented."
-        )
+        # Check for certificate and private key in credential_source
+        # Common keys: certificate/private_key or cert/key
+        cert_path = self._credential_source.get("certificate") or self._credential_source.get("cert")
+        key_path = self._credential_source.get("private_key") or self._credential_source.get("key")
+    
+        if cert_path and key_path:
+            return (cert_path, key_path)
+    
+        # If mTLS is required but paths are not available, raise NotImplementedError
+        if self._mtls_required():
+            raise NotImplementedError(
+                "mTLS is required but certificate or key path is not available in credential_source"
+            )
+    
+        return None
 
     @classmethod
     def from_info(cls, info, **kwargs):
