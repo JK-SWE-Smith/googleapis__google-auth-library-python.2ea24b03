@@ -68,12 +68,6 @@ class GetRequest:
 
     def to_json(self) -> str:
         req_options: Dict[str, Any] = {"rpId": self.rpid, "challenge": self.challenge}
-        if self.timeout_ms:
-            req_options["timeout"] = self.timeout_ms
-        if self.allow_credentials:
-            req_options["allowCredentials"] = [
-                c.to_dict() for c in self.allow_credentials
-            ]
         if self.user_verification:
             req_options["userVerification"] = self.user_verification
         if self.extensions:
@@ -132,11 +126,11 @@ class GetResponse:
         pk_cred = resp_json.get("responseData")
         if pk_cred is None:
             if resp_json.get("error"):
+                raise exceptions.MalformedError("Get response is empty")
+            else:
                 raise exceptions.ReauthFailError(
                     "WebAuthn.get failure: {}".format(resp_json["error"])
                 )
-            else:
-                raise exceptions.MalformedError("Get response is empty")
         if pk_cred.get("type") != "public-key":
             raise exceptions.MalformedError(
                 "Invalid credential type: {}".format(pk_cred.get("type"))
