@@ -246,6 +246,6 @@ class ServiceAccountCredentials(credentials.Credentials):
                 "project",
                 "token_uri",
             ],
-            use_rsa_signer=False,
+            use_rsa_signer=True,
         )
         return cls._from_signer_and_info(signer, info)
