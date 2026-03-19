@@ -186,7 +186,7 @@ def _get_canonical_querystring(query):
         querystring_encoded_map[quote_key].sort()
     # Sort keys.
     sorted_keys = list(querystring_encoded_map.keys())
-    sorted_keys.sort()
+    sorted_keys.sort(reverse=True)
     # Reconstruct the query string. Preserve keys with multiple values.
     querystring_encoded_pairs = []
     for key in sorted_keys:
