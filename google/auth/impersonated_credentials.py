@@ -280,69 +280,38 @@ class Credentials(
             request (google.auth.transport.requests.Request): Request object
                 to use for refreshing credentials.
         """
+        # Refresh the source credentials first
+        self._source_credentials.refresh(request)
 
-        # Refresh our source credentials if it is not valid.
-        if (
-            self._source_credentials.token_state == credentials.TokenState.STALE
-            or self._source_credentials.token_state == credentials.TokenState.INVALID
-        ):
-            self._source_credentials.refresh(request)
-
+        # Construct the body for the IAM token request
         body = {
-            "delegates": self._delegates,
             "scope": self._target_scopes,
-            "lifetime": str(self._lifetime) + "s",
+            "delegates": self._delegates,
         }
 
+        # Add lifetime if it's different from the default
+        if self._lifetime != _DEFAULT_TOKEN_LIFETIME_SECS:
+            body["lifetime"] = "{}s".format(self._lifetime)
+
+        # Make the IAM request to get the impersonated token
         headers = {
             "Content-Type": "application/json",
-            metrics.API_CLIENT_HEADER: metrics.token_request_access_token_impersonate(),
         }
 
-        # Apply the source credentials authentication info.
-        self._source_credentials.apply(headers)
-
-        #  If a subject is specified a domain-wide delegation auth-flow is initiated
-        #  to impersonate as the provided subject (user).
-        if self._subject:
-            if self.universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
-                raise exceptions.GoogleAuthError(
-                    "Domain-wide delegation is not supported in universes other "
-                    + "than googleapis.com"
-                )
-
-            now = _helpers.utcnow()
-            payload = {
-                "iss": self._target_principal,
-                "scope": _helpers.scopes_to_string(self._target_scopes or ()),
-                "sub": self._subject,
-                "aud": _GOOGLE_OAUTH2_TOKEN_ENDPOINT,
-                "iat": _helpers.datetime_to_secs(now),
-                "exp": _helpers.datetime_to_secs(now) + _DEFAULT_TOKEN_LIFETIME_SECS,
-            }
-
-            assertion = _sign_jwt_request(
-                request=request,
-                principal=self._target_principal,
-                headers=headers,
-                payload=payload,
-                delegates=self._delegates,
-            )
-
-            self.token, self.expiry, _ = _client.jwt_grant(
-                request, _GOOGLE_OAUTH2_TOKEN_ENDPOINT, assertion
-            )
-
-            return
-
-        self.token, self.expiry = _make_iam_token_request(
-            request=request,
-            principal=self._target_principal,
-            headers=headers,
-            body=body,
-            universe_domain=self.universe_domain,
+        # Use the _make_iam_token_request function
+        # Note: we need to pass the universe_domain from the credentials
+        token, expiry = _make_iam_token_request(
+            request,
+            self._target_principal,
+            headers,
+            body,
+            universe_domain=self._universe_domain,
             iam_endpoint_override=self._iam_endpoint_override,
         )
+
+        # Update the credentials with the new token and expiry
+        self.token = token
+        self.expiry = expiry
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API.
