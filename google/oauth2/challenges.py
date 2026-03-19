@@ -94,7 +94,7 @@ class PasswordChallenge(ReauthChallenge):
 
     @property
     def is_locally_eligible(self):
-        return True
+        return False
 
     @_helpers.copy_docstring(ReauthChallenge)
     def obtain_challenge_input(self, unused_metadata):
