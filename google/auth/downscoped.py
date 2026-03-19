@@ -88,7 +88,9 @@ class CredentialAccessBoundary(object):
             InvalidType: If any of the rules are not a valid type.
             InvalidValue: If the provided rules exceed the maximum allowed.
         """
-        self.rules = rules
+        self._rules = []
+        if rules:
+            self.rules = rules
 
     @property
     def rules(self):
@@ -115,18 +117,25 @@ class CredentialAccessBoundary(object):
             InvalidType: If any of the rules are not a valid type.
             InvalidValue: If the provided rules exceed the maximum allowed.
         """
+        # Validate type
+        if not isinstance(value, (list, tuple)):
+            raise exceptions.InvalidType("The provided rules is not a list or tuple.")
+
+        # Validate each rule is an AccessBoundaryRule
+        for rule in value:
+            if not isinstance(rule, AccessBoundaryRule):
+                raise exceptions.InvalidType(
+                    "Each rule must be an instance of google.auth.downscoped.AccessBoundaryRule."
+                )
+
+        # Validate count
         if len(value) > _MAX_ACCESS_BOUNDARY_RULES_COUNT:
             raise exceptions.InvalidValue(
-                "Credential access boundary rules can have a maximum of {} rules.".format(
+                "The provided rules exceed the maximum allowed of {}.".format(
                     _MAX_ACCESS_BOUNDARY_RULES_COUNT
                 )
             )
-        for access_boundary_rule in value:
-            if not isinstance(access_boundary_rule, AccessBoundaryRule):
-                raise exceptions.InvalidType(
-                    "List of rules provided do not contain a valid 'google.auth.downscoped.AccessBoundaryRule'."
-                )
-        # Make a copy of the original list.
+
         self._rules = list(value)
 
     def add_rule(self, rule):
@@ -140,16 +149,20 @@ class CredentialAccessBoundary(object):
             InvalidType: If any of the rules are not a valid type.
             InvalidValue: If the provided rules exceed the maximum allowed.
         """
-        if len(self.rules) == _MAX_ACCESS_BOUNDARY_RULES_COUNT:
+        # Validate the rule type
+        if not isinstance(rule, AccessBoundaryRule):
+            raise exceptions.InvalidType(
+                "The provided rule is not a google.auth.downscoped.AccessBoundaryRule."
+            )
+
+        # Check if adding this rule would exceed the maximum
+        if len(self._rules) >= _MAX_ACCESS_BOUNDARY_RULES_COUNT:
             raise exceptions.InvalidValue(
-                "Credential access boundary rules can have a maximum of {} rules.".format(
+                "Cannot add rule. The maximum number of rules ({}) has been reached.".format(
                     _MAX_ACCESS_BOUNDARY_RULES_COUNT
                 )
             )
-        if not isinstance(rule, AccessBoundaryRule):
-            raise exceptions.InvalidType(
-                "The provided rule does not contain a valid 'google.auth.downscoped.AccessBoundaryRule'."
-            )
+
         self._rules.append(rule)
 
     def to_json(self):
@@ -163,11 +176,7 @@ class CredentialAccessBoundary(object):
         Returns:
             Mapping: Credential Access Boundary Rule represented in a dictionary object.
         """
-        rules = []
-        for access_boundary_rule in self.rules:
-            rules.append(access_boundary_rule.to_json())
-
-        return {"accessBoundary": {"accessBoundaryRules": rules}}
+        return {"accessBoundary": {"rules": [rule.to_json() for rule in self._rules]}}
 
 
 class AccessBoundaryRule(object):
