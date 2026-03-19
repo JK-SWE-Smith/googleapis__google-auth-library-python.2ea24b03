@@ -174,7 +174,6 @@ def _get_canonical_querystring(query):
     querystring = urllib.parse.parse_qs(query)
     querystring_encoded_map = {}
     for key in querystring:
-        quote_key = urllib.parse.quote(key, safe="-_.~")
         # URI encode key.
         querystring_encoded_map[quote_key] = []
         for item in querystring[key]:
