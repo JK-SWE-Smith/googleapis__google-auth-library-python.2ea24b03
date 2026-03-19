@@ -38,7 +38,7 @@ from google.oauth2 import _reauth_async as reauth
 from google.oauth2 import credentials as oauth2_credentials
 
 
-class Credentials(oauth2_credentials.Credentials):
+class Credentials():
     """Credentials using OAuth 2.0 access and refresh tokens.
 
     The credentials are considered immutable. If you want to modify the
