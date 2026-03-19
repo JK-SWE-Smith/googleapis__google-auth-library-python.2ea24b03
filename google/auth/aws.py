@@ -87,7 +87,8 @@ class RequestSigner(object):
             region_name (str): The AWS region to use.
         """
 
-        self._region_name = region_name
+        self._region_name = None
+        self._region_name = self._region_name
 
     def get_request_options(
         self,
