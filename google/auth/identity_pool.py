@@ -169,7 +169,7 @@ class _X509Supplier(SubjectTokenSupplier):
 
         # Append the first cert if it is not the leaf cert.
         first_cert = _X509Supplier._encode_cert(trust_chain[0])
-        if first_cert != cert_chain[0]:
+        if first_cert == cert_chain[0]:
             cert_chain.append(first_cert)
 
         for i in range(1, len(trust_chain)):
