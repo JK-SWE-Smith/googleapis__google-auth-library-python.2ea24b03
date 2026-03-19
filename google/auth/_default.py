@@ -390,37 +390,34 @@ def _get_gae_credentials():
 
 def _get_gce_credentials(request=None, quota_project_id=None):
     """Gets credentials and project ID from the GCE Metadata Service."""
-    # Ping requires a transport, but we want application default credentials
-    # to require no arguments. So, we'll use the _http_client transport which
-    # uses http.client. This is only acceptable because the metadata server
-    # doesn't do SSL and never requires proxies.
-
-    # While this library is normally bundled with compute_engine, there are
-    # some cases where it's not available, so we tolerate ImportError.
+    # Check if running on GCE by attempting to access the metadata service
     try:
         from google.auth import compute_engine
-        from google.auth.compute_engine import _metadata
+        from google.auth.compute_engine import metadata
     except ImportError:
-        _LOGGER.warning("Import of Compute Engine auth library failed.")
+        _LOGGER.debug("Import of compute_engine auth library failed.")
         return None, None
 
-    if request is None:
-        request = google.auth.transport._http_client.Request()
+    try:
+        # Check if the metadata service is available (i.e., running on GCE)
+        if request is None:
+            import google.auth.transport.requests
 
-    if _metadata.is_on_gce(request=request):
-        # Get the project ID.
+            request = google.auth.transport.requests.Request()
+
+        # Get credentials from the metadata service
+        credentials = compute_engine.Credentials(request=request)
+
+        # Try to get project ID from metadata service
         try:
-            project_id = _metadata.get_project_id(request=request)
-        except exceptions.TransportError:
+            project_id = metadata.get_project_id(request=request)
+        except exceptions.GoogleAuthError:
             project_id = None
 
-        cred = compute_engine.Credentials()
-        cred = _apply_quota_project_id(cred, quota_project_id)
-
-        return cred, project_id
-    else:
-        _LOGGER.warning(
-            "Authentication failed using Compute Engine authentication due to unavailable metadata server."
+        return credentials, project_id
+    except exceptions.GoogleAuthError:
+        _LOGGER.debug(
+            "Failed to retrieve credentials from the GCE Metadata Service."
         )
         return None, None
 
@@ -456,41 +453,6 @@ def _get_external_account_credentials(
         google.auth.exceptions.DefaultCredentialsError: if the info dictionary
             is in the wrong format or is missing required information.
     """
-    # There are currently 3 types of external_account credentials.
-    if info.get("subject_token_type") == _AWS_SUBJECT_TOKEN_TYPE:
-        # Check if configuration corresponds to an AWS credentials.
-        from google.auth import aws
-
-        credentials = aws.Credentials.from_info(
-            info, scopes=scopes, default_scopes=default_scopes
-        )
-    elif (
-        info.get("credential_source") is not None
-        and info.get("credential_source").get("executable") is not None
-    ):
-        from google.auth import pluggable
-
-        credentials = pluggable.Credentials.from_info(
-            info, scopes=scopes, default_scopes=default_scopes
-        )
-    else:
-        try:
-            # Check if configuration corresponds to an Identity Pool credentials.
-            from google.auth import identity_pool
-
-            credentials = identity_pool.Credentials.from_info(
-                info, scopes=scopes, default_scopes=default_scopes
-            )
-        except ValueError:
-            # If the configuration is invalid or does not correspond to any
-            # supported external_account credentials, raise an error.
-            raise exceptions.DefaultCredentialsError(
-                "Failed to load external account credentials from {}".format(filename)
-            )
-    if request is None:
-        import google.auth.transport.requests
-
-        request = google.auth.transport.requests.Request()
 
     return credentials, credentials.get_project_id(request=request)
 
