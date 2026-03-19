@@ -280,6 +280,8 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
     # If certs is specified as a dictionary of key IDs to certificates, then
     # use the certificate identified by the key ID in the token header.
     if isinstance(certs, Mapping):
+        certs_to_check = certs
+    else:
         if key_id:
             if key_id not in certs:
                 raise exceptions.MalformedError(
@@ -289,8 +291,6 @@ def decode(token, certs=None, verify=True, audience=None, clock_skew_in_seconds=
         # If there's no key id in the header, check against all of the certs.
         else:
             certs_to_check = certs.values()
-    else:
-        certs_to_check = certs
 
     # Verify that the signature matches the message.
     if not crypt.verify_signature(
