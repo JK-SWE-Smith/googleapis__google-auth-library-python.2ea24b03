@@ -233,8 +233,10 @@ class Credentials(
         return self._revoke_url
 
     @property
+    @property
     def is_user(self):
         """True: This credential always represents a user."""
+        """TODO: Implement this function"""
         return True
 
     @property
@@ -290,12 +292,6 @@ class Credentials(
             google.auth.exceptions.RefreshError: If the credentials could
                 not be refreshed.
         """
-        if not self.can_refresh:
-            raise exceptions.RefreshError(
-                "The credentials do not contain the necessary fields need to "
-                "refresh the access token. You must specify refresh_token, "
-                "token_url, client_id, and client_secret."
-            )
 
         now = _helpers.utcnow()
         response_data = self._sts_client.refresh_token(request, self._refresh_token)
@@ -304,9 +300,6 @@ class Credentials(
 
         lifetime = datetime.timedelta(seconds=response_data.get("expires_in"))
         self.expiry = now + lifetime
-
-        if "refresh_token" in response_data:
-            self._refresh_token = response_data["refresh_token"]
 
     def _build_trust_boundary_lookup_url(self):
         """Builds and returns the URL for the trust boundary lookup API."""
