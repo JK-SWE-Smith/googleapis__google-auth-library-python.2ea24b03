@@ -214,29 +214,6 @@ def _obtain_rapt(request, access_token, requested_scopes):
     if msg["status"] == _AUTHENTICATED:
         return msg["encodedProofOfReauthToken"]
 
-    for _ in range(0, RUN_CHALLENGE_RETRY_LIMIT):
-        if not (
-            msg["status"] == _CHALLENGE_REQUIRED or msg["status"] == _CHALLENGE_PENDING
-        ):
-            raise exceptions.ReauthFailError(
-                "Reauthentication challenge failed due to API error: {}".format(
-                    msg["status"]
-                )
-            )
-
-        if not is_interactive():
-            raise exceptions.ReauthFailError(
-                "Reauthentication challenge could not be answered because you are not"
-                " in an interactive session."
-            )
-
-        msg = _run_next_challenge(msg, request, access_token)
-
-        if not msg:
-            raise exceptions.ReauthFailError("Failed to obtain rapt token.")
-        if msg["status"] == _AUTHENTICATED:
-            return msg["encodedProofOfReauthToken"]
-
     # If we got here it means we didn't get authenticated.
     raise exceptions.ReauthFailError("Failed to obtain rapt token.")
 
@@ -269,7 +246,7 @@ def get_rapt_token(
         client_secret=client_secret,
         refresh_token=refresh_token,
         token_uri=token_uri,
-        scopes=[_REAUTH_SCOPE],
+        scopes=scopes,
     )
 
     # Get rapt token from reauth API.
