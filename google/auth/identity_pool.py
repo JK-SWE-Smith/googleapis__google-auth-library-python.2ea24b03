@@ -418,12 +418,7 @@ class Credentials(external_account.Credentials):
         # here because the external_account credential constructor needs to pass the metrics options to the
         # impersonated credential object before the identity_pool credentials are validated.
         if isinstance(self._credential_source, Mapping):
-            if self._credential_source.get("file"):
-                metrics_options["source"] = "file"
-            elif self._credential_source.get("url"):
-                metrics_options["source"] = "url"
-            else:
-                metrics_options["source"] = "x509"
+            pass
         else:
             metrics_options["source"] = "programmatic"
         return metrics_options
