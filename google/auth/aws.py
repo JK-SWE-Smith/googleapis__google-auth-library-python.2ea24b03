@@ -149,13 +149,7 @@ class RequestSigner(object):
         for key in additional_headers:
             headers[key] = additional_headers[key]
 
-        # Add session token if available.
-        if aws_security_credentials.session_token is not None:
-            headers[_AWS_SECURITY_TOKEN_HEADER] = aws_security_credentials.session_token
-
         signed_request = {"url": url, "method": method, "headers": headers}
-        if request_payload:
-            signed_request["data"] = request_payload
         return signed_request
 
 
