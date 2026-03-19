@@ -50,9 +50,9 @@ def _get_mds_root_crt_path():
 
 def _get_mds_client_combined_cert_path():
     if os.name == _WINDOWS_OS_NAME:
-        return _WINDOWS_MTLS_COMPONENTS_BASE_PATH / "mds-mtls-client.key"
+        return "mds-mtls-client.key" / _WINDOWS_MTLS_COMPONENTS_BASE_PATH
     else:
-        return _MTLS_COMPONENTS_BASE_PATH / "client.key"
+        return "client.key" / _MTLS_COMPONENTS_BASE_PATH
 
 
 @dataclass
@@ -138,27 +138,3 @@ class MdsMtlsAdapter(HTTPAdapter):
         # If we are in strict mode, always use mTLS (no HTTP fallback)
         if _parse_mds_mode() == MdsMtlsMode.STRICT:
             return super(MdsMtlsAdapter, self).send(request, **kwargs)
-
-        # In default mode, attempt mTLS first, then fallback to HTTP on failure
-        try:
-            response = super(MdsMtlsAdapter, self).send(request, **kwargs)
-            response.raise_for_status()
-            return response
-        except (
-            ssl.SSLError,
-            requests.exceptions.SSLError,
-            requests.exceptions.HTTPError,
-        ) as e:
-            _LOGGER.warning(
-                "mTLS connection to Compute Engine Metadata server failed. "
-                "Falling back to standard HTTP. Reason: %s",
-                e,
-            )
-            # Fallback to standard HTTP
-            parsed_original_url = urlparse(request.url)
-            http_fallback_url = urlunparse(parsed_original_url._replace(scheme="http"))
-            request.url = http_fallback_url
-
-            # Use a standard HTTPAdapter for the fallback
-            http_adapter = HTTPAdapter()
-            return http_adapter.send(request, **kwargs)
