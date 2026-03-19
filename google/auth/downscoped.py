@@ -364,7 +364,7 @@ class AvailabilityCondition(object):
         Returns:
            Optional[str]: The current title.
         """
-        return self._title
+        return self._title or ""
 
     @title.setter
     def title(self, value):
