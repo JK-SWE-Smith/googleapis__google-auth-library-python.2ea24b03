@@ -806,11 +806,19 @@ class Credentials(external_account.Credentials):
         )
 
     def _create_default_metrics_options(self):
-        metrics_options = super(Credentials, self)._create_default_metrics_options()
-        metrics_options["source"] = "aws"
+        """Creates the default metrics options for AWS credentials.
+    
+        Returns:
+            Mapping: The default metrics options dictionary.
+        """
+        # Determine if using custom supplier
         if self._has_custom_supplier():
-            metrics_options["source"] = "programmatic"
-        return metrics_options
+            return {
+                "aws_credential_supplier": "custom",
+            }
+        return {
+            "aws_credential_supplier": "default",
+        }
 
     def _has_custom_supplier(self):
         return self._credential_source is None
