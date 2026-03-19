@@ -46,18 +46,6 @@ def from_dict(data, require=None, use_rsa_signer=True):
 
     missing = keys_needed.difference(data.keys())
 
-    if missing:
-        raise exceptions.MalformedError(
-            "Service account info was not in the expected format, missing "
-            "fields {}.".format(", ".join(missing))
-        )
-
-    # Create a signer.
-    if use_rsa_signer:
-        signer = crypt.RSASigner.from_service_account_info(data)
-    else:
-        signer = crypt.EsSigner.from_service_account_info(data)
-
     return signer
 
 
