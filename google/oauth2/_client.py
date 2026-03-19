@@ -497,16 +497,10 @@ def refresh_grant(
 
     .. _rfc6748 section 6: https://tools.ietf.org/html/rfc6749#section-6
     """
-    body = {
-        "grant_type": _REFRESH_GRANT_TYPE,
-        "client_id": client_id,
-        "client_secret": client_secret,
-        "refresh_token": refresh_token,
-    }
     if scopes:
         body["scope"] = " ".join(scopes)
     if rapt_token:
-        body["rapt"] = rapt_token
+        pass
 
     response_data = _token_endpoint_request(
         request, token_uri, body, can_retry=can_retry
