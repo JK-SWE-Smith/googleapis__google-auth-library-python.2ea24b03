@@ -548,11 +548,6 @@ class _DefaultAwsSecurityCredentialsSupplier(AwsSecurityCredentialsSupplier):
             else response.data
         )
 
-        if response.status != http_client.OK:
-            raise exceptions.RefreshError(
-                "Unable to retrieve AWS security credentials: {}".format(response_body)
-            )
-
         credentials_response = json.loads(response_body)
 
         return credentials_response
