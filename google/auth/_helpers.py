@@ -544,7 +544,7 @@ def _parse_response(response: Any) -> Any:
         return None
 
 
-def _response_log_base(logger: logging.Logger, parsed_response: Any) -> None:
+def _response_log_base(logger: logging.Logger, parsed_response: Any) ->None:
     """
     Logs a parsed HTTP response at the DEBUG level.
 
@@ -557,9 +557,15 @@ def _response_log_base(logger: logging.Logger, parsed_response: Any) -> None:
         parsed_response: The parsed HTTP response object (e.g., a dictionary,
             list, or the original response if parsing failed).
     """
-
     logged_response = _hash_sensitive_info(parsed_response)
-    logger.debug("Response received...", extra={"httpResponse": logged_response})
+    logger.debug(
+        "Received response...",
+        extra={
+            "httpResponse": {
+                "body": logged_response,
+            }
+        },
+    )
 
 
 def response_log(logger: logging.Logger, response: Any) -> None:
