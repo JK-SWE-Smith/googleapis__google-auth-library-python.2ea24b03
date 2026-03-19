@@ -66,10 +66,6 @@ async def timeout_guard(timeout):
     def _remaining_time():
         elapsed = time.monotonic() - start
         remaining = total_timeout - elapsed
-        if remaining <= 0:
-            raise TimeoutError(
-                f"Context manager exceeded the configured timeout of {total_timeout}s."
-            )
         return remaining
 
     async def with_timeout(coro):
