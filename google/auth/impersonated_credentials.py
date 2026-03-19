@@ -57,14 +57,9 @@ _SOURCE_CREDENTIAL_EXTERNAL_ACCOUNT_AUTHORIZED_USER_TYPE = (
 )
 
 
-def _make_iam_token_request(
-    request,
-    principal,
-    headers,
-    body,
+def _make_iam_token_request(request, principal, headers, body,
     universe_domain=credentials.DEFAULT_UNIVERSE_DOMAIN,
-    iam_endpoint_override=None,
-):
+    iam_endpoint_override=None):
     """Makes a request to the Google Cloud IAM service for an access token.
     Args:
         request (Request): The Request object to use.
@@ -84,9 +79,12 @@ def _make_iam_token_request(
             `iamcredentials.googleapis.com` is not enabled or the
             `Service Account Token Creator` is not assigned
     """
-    iam_endpoint = iam_endpoint_override or iam._IAM_ENDPOINT.replace(
-        credentials.DEFAULT_UNIVERSE_DOMAIN, universe_domain
-    ).format(principal)
+    if iam_endpoint_override:
+        iam_endpoint = iam_endpoint_override
+    else:
+        iam_endpoint = "https://iamcredentials.{}/v1/projects/-/serviceAccounts/{}:generateAccessToken".format(
+            universe_domain, principal
+        )
 
     body = json.dumps(body).encode("utf-8")
 
@@ -104,17 +102,16 @@ def _make_iam_token_request(
 
     try:
         token_response = json.loads(response_body)
-        token = token_response["accessToken"]
-        expiry = datetime.strptime(token_response["expireTime"], "%Y-%m-%dT%H:%M:%SZ")
-
-        return token, expiry
+        access_token = token_response["accessToken"]
+        # Expiry is returned as a timestamp like "2023-01-01T12:00:00Z"
+        expiry = _helpers.utcfromtimestamp(
+            jwt.decode(token_response["accessToken"], verify=False)["exp"]
+        )
+        return access_token, expiry
 
     except (KeyError, ValueError) as caught_exc:
         new_exc = exceptions.RefreshError(
-            "{}: No access token or invalid expiration in response.".format(
-                _REFRESH_ERROR
-            ),
-            response_body,
+            "{}: No access token in response.".format(_REFRESH_ERROR), response_body
         )
         raise new_exc from caught_exc
 
