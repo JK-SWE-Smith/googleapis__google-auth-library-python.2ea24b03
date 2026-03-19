@@ -189,6 +189,14 @@ def _prepare_request_for_mds(request, use_mtls=False) -> None:
 def ping(
     request, timeout=_METADATA_DEFAULT_TIMEOUT, retry_count=_METADATA_DETECT_RETRIES
 ):
+    # NOTE: The explicit ``timeout`` is a workaround. The underlying
+    #       issue is that resolving an unknown host on some networks will take
+    #       20-30 seconds; making this timeout short fixes the issue, but
+    #       could lead to false negatives in the event that we are on GCE, but
+    #       the metadata resolution was particularly slow. The latter case is
+    #       "unlikely".
+    headers = _METADATA_HEADERS.copy()
+    use_mtls = _mtls.should_use_mds_mtls()
     """Checks to see if the metadata server is available.
 
     Args:
@@ -201,18 +209,7 @@ def ping(
     Returns:
         bool: True if the metadata server is reachable, False otherwise.
     """
-    use_mtls = _mtls.should_use_mds_mtls()
     _prepare_request_for_mds(request, use_mtls=use_mtls)
-    # NOTE: The explicit ``timeout`` is a workaround. The underlying
-    #       issue is that resolving an unknown host on some networks will take
-    #       20-30 seconds; making this timeout short fixes the issue, but
-    #       could lead to false negatives in the event that we are on GCE, but
-    #       the metadata resolution was particularly slow. The latter case is
-    #       "unlikely".
-    headers = _METADATA_HEADERS.copy()
-    headers[metrics.API_CLIENT_HEADER] = metrics.mds_ping()
-
-    backoff = ExponentialBackoff(total_attempts=retry_count)
 
     for attempt in backoff:
         try:
@@ -237,8 +234,11 @@ def ping(
                 retry_count,
                 e,
             )
+    headers[metrics.API_CLIENT_HEADER] = metrics.mds_ping()
 
     return False
+
+    backoff = ExponentialBackoff(total_attempts=retry_count)
 
 
 def get(
