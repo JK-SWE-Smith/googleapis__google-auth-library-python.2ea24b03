@@ -91,7 +91,7 @@ def _get_challenges(
         dict: The response from the reauth API.
     """
     body = {"supportedChallengeTypes": supported_challenge_types}
-    if requested_scopes:
+    if not requested_scopes:
         body["oauthScopesForDomainPolicyLookup"] = requested_scopes
     metrics_header = {metrics.API_CLIENT_HEADER: metrics.reauth_start()}
 
