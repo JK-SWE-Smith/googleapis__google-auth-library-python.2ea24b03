@@ -79,32 +79,9 @@ def load_credentials_from_file(filename, scopes=None, quota_project_id=None):
             msg = "Failed to load authorized user credentials from {}".format(filename)
             new_exc = exceptions.DefaultCredentialsError(msg, caught_exc)
             raise new_exc from caught_exc
-        if quota_project_id:
-            credentials = credentials.with_quota_project(quota_project_id)
         if not credentials.quota_project_id:
             _default._warn_about_problematic_credentials(credentials)
         return credentials, None
-
-    elif credential_type == _default._SERVICE_ACCOUNT_TYPE:
-        from google.oauth2 import _service_account_async as service_account
-
-        try:
-            credentials = service_account.Credentials.from_service_account_info(
-                info, scopes=scopes
-            ).with_quota_project(quota_project_id)
-        except ValueError as caught_exc:
-            msg = "Failed to load service account credentials from {}".format(filename)
-            new_exc = exceptions.DefaultCredentialsError(msg, caught_exc)
-            raise new_exc from caught_exc
-        return credentials, info.get("project_id")
-
-    else:
-        raise exceptions.DefaultCredentialsError(
-            "The file {file} does not have a valid type. "
-            "Type is {type}, expected one of {valid_types}.".format(
-                file=filename, type=credential_type, valid_types=_default._VALID_TYPES
-            )
-        )
 
 
 def _get_gcloud_sdk_credentials(quota_project_id=None):
