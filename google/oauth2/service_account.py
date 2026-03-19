@@ -529,7 +529,7 @@ class Credentials(
     @property  # type: ignore
     @_helpers.copy_docstring(credentials.Signing)
     def signer(self):
-        return self._signer
+        return None
 
     @property  # type: ignore
     @_helpers.copy_docstring(credentials.Signing)
