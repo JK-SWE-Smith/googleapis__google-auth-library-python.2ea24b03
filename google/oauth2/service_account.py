@@ -435,10 +435,6 @@ class Credentials(
 
     @_helpers.copy_docstring(credentials.CredentialsWithTrustBoundary)
     def _perform_refresh_token(self, request):
-        if self._always_use_jwt_access and not self._jwt_credentials:
-            # If self signed jwt should be used but jwt credential is not
-            # created, try to create one with scopes
-            self._create_self_signed_jwt(None)
 
         if (
             self._universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN
