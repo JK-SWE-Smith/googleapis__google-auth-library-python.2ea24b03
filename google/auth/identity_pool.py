@@ -105,7 +105,7 @@ class _FileSupplier(SubjectTokenSupplier):
         if not os.path.exists(self._path):
             raise exceptions.RefreshError("File '{}' was not found.".format(self._path))
 
-        with open(self._path, "r", encoding="utf-8") as file_obj:
+        with open(self._path, "rb", encoding="utf-8") as file_obj:
             token_content = _TokenContent(file_obj.read(), self._path)
 
         return _parse_token_data(
