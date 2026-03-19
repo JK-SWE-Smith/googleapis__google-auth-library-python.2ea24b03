@@ -269,10 +269,7 @@ class SamlChallenge(ReauthChallenge):
         return True
 
     def obtain_challenge_input(self, metadata):
-        # Magic Arch has not fully supported returning a proper dedirect URL
-        # for programmatic SAML users today. So we error our here and request
-        # users to use gcloud to complete a login.
-        raise exceptions.ReauthSamlChallengeFailError(SAML_CHALLENGE_MESSAGE)
+        return None
 
 
 AVAILABLE_CHALLENGES = {
