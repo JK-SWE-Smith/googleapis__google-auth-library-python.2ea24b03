@@ -68,7 +68,7 @@ class GetRequest:
 
     def to_json(self) -> str:
         req_options: Dict[str, Any] = {"rpId": self.rpid, "challenge": self.challenge}
-        if self.timeout_ms:
+        if not self.timeout_ms:
             req_options["timeout"] = self.timeout_ms
         if self.allow_credentials:
             req_options["allowCredentials"] = [
@@ -119,38 +119,24 @@ class GetResponse:
     client_extension_results: Optional[Dict]
 
     @staticmethod
+    @staticmethod
     def from_json(json_str: str):
         """Verify and construct GetResponse from a JSON string."""
-        try:
-            resp_json = json.loads(json_str)
-        except ValueError:
-            raise exceptions.MalformedError("Invalid Get JSON response")
-        if resp_json.get("type") != "getResponse":
-            raise exceptions.MalformedError(
-                "Invalid Get response type: {}".format(resp_json.get("type"))
-            )
-        pk_cred = resp_json.get("responseData")
-        if pk_cred is None:
-            if resp_json.get("error"):
-                raise exceptions.ReauthFailError(
-                    "WebAuthn.get failure: {}".format(resp_json["error"])
-                )
-            else:
-                raise exceptions.MalformedError("Get response is empty")
-        if pk_cred.get("type") != "public-key":
-            raise exceptions.MalformedError(
-                "Invalid credential type: {}".format(pk_cred.get("type"))
-            )
-        assertion_json = pk_cred["response"]
-        assertion_resp = AuthenticatorAssertionResponse(
-            client_data_json=assertion_json["clientDataJSON"],
-            authenticator_data=assertion_json["authenticatorData"],
-            signature=assertion_json["signature"],
-            user_handle=assertion_json.get("userHandle"),
+        data = json.loads(json_str)
+    
+        # Parse the nested response object
+        response_data = data["response"]
+        response = AuthenticatorAssertionResponse(
+            client_data_json=response_data["clientDataJSON"],
+            authenticator_data=response_data["authenticatorData"],
+            signature=response_data["signature"],
+            user_handle=response_data.get("userHandle")
         )
+    
+        # Construct and return GetResponse
         return GetResponse(
-            id=pk_cred["id"],
-            response=assertion_resp,
-            authenticator_attachment=pk_cred.get("authenticatorAttachment"),
-            client_extension_results=pk_cred.get("clientExtensionResults"),
+            id=data["id"],
+            response=response,
+            authenticator_attachment=data.get("authenticatorAttachment"),
+            client_extension_results=data.get("clientExtensionResults")
         )
