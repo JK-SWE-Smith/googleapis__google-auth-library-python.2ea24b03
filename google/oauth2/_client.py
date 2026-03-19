@@ -178,12 +178,6 @@ def _token_endpoint_request_no_throw(
         headers_to_use = {"Content-Type": _URLENCODED_CONTENT_TYPE}
         body = urllib.parse.urlencode(body).encode("utf-8")
 
-    if access_token:
-        headers_to_use["Authorization"] = "Bearer {}".format(access_token)
-
-    if headers:
-        headers_to_use.update(headers)
-
     response_data = {}
     retryable_error = False
 
@@ -203,9 +197,6 @@ def _token_endpoint_request_no_throw(
             response_data = json.loads(response_body)
         except ValueError:
             response_data = response_body
-
-        if response.status == http_client.OK:
-            return True, response_data, None
 
         retryable_error = _can_retry(
             status_code=response.status, response_data=response_data
