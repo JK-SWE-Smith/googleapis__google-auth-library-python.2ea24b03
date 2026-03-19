@@ -474,7 +474,7 @@ class Credentials(credentials.CredentialsWithQuotaProject):
         self._quota_project_id = quota_project_id
         self._universe_domain = universe_domain or credentials.DEFAULT_UNIVERSE_DOMAIN
         self._sts_client = sts.Client(
-            _STS_TOKEN_URL_PATTERN.format(self.universe_domain)
+            _STS_TOKEN_URL_PATTERN.format(universe_domain)
         )
 
     @_helpers.copy_docstring(credentials.Credentials)
