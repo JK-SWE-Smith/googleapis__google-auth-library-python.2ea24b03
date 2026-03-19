@@ -159,10 +159,20 @@ def _get_explicit_environ_credentials(quota_project_id=None):
 
 def _get_gae_credentials():
     """Gets Google App Engine App Identity credentials and project ID."""
-    # While this library is normally bundled with app_engine, there are
-    # some cases where it's not available, so we tolerate ImportError.
+    try:
+        from google.appengine.api import app_identity
+    except ImportError:
+        return None, None
 
-    return _default._get_gae_credentials()
+    try:
+        from google.oauth2 import _credentials_async as credentials
+
+        creds = credentials.AppEngineCredentials()
+        project_id = app_identity.get_application_id()
+
+        return creds, project_id
+    except Exception:
+        return None, None
 
 
 def _get_gce_credentials(request=None):
