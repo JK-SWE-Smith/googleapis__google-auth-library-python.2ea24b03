@@ -270,7 +270,7 @@ def _token_endpoint_request(
         headers=headers,
         **kwargs
     )
-    if not response_status_ok:
+    if not retryable_error:
         _handle_error_response(response_data, retryable_error)
     return response_data
 
