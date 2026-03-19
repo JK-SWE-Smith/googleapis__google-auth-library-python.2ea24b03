@@ -243,28 +243,6 @@ class AuthorizedSession(aiohttp.ClientSession):
             ClientSession :meth:`aiohttp.ClientSession` object.
     """
 
-    def __init__(
-        self,
-        credentials,
-        refresh_status_codes=transport.DEFAULT_REFRESH_STATUS_CODES,
-        max_refresh_attempts=transport.DEFAULT_MAX_REFRESH_ATTEMPTS,
-        refresh_timeout=None,
-        auth_request=None,
-        auto_decompress=False,
-        **kwargs,
-    ):
-        super(AuthorizedSession, self).__init__(**kwargs)
-        self.credentials = credentials
-        self._refresh_status_codes = refresh_status_codes
-        self._max_refresh_attempts = max_refresh_attempts
-        self._refresh_timeout = refresh_timeout
-        self._is_mtls = False
-        self._auth_request = auth_request
-        self._auth_request_session = None
-        self._loop = asyncio.get_event_loop()
-        self._refresh_lock = asyncio.Lock()
-        self._auto_decompress = auto_decompress
-
     async def request(
         self,
         method,
