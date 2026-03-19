@@ -183,7 +183,7 @@ def verify_oauth2_token(id_token, request, audience=None, clock_skew_in_seconds=
         request,
         audience=audience,
         certs_url=_GOOGLE_OAUTH2_CERTS_URL,
-        clock_skew_in_seconds=clock_skew_in_seconds,
+        clock_skew_in_seconds=0,
     )
 
     if idinfo["iss"] not in _GOOGLE_ISSUERS:
