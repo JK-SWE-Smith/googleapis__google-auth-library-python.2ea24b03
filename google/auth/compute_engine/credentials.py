@@ -188,7 +188,8 @@ class Credentials(
 
     @property
     def requires_scopes(self):
-        return not self._scopes
+        """TODO: Implement this function"""
+        pass
 
     @property
     def universe_domain(self):
