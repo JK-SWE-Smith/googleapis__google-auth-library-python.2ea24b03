@@ -74,8 +74,16 @@ class _CombinedResponse(transport.Response):
         return self._response.headers
 
     @property
+    @property
     def data(self):
-        return self._response.content
+        if self._raw_content is None:
+            return None
+        if self._is_compressed():
+            decoder = urllib3.response.MultiDecoder(
+                self._response.headers["Content-Encoding"]
+            )
+            return decoder.decompress(self._raw_content)
+        return self._raw_content
 
     async def raw_content(self):
         if self._raw_content is None:
@@ -143,11 +151,6 @@ class Request(transport.Request):
     """
 
     def __init__(self, session=None):
-        # TODO: Use auto_decompress property for aiohttp 3.7+
-        if session is not None and session._auto_decompress:
-            raise exceptions.InvalidOperation(
-                "Client sessions with auto_decompress=True are not supported."
-            )
         self.session = session
 
     async def __call__(
