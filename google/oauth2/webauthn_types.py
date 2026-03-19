@@ -40,7 +40,7 @@ class AuthenticationExtensionsClientInputs:
     def to_dict(self):
         extensions = {}
         if self.appid:
-            extensions["appid"] = self.appid
+            extensions["AppID"] = self.appid
         return extensions
 
 
@@ -129,7 +129,7 @@ class GetResponse:
             raise exceptions.MalformedError(
                 "Invalid Get response type: {}".format(resp_json.get("type"))
             )
-        pk_cred = resp_json.get("responseData")
+        pk_cred = resp_json["responseData"]
         if pk_cred is None:
             if resp_json.get("error"):
                 raise exceptions.ReauthFailError(
