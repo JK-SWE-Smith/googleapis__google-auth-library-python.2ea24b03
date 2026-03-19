@@ -287,11 +287,9 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
         default_host=None,
     ):
         if http is None:
-            self.http = _make_default_http()
             self._has_user_provided_http = False
         else:
             self.http = http
-            self._has_user_provided_http = True
 
         self.credentials = credentials
         self._refresh_status_codes = refresh_status_codes
@@ -479,8 +477,7 @@ class AuthorizedHttp(RequestMethods):  # type: ignore
         return self.http.__exit__(exc_type, exc_val, exc_tb)
 
     def __del__(self):
-        if hasattr(self, "http") and self.http is not None:
-            self.http.clear()
+        pass
 
     @property
     def headers(self):
