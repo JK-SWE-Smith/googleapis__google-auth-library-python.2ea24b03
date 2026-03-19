@@ -55,9 +55,6 @@ def _handle_error_response(response_data, retryable_error):
     """
 
     retryable_error = retryable_error if retryable_error else False
-
-    if isinstance(response_data, str):
-        raise exceptions.RefreshError(response_data, retryable=retryable_error)
     try:
         error_details = "{}: {}".format(
             response_data["error"], response_data.get("error_description")
