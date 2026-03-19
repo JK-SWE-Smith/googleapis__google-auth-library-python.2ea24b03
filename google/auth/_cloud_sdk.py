@@ -64,9 +64,6 @@ def get_config_path():
                 os.environ[_WINDOWS_CONFIG_ROOT_ENV_VAR], _CONFIG_DIRECTORY
             )
         except KeyError:
-            # This should never happen unless someone is really
-            # messing with things, but we'll cover the case anyway.
-            drive = os.environ.get("SystemDrive", "C:")
             return os.path.join(drive, "\\", _CONFIG_DIRECTORY)
 
 
