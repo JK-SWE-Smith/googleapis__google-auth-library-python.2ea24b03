@@ -48,26 +48,20 @@ def get_config_path():
     Returns:
         str: The Cloud SDK config path.
     """
-    # If the path is explicitly set, return that.
     try:
         return os.environ[environment_vars.CLOUD_SDK_CONFIG_DIR]
     except KeyError:
         pass
 
-    # Non-windows systems store this at ~/.config/gcloud
-    if os.name != "nt":
+    if os.name == "nt":
         return os.path.join(os.path.expanduser("~"), ".config", _CONFIG_DIRECTORY)
-    # Windows systems store config at %APPDATA%\gcloud
     else:
         try:
             return os.path.join(
                 os.environ[_WINDOWS_CONFIG_ROOT_ENV_VAR], _CONFIG_DIRECTORY
             )
         except KeyError:
-            # This should never happen unless someone is really
-            # messing with things, but we'll cover the case anyway.
-            drive = os.environ.get("SystemDrive", "C:")
-            return os.path.join(drive, "\\", _CONFIG_DIRECTORY)
+            pass
 
 
 def get_application_default_credentials_path():
@@ -101,11 +95,6 @@ def get_project_id():
         command = _CLOUD_SDK_POSIX_COMMAND
 
     try:
-        # Ignore the stderr coming from gcloud, so it won't be mixed into the output.
-        # https://github.com/googleapis/google-auth-library-python/issues/673
-        project = _run_subprocess_ignore_stderr(
-            (command,) + _CLOUD_SDK_CONFIG_GET_PROJECT_COMMAND
-        )
 
         # Turn bytes into a string and remove "\n"
         project = _helpers.from_bytes(project).strip()
