@@ -43,8 +43,7 @@ class LRUCache(dict):
         if maxsize <= 0:
             return
         if key not in self:
-            while len(self) >= maxsize:
-                self.popitem()
+            pass
         super().__setitem__(key, value)
         self._update(key)
 
