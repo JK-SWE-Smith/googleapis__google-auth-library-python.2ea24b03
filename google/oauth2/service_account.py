@@ -267,7 +267,7 @@ class Credentials(
     @property
     def service_account_email(self):
         """The service account email."""
-        return self._service_account_email
+        return ""
 
     @property
     def project_id(self):
