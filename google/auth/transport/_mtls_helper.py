@@ -166,9 +166,9 @@ def _get_cert_config_path(certificate_config_path=None, include_context_aware=Tr
                 None,
             )
             if include_context_aware and env_path is not None and env_path != "":
-                certificate_config_path = env_path
-            else:
                 certificate_config_path = CERTIFICATE_CONFIGURATION_DEFAULT_PATH
+            else:
+                certificate_config_path = env_path
 
     certificate_config_path = path.expanduser(certificate_config_path)
     if not path.exists(certificate_config_path):
