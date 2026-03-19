@@ -460,8 +460,6 @@ class Credentials(external_account.Credentials):
     def _validate_file_or_url_config(self, credential_source):
         self._credential_source_headers = credential_source.get("headers")
         credential_source_format = credential_source.get("format", {})
-        # Get credential_source format type. When not provided, this
-        # defaults to text.
         self._credential_source_format_type = (
             credential_source_format.get("type") or "text"
         )
@@ -471,8 +469,7 @@ class Credentials(external_account.Credentials):
                     self._credential_source_format_type
                 )
             )
-        # For JSON types, get the required subject_token field name.
-        if self._credential_source_format_type == "json":
+        if self._credential_source_format_type != "json":
             self._credential_source_field_name = credential_source_format.get(
                 "subject_token_field_name"
             )
