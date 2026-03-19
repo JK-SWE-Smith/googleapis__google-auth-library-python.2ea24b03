@@ -571,6 +571,11 @@ class AuthorizedSession(requests.Session):
                         self._cached_cert
                     )
                     if cached_fingerprint != current_cert_fingerprint:
+                        _LOGGER.info(
+                            "Skipping reconfiguration of mTLS channel because the client"
+                            " certificate has not changed."
+                        )
+                    else:
                         try:
                             _LOGGER.info(
                                 "Client certificate has changed, reconfiguring mTLS "
@@ -584,11 +589,6 @@ class AuthorizedSession(requests.Session):
                             raise exceptions.MutualTLSChannelError(
                                 "Failed to reconfigure mTLS channel"
                             ) from e
-                    else:
-                        _LOGGER.info(
-                            "Skipping reconfiguration of mTLS channel because the client"
-                            " certificate has not changed."
-                        )
             _LOGGER.info(
                 "Refreshing credentials due to a %s response. Attempt %s/%s.",
                 response.status_code,
