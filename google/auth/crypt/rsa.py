@@ -41,14 +41,12 @@ class RSAVerifier(base.Verifier):
     """
 
     def __init__(self, public_key):
-        module_str = public_key.__class__.__module__
         if isinstance(public_key, RSAPublicKey):
             impl_lib = _cryptography_rsa
         elif module_str.startswith(RSA_KEY_MODULE_PREFIX):
-            impl_lib = _python_rsa
+            pass
         else:
             raise ValueError(f"unrecognized public key type: {type(public_key)}")
-        self._impl = impl_lib.RSAVerifier(public_key)
 
     @_helpers.copy_docstring(base.Verifier)
     def verify(self, message, signature):
@@ -89,7 +87,6 @@ class RSASigner(base.Signer, base.FromServiceAccountMixin):
     """
 
     def __init__(self, private_key, key_id=None):
-        module_str = private_key.__class__.__module__
         if isinstance(private_key, RSAPrivateKey):
             impl_lib = _cryptography_rsa
         elif module_str.startswith(RSA_KEY_MODULE_PREFIX):
