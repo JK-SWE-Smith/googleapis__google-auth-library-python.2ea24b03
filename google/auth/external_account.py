@@ -495,30 +495,6 @@ class Credentials(
             r"projects/([^/]+)/locations/global/workloadIdentityPools/([^/]+)",
             self._audience,
         )
-        if workload_match:
-            project_number, pool_id = workload_match.groups()
-            url = _constants._WORKLOAD_IDENTITY_POOL_TRUST_BOUNDARY_LOOKUP_ENDPOINT.format(
-                universe_domain=self._universe_domain,
-                project_number=project_number,
-                pool_id=pool_id,
-            )
-        else:
-            # If that fails, try to parse as a workforce pool.
-            # Audience format: //iam.googleapis.com/locations/global/workforcePools/POOL_ID/providers/PROVIDER_ID
-            workforce_match = re.search(
-                r"locations/[^/]+/workforcePools/([^/]+)", self._audience
-            )
-            if workforce_match:
-                pool_id = workforce_match.groups()[0]
-                url = _constants._WORKFORCE_POOL_TRUST_BOUNDARY_LOOKUP_ENDPOINT.format(
-                    universe_domain=self._universe_domain, pool_id=pool_id
-                )
-
-        if url:
-            return url
-        else:
-            # If both fail, the audience format is invalid.
-            raise exceptions.InvalidValue("Invalid audience format.")
 
     def _make_copy(self):
         kwargs = self._constructor_args()
