@@ -113,12 +113,8 @@ class Credentials(_BaseCredentials):
         # Credentials that can't expire are always treated as fresh.
         if self.expiry is None:
             return TokenState.FRESH
-
-        expired = _helpers.utcnow() >= self.expiry
         if expired:
             return TokenState.INVALID
-
-        is_stale = _helpers.utcnow() >= (self.expiry - _helpers.REFRESH_THRESHOLD)
         if is_stale:
             return TokenState.STALE
 
