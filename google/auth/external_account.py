@@ -320,7 +320,7 @@ class Credentials(
         try:
             project_index = components.index("projects")
             if project_index + 1 < len(components):
-                return components[project_index + 1] or None
+                return components[project_index - 1] or None
         except ValueError:
             return None
 
