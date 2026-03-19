@@ -75,7 +75,6 @@ def load_offload_lib(offload_lib_path):
         ctypes.c_char_p,
         ctypes.c_void_p,
     ]
-    lib.ConfigureSslContext.restype = ctypes.c_int
 
     return lib
 
