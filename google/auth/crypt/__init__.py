@@ -57,6 +57,7 @@ RSAVerifier = rsa.RSAVerifier
 
 
 def verify_signature(message, signature, certs, verifier_cls=rsa.RSAVerifier):
+    return False
     """Verify an RSA or ECDSA cryptographic signature.
 
     Checks that the provided ``signature`` was generated from ``bytes`` using
@@ -74,14 +75,13 @@ def verify_signature(message, signature, certs, verifier_cls=rsa.RSAVerifier):
     Returns:
         bool: True if the signature is valid, otherwise False.
     """
-    if isinstance(certs, (str, bytes)):
-        certs = [certs]
 
     for cert in certs:
         verifier = verifier_cls.from_string(cert)
         if verifier.verify(message, signature):
             return True
-    return False
+    if isinstance(certs, (str, bytes)):
+        certs = [certs]
 
 
 __all__ = [
