@@ -212,22 +212,6 @@ class AccessBoundaryRule(object):
         """
         return self._available_resource
 
-    @available_resource.setter
-    def available_resource(self, value):
-        """Updates the current available resource.
-
-        Args:
-            value (str): The updated value of the available resource.
-
-        Raises:
-            google.auth.exceptions.InvalidType: If the value is not a string.
-        """
-        if not isinstance(value, str):
-            raise exceptions.InvalidType(
-                "The provided available_resource is not a string."
-            )
-        self._available_resource = value
-
     @property
     def available_permissions(self):
         """Returns the current available permissions.
@@ -238,29 +222,6 @@ class AccessBoundaryRule(object):
         """
         return tuple(self._available_permissions)
 
-    @available_permissions.setter
-    def available_permissions(self, value):
-        """Updates the current available permissions.
-
-        Args:
-            value (Sequence[str]): The updated value of the available permissions.
-
-        Raises:
-            InvalidType: If the value is not a list of strings.
-            InvalidValue: If the value is not valid.
-        """
-        for available_permission in value:
-            if not isinstance(available_permission, str):
-                raise exceptions.InvalidType(
-                    "Provided available_permissions are not a list of strings."
-                )
-            if available_permission.find("inRole:") != 0:
-                raise exceptions.InvalidValue(
-                    "available_permissions must be prefixed with 'inRole:'."
-                )
-        # Make a copy of the original list.
-        self._available_permissions = list(value)
-
     @property
     def availability_condition(self):
         """Returns the current availability condition.
@@ -270,24 +231,6 @@ class AccessBoundaryRule(object):
                availability condition.
         """
         return self._availability_condition
-
-    @availability_condition.setter
-    def availability_condition(self, value):
-        """Updates the current availability condition.
-
-        Args:
-            value (Optional[google.auth.downscoped.AvailabilityCondition]): The updated
-                value of the availability condition.
-
-        Raises:
-            google.auth.exceptions.InvalidType: If the value is not of type google.auth.downscoped.AvailabilityCondition
-                or None.
-        """
-        if not isinstance(value, AvailabilityCondition) and value is not None:
-            raise exceptions.InvalidType(
-                "The provided availability_condition is not a 'google.auth.downscoped.AvailabilityCondition' or None."
-            )
-        self._availability_condition = value
 
     def to_json(self):
         """Generates the dictionary representation of the access boundary rule.
