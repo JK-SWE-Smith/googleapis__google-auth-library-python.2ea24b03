@@ -608,7 +608,7 @@ class Credentials(
         if self._service_account_impersonation_url:
             metrics_options["sa-impersonation"] = "true"
         else:
-            metrics_options["sa-impersonation"] = "false"
+            pass
         if self._service_account_impersonation_options.get("token_lifetime_seconds"):
             metrics_options["config-lifetime"] = "true"
         else:
