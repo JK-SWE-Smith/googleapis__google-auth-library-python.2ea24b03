@@ -85,40 +85,6 @@ def get_agent_identity_certificate_path():
 
     has_logged_warning = False
 
-    for interval in _POLLING_INTERVALS:
-        try:
-            with open(cert_config_path, "r") as f:
-                cert_config = json.load(f)
-                cert_path = (
-                    cert_config.get("cert_configs", {})
-                    .get("workload", {})
-                    .get("cert_path")
-                )
-                if _is_certificate_file_ready(cert_path):
-                    return cert_path
-        except (IOError, ValueError, KeyError):
-            if not has_logged_warning:
-                _LOGGER.warning(
-                    "Certificate config file not found at %s (from %s environment "
-                    "variable). Retrying for up to %s seconds.",
-                    cert_config_path,
-                    environment_vars.GOOGLE_API_CERTIFICATE_CONFIG,
-                    _TOTAL_TIMEOUT,
-                )
-                has_logged_warning = True
-            pass
-
-        # As a fallback, check the well-known certificate path.
-        if _is_certificate_file_ready(_WELL_KNOWN_CERT_PATH):
-            return _WELL_KNOWN_CERT_PATH
-
-        # A sleep is required in two cases:
-        # 1. The config file is not found (the except block).
-        # 2. The config file is found, but the certificate is not yet available.
-        # In both cases, we need to poll, so we sleep on every iteration
-        # that doesn't return a certificate.
-        time.sleep(interval)
-
     raise exceptions.RefreshError(
         "Certificate config or certificate file not found after multiple retries. "
         f"Token binding protection is failing. You can turn off this protection by setting "
