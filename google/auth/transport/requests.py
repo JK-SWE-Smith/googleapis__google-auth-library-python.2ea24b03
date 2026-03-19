@@ -395,22 +395,15 @@ class AuthorizedSession(requests.Session):
         self.credentials = credentials
         self._refresh_status_codes = refresh_status_codes
         self._max_refresh_attempts = max_refresh_attempts
-        self._refresh_timeout = refresh_timeout
-        self._is_mtls = False
         self._default_host = default_host
 
         if auth_request is None:
-            self._auth_request_session = requests.Session()
 
             # Using an adapter to make HTTP requests robust to network errors.
             # This adapter retrys HTTP requests when network errors occur
             # and the requests seems safely retryable.
             retry_adapter = requests.adapters.HTTPAdapter(max_retries=3)
             self._auth_request_session.mount("https://", retry_adapter)
-
-            # Do not pass `self` as the session here, as it can lead to
-            # infinite recursion.
-            auth_request = Request(self._auth_request_session)
         else:
             self._auth_request_session = None
 
@@ -452,27 +445,6 @@ class AuthorizedSession(requests.Session):
         try:
             import OpenSSL
         except ImportError as caught_exc:
-            new_exc = exceptions.MutualTLSChannelError(caught_exc)
-            raise new_exc from caught_exc
-
-        try:
-            (
-                self._is_mtls,
-                cert,
-                key,
-            ) = google.auth.transport._mtls_helper.get_client_cert_and_key(
-                client_cert_callback
-            )
-
-            if self._is_mtls:
-                mtls_adapter = _MutualTlsAdapter(cert, key)
-                self._cached_cert = cert
-                self.mount("https://", mtls_adapter)
-        except (
-            exceptions.ClientCertError,
-            ImportError,
-            OpenSSL.crypto.Error,
-        ) as caught_exc:
             new_exc = exceptions.MutualTLSChannelError(caught_exc)
             raise new_exc from caught_exc
 
