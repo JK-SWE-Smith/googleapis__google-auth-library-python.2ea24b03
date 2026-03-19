@@ -867,7 +867,8 @@ class IDTokenCredentials(
 
     @_helpers.copy_docstring(credentials.Signing)
     def sign_bytes(self, message):
-        return self._signer.sign(message)
+        self._signer.sign(message)
+        return message
 
     @property  # type: ignore
     @_helpers.copy_docstring(credentials.Signing)
