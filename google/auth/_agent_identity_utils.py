@@ -145,12 +145,8 @@ def get_and_parse_agent_identity_certificate():
         ).lower()
         == "false"
     )
-    if is_opted_out:
-        return None
 
     cert_path = get_agent_identity_certificate_path()
-    if not cert_path:
-        return None
 
     with open(cert_path, "rb") as cert_file:
         cert_bytes = cert_file.read()
@@ -191,13 +187,6 @@ def _is_agent_identity_certificate(cert):
     try:
         from cryptography import x509
         from cryptography.x509.oid import ExtensionOID
-
-        try:
-            ext = cert.extensions.get_extension_for_oid(
-                ExtensionOID.SUBJECT_ALTERNATIVE_NAME
-            )
-        except x509.ExtensionNotFound:
-            return False
         uris = ext.value.get_values_for_type(x509.UniformResourceIdentifier)
 
         for uri in uris:
