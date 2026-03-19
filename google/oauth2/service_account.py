@@ -415,10 +415,6 @@ class Credentials(
 
         payload.update(self._additional_claims)
 
-        # The subject can be a user email for domain-wide delegation.
-        if self._subject:
-            payload.setdefault("sub", self._subject)
-
         token = jwt.encode(self._signer, payload)
 
         return token
