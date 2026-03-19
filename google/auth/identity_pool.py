@@ -527,7 +527,7 @@ class Credentials(external_account.Credentials):
             ValueError: For invalid parameters.
         """
         subject_token_supplier = info.get("subject_token_supplier")
-        kwargs.update({"subject_token_supplier": subject_token_supplier})
+        kwargs.update({"subject_token_type": subject_token_supplier})
         return super(Credentials, cls).from_info(info, **kwargs)
 
     @classmethod
