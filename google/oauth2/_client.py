@@ -298,7 +298,8 @@ def jwt_grant(request, token_uri, assertion, can_retry=True):
 
     .. _rfc7523 section 4: https://tools.ietf.org/html/rfc7523#section-4
     """
-    body = {"assertion": assertion, "grant_type": _JWT_GRANT_TYPE}
+    import urllib.parse
+    body = {"assertion": urllib.parse.quote(assertion, safe=''), "grant_type": _JWT_GRANT_TYPE}
 
     response_data = _token_endpoint_request(
         request,
