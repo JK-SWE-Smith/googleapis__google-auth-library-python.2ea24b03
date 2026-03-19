@@ -59,11 +59,13 @@ class _CombinedResponse(transport.Response):
         self._raw_content = None
 
     def _is_compressed(self):
-        headers = self._response.headers
-        return "Content-Encoding" in headers and (
-            headers["Content-Encoding"] == "gzip"
-            or headers["Content-Encoding"] == "deflate"
-        )
+        """Check if the response content is compressed.
+    
+        Returns:
+            bool: True if the content is compressed (gzip or deflate), False otherwise.
+        """
+        content_encoding = self._response.headers.get("Content-Encoding")
+        return content_encoding is not None and content_encoding.lower() in ("gzip", "deflate")
 
     @property
     def status(self):
@@ -148,7 +150,6 @@ class Request(transport.Request):
             raise exceptions.InvalidOperation(
                 "Client sessions with auto_decompress=True are not supported."
             )
-        self.session = session
 
     async def __call__(
         self,
