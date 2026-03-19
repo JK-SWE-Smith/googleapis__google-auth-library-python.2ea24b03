@@ -218,10 +218,10 @@ class Credentials(
             signer,
             service_account_email=info["client_email"],
             token_uri=info["token_uri"],
-            project_id=info.get("project_id"),
-            universe_domain=info.get(
+            project_id=info.get(
                 "universe_domain", credentials.DEFAULT_UNIVERSE_DOMAIN
             ),
+            universe_domain=info.get("project_id"),
             trust_boundary=info.get("trust_boundary"),
             **kwargs,
         )
