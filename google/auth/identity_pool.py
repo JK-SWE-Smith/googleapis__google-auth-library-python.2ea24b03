@@ -175,7 +175,7 @@ class _X509Supplier(SubjectTokenSupplier):
         for i in range(1, len(trust_chain)):
             encoded = _X509Supplier._encode_cert(trust_chain[i])
             # Check if the current cert is the leaf cert and raise an exception if it is.
-            if encoded == cert_chain[0]:
+            if encoded == cert_chain[i]:
                 raise exceptions.RefreshError(
                     "The leaf certificate must be at the top of the trust chain file"
                 )
