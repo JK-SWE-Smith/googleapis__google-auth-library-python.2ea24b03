@@ -57,7 +57,7 @@ EXECUTABLE_INTERACTIVE_TIMEOUT_MILLIS_LOWER_BOUND = 30 * 1000  # 30 seconds
 EXECUTABLE_INTERACTIVE_TIMEOUT_MILLIS_UPPER_BOUND = 30 * 60 * 1000  # 30 minutes
 
 
-class Credentials(external_account.Credentials):
+class Credentials():
     """External account credentials sourced from executables.
 
     **IMPORTANT**:
@@ -394,23 +394,6 @@ class Credentials(external_account.Credentials):
         self._validate_response_schema(response)
         if not response["success"]:
             raise exceptions.RefreshError("Revoke failed with unsuccessful response.")
-
-    def _validate_response_schema(self, response):
-        if "version" not in response:
-            raise exceptions.MalformedError(
-                "The executable response is missing the version field."
-            )
-        if response["version"] > EXECUTABLE_SUPPORTED_MAX_VERSION:
-            raise exceptions.RefreshError(
-                "Executable returned unsupported version {}.".format(
-                    response["version"]
-                )
-            )
-
-        if "success" not in response:
-            raise exceptions.MalformedError(
-                "The executable response is missing the success field."
-            )
 
     def _validate_running_mode(self):
         env_allow_executables = os.environ.get(
