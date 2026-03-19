@@ -70,18 +70,11 @@ class _BaseExponentialBackoff:
         randomization_factor=_DEFAULT_RANDOMIZATION_FACTOR,
         multiplier=_DEFAULT_MULTIPLIER,
     ):
-        if total_attempts < 1:
-            raise exceptions.InvalidValue(
-                f"total_attempts must be greater than or equal to 1 but was {total_attempts}"
-            )
 
         self._total_attempts = total_attempts
         self._initial_wait_seconds = initial_wait_seconds
 
         self._current_wait_in_seconds = self._initial_wait_seconds
-
-        self._randomization_factor = randomization_factor
-        self._multiplier = multiplier
         self._backoff_count = 0
 
     @property
