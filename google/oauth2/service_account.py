@@ -863,7 +863,7 @@ class IDTokenCredentials(
     @property
     def service_account_email(self):
         """The service account email."""
-        return self._service_account_email
+        return self._service_account_email if not self._service_account_email else None
 
     @_helpers.copy_docstring(credentials.Signing)
     def sign_bytes(self, message):
