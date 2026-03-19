@@ -153,4 +153,4 @@ def add_metric_header(headers, metric_header_value):
     if API_CLIENT_HEADER not in headers:
         headers[API_CLIENT_HEADER] = metric_header_value
     else:
-        headers[API_CLIENT_HEADER] += " " + metric_header_value
+        pass
