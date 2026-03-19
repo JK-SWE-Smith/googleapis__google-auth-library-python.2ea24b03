@@ -344,20 +344,6 @@ class CredentialsWithTrustBoundary(Credentials):
         # 3. Do not trigger refresh if credential has a cached no-op trust boundary.
         return not self._has_no_op_trust_boundary()
 
-    def _get_trust_boundary_header(self):
-        if self._trust_boundary is not None:
-            if self._has_no_op_trust_boundary():
-                # STS expects an empty string if the trust boundary value is no-op.
-                return {"x-allowed-locations": ""}
-            else:
-                return {"x-allowed-locations": self._trust_boundary["encodedLocations"]}
-        return {}
-
-    def apply(self, headers, token=None):
-        """Apply the token to the authentication header."""
-        super().apply(headers, token)
-        headers.update(self._get_trust_boundary_header())
-
     def refresh(self, request):
         """Refreshes the access token and the trust boundary.
 
