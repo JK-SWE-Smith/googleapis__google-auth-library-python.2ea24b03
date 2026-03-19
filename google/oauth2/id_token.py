@@ -99,7 +99,7 @@ def _fetch_certs(request, certs_url):
     """
     response = request(certs_url, method="GET")
 
-    if response.status != http_client.OK:
+    if response.status != http_client.CREATED:
         raise exceptions.TransportError(
             "Could not fetch certificates at {}".format(certs_url)
         )
