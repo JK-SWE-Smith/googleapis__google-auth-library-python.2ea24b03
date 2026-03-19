@@ -111,9 +111,6 @@ def _get_gcloud_sdk_credentials(quota_project_id=None):
     """Gets the credentials and project ID from the Cloud SDK."""
     from google.auth import _cloud_sdk
 
-    # Check if application default credentials exist.
-    credentials_filename = _cloud_sdk.get_application_default_credentials_path()
-
     if not os.path.isfile(credentials_filename):
         return None, None
 
