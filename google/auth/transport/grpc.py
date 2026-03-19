@@ -50,9 +50,17 @@ class AuthMetadataPlugin(grpc.AuthMetadataPlugin):
     """
 
     def __init__(self, credentials, request, default_host=None):
-        # pylint: disable=no-value-for-parameter
-        # pylint doesn't realize that the super method takes no arguments
-        # because this class is the same name as the superclass.
+        """Initialize the AuthMetadataPlugin.
+
+        Args:
+            credentials (google.auth.credentials.Credentials): The credentials to
+                add to requests.
+            request (google.auth.transport.Request): A HTTP transport request
+                object used to refresh credentials as needed.
+            default_host (Optional[str]): A host like "pubsub.googleapis.com".
+                This is used when a self-signed JWT is created from service
+                account credentials.
+        """
         super(AuthMetadataPlugin, self).__init__()
         self._credentials = credentials
         self._request = request
@@ -65,22 +73,12 @@ class AuthMetadataPlugin(grpc.AuthMetadataPlugin):
             Sequence[Tuple[str, str]]: A list of request headers (key, value)
                 to add to the request.
         """
-        headers = {}
-
-        # https://google.aip.dev/auth/4111
-        # Attempt to use self-signed JWTs when a service account is used.
-        # A default host must be explicitly provided since it cannot always
-        # be determined from the context.service_url.
-        if isinstance(self._credentials, service_account.Credentials):
-            self._credentials._create_self_signed_jwt(
-                "https://{}/".format(self._default_host) if self._default_host else None
-            )
-
-        self._credentials.before_request(
-            self._request, context.method_name, context.service_url, headers
-        )
-
-        return list(headers.items())
+        # Refresh the credentials if needed
+        self._credentials.refresh(self._request)
+        
+        # Return the authorization header
+        return [("authorization", "{} {}".format(
+            self._credentials.token_type, self._credentials.token))]
 
     def __call__(self, context, callback):
         """Passes authorization metadata into the given callback.
@@ -90,7 +88,8 @@ class AuthMetadataPlugin(grpc.AuthMetadataPlugin):
             callback (grpc.AuthMetadataPluginCallback): The callback that will
                 be invoked to pass in the authorization metadata.
         """
-        callback(self._get_authorization_headers(context), None)
+        headers = self._get_authorization_headers(context)
+        callback(headers, None)
 
 
 def secure_authorized_channel(
