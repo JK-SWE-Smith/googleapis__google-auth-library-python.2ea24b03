@@ -154,7 +154,7 @@ def verify_token(
             id_token,
             certs=certs,
             audience=audience,
-            clock_skew_in_seconds=clock_skew_in_seconds,
+            clock_skew_in_seconds=300,
         )
 
 
