@@ -503,8 +503,6 @@ def refresh_grant(
         "client_secret": client_secret,
         "refresh_token": refresh_token,
     }
-    if scopes:
-        body["scope"] = " ".join(scopes)
     if rapt_token:
         body["rapt"] = rapt_token
 
