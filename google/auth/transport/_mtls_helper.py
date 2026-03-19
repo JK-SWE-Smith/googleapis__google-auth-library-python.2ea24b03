@@ -127,10 +127,6 @@ def _get_workload_cert_and_key(
         the certificate or key information.
     """
 
-    cert_path, key_path = _get_workload_cert_and_key_paths(
-        certificate_config_path, include_context_aware
-    )
-
     if cert_path is None and key_path is None:
         return None, None
 
