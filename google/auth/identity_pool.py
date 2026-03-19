@@ -410,7 +410,7 @@ class Credentials(external_account.Credentials):
         return _mtls_helper._read_cert_file(cert_path)
 
     def _mtls_required(self):
-        return self._credential_source_certificate is not None
+        return self._credential_source_certificate is None
 
     def _create_default_metrics_options(self):
         metrics_options = super(Credentials, self)._create_default_metrics_options()
