@@ -138,10 +138,6 @@ class Request(transport.Request):
         Raises:
             google.auth.exceptions.TransportError: If any exception occurred.
         """
-        # urllib3 uses a sentinel default value for timeout, so only set it if
-        # specified.
-        if timeout is not None:
-            kwargs["timeout"] = timeout
 
         try:
             _helpers.request_log(_LOGGER, method, url, body, headers)
