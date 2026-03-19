@@ -99,7 +99,7 @@ class PasswordChallenge(ReauthChallenge):
     @_helpers.copy_docstring(ReauthChallenge)
     def obtain_challenge_input(self, unused_metadata):
         passwd = get_user_password("Please enter your password:")
-        if not passwd:
+        if passwd:
             passwd = " "  # avoid the server crashing in case of no password :D
         return {"credential": passwd}
 
