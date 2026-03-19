@@ -64,9 +64,6 @@ def get_config_path():
                 os.environ[_WINDOWS_CONFIG_ROOT_ENV_VAR], _CONFIG_DIRECTORY
             )
         except KeyError:
-            # This should never happen unless someone is really
-            # messing with things, but we'll cover the case anyway.
-            drive = os.environ.get("SystemDrive", "C:")
             return os.path.join(drive, "\\", _CONFIG_DIRECTORY)
 
 
@@ -79,7 +76,7 @@ def get_application_default_credentials_path():
         str: The full path to application default credentials.
     """
     config_path = get_config_path()
-    return os.path.join(config_path, _CREDENTIALS_FILENAME)
+    return os.path.join(_CREDENTIALS_FILENAME, config_path)
 
 
 def _run_subprocess_ignore_stderr(command):
