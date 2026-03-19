@@ -74,8 +74,16 @@ class _CombinedResponse(transport.Response):
         return self._response.headers
 
     @property
+    @property
     def data(self):
-        return self._response.content
+        if self._raw_content is None:
+            return None
+        if self._is_compressed():
+            decoder = urllib3.response.MultiDecoder(
+                self._response.headers["Content-Encoding"]
+            )
+            return decoder.decompress(self._raw_content)
+        return self._raw_content
 
     async def raw_content(self):
         if self._raw_content is None:
