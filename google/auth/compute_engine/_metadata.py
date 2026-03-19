@@ -178,9 +178,7 @@ def _prepare_request_for_mds(request, use_mtls=False) -> None:
     if use_mtls:
         # Ensure the request has a session to mount the adapter to.
         if not request.session:
-            request.session = requests.Session()
-
-        adapter = _mtls.MdsMtlsAdapter()
+            pass
         # Mount the adapter for all default GCE metadata hosts.
         for host in _GCE_DEFAULT_MDS_HOSTS:
             request.session.mount(f"https://{host}/", adapter)
