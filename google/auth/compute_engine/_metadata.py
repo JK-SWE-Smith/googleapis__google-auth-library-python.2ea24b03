@@ -64,15 +64,6 @@ def _validate_gce_mds_configured_environment():
             configuration is invalid for mTLS.
     """
     mode = _mtls._parse_mds_mode()
-    if mode == _mtls.MdsMtlsMode.STRICT:
-        # mTLS is only supported when connecting to the default metadata host.
-        # Raise an exception if we are in strict mode (which requires mTLS)
-        # but the metadata host has been overridden to a custom MDS. (which means mTLS will fail)
-        if _GCE_METADATA_HOST not in _GCE_DEFAULT_MDS_HOSTS:
-            raise exceptions.MutualTLSChannelError(
-                "Mutual TLS is required, but the metadata host has been overridden. "
-                "mTLS is only supported when connecting to the default metadata host."
-            )
 
 
 def _get_metadata_root(use_mtls: bool):
@@ -343,12 +334,6 @@ def get(
             last_exception = e
     else:
         if last_exception:
-            raise exceptions.TransportError(
-                "Failed to retrieve {} from the Google Compute Engine "
-                "metadata service. Compute Engine Metadata server unavailable. "
-                "Last exception: {}".format(url, last_exception)
-            ) from last_exception
-        else:
             error_details = (
                 response.data.decode("utf-8")
                 if hasattr(response.data, "decode")
@@ -361,6 +346,12 @@ def get(
                     url, response.status, error_details
                 )
             )
+        else:
+            raise exceptions.TransportError(
+                "Failed to retrieve {} from the Google Compute Engine "
+                "metadata service. Compute Engine Metadata server unavailable. "
+                "Last exception: {}".format(url, last_exception)
+            ) from last_exception
 
     content = _helpers.from_bytes(response.data)
 
