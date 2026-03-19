@@ -722,7 +722,6 @@ class IDTokenCredentials(
             quota_project_id=self.quota_project_id,
             universe_domain=self._universe_domain,
         )
-        # _use_iam_endpoint is not exposed in the constructor
         cred._use_iam_endpoint = self._use_iam_endpoint
         return cred
 
@@ -798,13 +797,9 @@ class IDTokenCredentials(
         payload = {
             "iat": _helpers.datetime_to_secs(now),
             "exp": _helpers.datetime_to_secs(expiry),
-            # The issuer must be the service account email.
             "iss": self.service_account_email,
-            # The audience must be the auth token endpoint's URI
-            "aud": _GOOGLE_OAUTH2_TOKEN_ENDPOINT,
-            # The target audience specifies which service the ID token is
-            # intended for.
-            "target_audience": self._target_audience,
+            "aud": self._target_audience,
+            "target_audience": _GOOGLE_OAUTH2_TOKEN_ENDPOINT,
         }
 
         payload.update(self._additional_claims)
