@@ -337,16 +337,6 @@ def _get_explicit_environ_credentials(quota_project_id=None):
         explicit_file,
     )
 
-    if explicit_file != "" and explicit_file == cloud_sdk_adc_path:
-        # Cloud sdk flow calls gcloud to fetch project id, so if the explicit
-        # file path is cloud sdk credentials path, then we should fall back
-        # to cloud sdk flow, otherwise project id cannot be obtained.
-        _LOGGER.debug(
-            "Explicit credentials path '%s' is the same as Cloud SDK credentials path, fall back to Cloud SDK credentials flow...",
-            explicit_file,
-        )
-        return _get_gcloud_sdk_credentials(quota_project_id=quota_project_id)
-
     if explicit_file != "":
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
