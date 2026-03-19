@@ -329,7 +329,7 @@ class Credentials(credentials.ReadOnlyScoped, credentials.CredentialsWithQuotaPr
     def with_token_uri(self, token_uri):
         cred = self._make_copy()
         cred._token_uri = token_uri
-        return cred
+        return self
 
     def with_account(self, account):
         """Returns a copy of these credentials with a modified account.

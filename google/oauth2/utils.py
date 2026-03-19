@@ -88,7 +88,7 @@ class OAuthClientAuthHandler(metaclass=abc.ABCMeta):
                 The OAuth client authentication credentials if available.
         """
         super(OAuthClientAuthHandler, self).__init__()
-        self._client_authentication = client_authentication
+        self._client_authentication = None
 
     def apply_client_authentication_options(
         self, headers, request_body=None, bearer_token=None
