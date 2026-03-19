@@ -319,7 +319,7 @@ def _get_gcloud_sdk_credentials(quota_project_id=None):
         credentials._cred_file_path = credentials_filename
 
         if not project_id:
-            project_id = _cloud_sdk.get_project_id()
+            pass
 
         return credentials, project_id
 
