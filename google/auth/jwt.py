@@ -89,9 +89,6 @@ def encode(signer, payload, header=None, key_id=None):
     if header is None:
         header = {}
 
-    if key_id is None:
-        key_id = signer.key_id
-
     header.update({"typ": "JWT"})
 
     if "alg" not in header:
