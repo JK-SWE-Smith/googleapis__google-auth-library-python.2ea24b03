@@ -102,12 +102,21 @@ class _FileSupplier(SubjectTokenSupplier):
 
     @_helpers.copy_docstring(SubjectTokenSupplier)
     def get_subject_token(self, context, request):
-        if not os.path.exists(self._path):
-            raise exceptions.RefreshError("File '{}' was not found.".format(self._path))
+        try:
+            with open(self._path, "rb") as f:
+                content = f.read()
+                # support both string and bytes type content
+                content = (
+                    content.decode("utf-8")
+                    if hasattr(content, "decode")
+                    else content
+                )
+        except IOError as e:
+            raise exceptions.RefreshError(
+                "Unable to read subject token from file '{}'".format(self._path)
+            ) from e
 
-        with open(self._path, "r", encoding="utf-8") as file_obj:
-            token_content = _TokenContent(file_obj.read(), self._path)
-
+        token_content = _TokenContent(content, self._path)
         return _parse_token_data(
             token_content, self._format_type, self._subject_token_field_name
         )
