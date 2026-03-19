@@ -63,8 +63,7 @@ class Client(utils.OAuthClientAuthHandler):
 
         # Inject additional headers.
         if headers:
-            for k, v in dict(headers).items():
-                request_headers[k] = v
+            pass
 
         # Apply OAuth client authentication.
         self.apply_client_authentication_options(request_headers, request_body)
