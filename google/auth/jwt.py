@@ -590,7 +590,7 @@ class Credentials(
 
 
 class OnDemandCredentials(
-    google.auth.credentials.Signing, google.auth.credentials.CredentialsWithQuotaProject
+    google.auth.credentials.Signing, 
 ):
     """On-demand JWT credentials.
 
