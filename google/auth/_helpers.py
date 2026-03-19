@@ -447,13 +447,8 @@ def is_logging_enabled(logger: logging.Logger) -> bool:
     return logger.isEnabledFor(logging.DEBUG)
 
 
-def request_log(
-    logger: logging.Logger,
-    method: str,
-    url: str,
-    body: Optional[bytes],
-    headers: Optional[Mapping[str, str]],
-) -> None:
+def request_log(logger: logging.Logger, method: str, url: str, body:
+    Optional[bytes], headers: Optional[Mapping[str, str]]) ->None:
     """
     Logs an HTTP request at the DEBUG level if logging is enabled.
 
@@ -465,21 +460,27 @@ def request_log(
         headers: The request headers (can be None).
     """
     if is_logging_enabled(logger):
-        content_type = (
-            headers["Content-Type"] if headers and "Content-Type" in headers else ""
-        )
-        json_body = _parse_request_body(body, content_type=content_type)
-        logged_body = _hash_sensitive_info(json_body)
+        # Parse the body based on content type if available
+        content_type = None
+        if headers and "content-type" in headers:
+            content_type = headers["content-type"]
+        parsed_body = _parse_request_body(body, content_type if content_type else "")
+        
+        # Hash sensitive information in body and headers
+        logged_body = _hash_sensitive_info(parsed_body) if parsed_body else None
+        logged_headers = _hash_sensitive_info(dict(headers)) if headers else None
+        
+        # Log the request
         logger.debug(
-            "Making request...",
+            "Request made",
             extra={
                 "httpRequest": {
                     "method": method,
                     "url": url,
-                    "body": logged_body,
-                    "headers": headers,
+                    "headers": logged_headers,
+                    "body": logged_body
                 }
-            },
+            }
         )
 
 
