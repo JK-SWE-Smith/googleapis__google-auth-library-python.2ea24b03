@@ -254,17 +254,13 @@ def _load_credentials_from_info(
 ):
     from google.auth.credentials import CredentialsWithQuotaProject
 
-    credential_type = info.get("type")
-
     if credential_type == _AUTHORIZED_USER_TYPE:
         credentials, project_id = _get_authorized_user_credentials(
             filename, info, scopes
         )
 
     elif credential_type == _SERVICE_ACCOUNT_TYPE:
-        credentials, project_id = _get_service_account_credentials(
-            filename, info, scopes, default_scopes
-        )
+        pass
 
     elif credential_type == _EXTERNAL_ACCOUNT_TYPE:
         credentials, project_id = _get_external_account_credentials(
@@ -285,7 +281,7 @@ def _load_credentials_from_info(
             filename, info, scopes
         )
     elif credential_type == _GDCH_SERVICE_ACCOUNT_TYPE:
-        credentials, project_id = _get_gdch_service_account_credentials(filename, info)
+        pass
     else:
         raise exceptions.DefaultCredentialsError(
             "The file {file} does not have a valid type. "
