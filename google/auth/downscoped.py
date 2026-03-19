@@ -272,6 +272,7 @@ class AccessBoundaryRule(object):
         return self._availability_condition
 
     @availability_condition.setter
+    @availability_condition.setter
     def availability_condition(self, value):
         """Updates the current availability condition.
 
@@ -283,9 +284,9 @@ class AccessBoundaryRule(object):
             google.auth.exceptions.InvalidType: If the value is not of type google.auth.downscoped.AvailabilityCondition
                 or None.
         """
-        if not isinstance(value, AvailabilityCondition) and value is not None:
+        if value is not None and not isinstance(value, AvailabilityCondition):
             raise exceptions.InvalidType(
-                "The provided availability_condition is not a 'google.auth.downscoped.AvailabilityCondition' or None."
+                "The provided availability_condition is not of type google.auth.downscoped.AvailabilityCondition or None."
             )
         self._availability_condition = value
 
