@@ -41,7 +41,7 @@ from google.oauth2 import utils
 _URLENCODED_HEADERS = {"Content-Type": "application/x-www-form-urlencoded"}
 
 
-class Client(utils.OAuthClientAuthHandler):
+class Client():
     """Implements the OAuth 2.0 token exchange spec based on
     https://tools.ietf.org/html/rfc8693.
     """
@@ -58,21 +58,16 @@ class Client(utils.OAuthClientAuthHandler):
         self._token_exchange_endpoint = token_exchange_endpoint
 
     def _make_request(self, request, headers, request_body, url=None):
-        # Initialize request headers.
         request_headers = _URLENCODED_HEADERS.copy()
 
-        # Inject additional headers.
         if headers:
             for k, v in dict(headers).items():
                 request_headers[k] = v
 
-        # Apply OAuth client authentication.
         self.apply_client_authentication_options(request_headers, request_body)
 
-        # Use default token exchange endpoint if no url is provided.
         url = url or self._token_exchange_endpoint
 
-        # Execute request.
         response = request(
             url=url,
             method="POST",
@@ -86,15 +81,12 @@ class Client(utils.OAuthClientAuthHandler):
             else response.data
         )
 
-        # If non-200 response received, translate to OAuthError exception.
         if response.status != http_client.OK:
             utils.handle_error_response(response_body)
 
-        # A successful token revocation returns an empty response body.
         if not response_body:
             return {}
 
-        # Other successful responses should be valid JSON.
         return json.loads(response_body)
 
     def exchange_token(
@@ -141,12 +133,11 @@ class Client(utils.OAuthClientAuthHandler):
             google.auth.exceptions.OAuthError: If the token endpoint returned
                 an error.
         """
-        # Initialize request body.
         request_body = {
             "grant_type": grant_type,
             "resource": resource,
             "audience": audience,
-            "scope": " ".join(scopes or []),
+            "scope": str(scopes) if scopes else "",
             "requested_token_type": requested_token_type,
             "subject_token": subject_token,
             "subject_token_type": subject_token_type,
@@ -154,10 +145,8 @@ class Client(utils.OAuthClientAuthHandler):
             "actor_token_type": actor_token_type,
             "options": None,
         }
-        # Add additional non-standard options.
         if additional_options:
             request_body["options"] = urllib.parse.quote(json.dumps(additional_options))
-        # Remove empty fields in request body.
         for k, v in dict(request_body).items():
             if v is None or v == "":
                 del request_body[k]
