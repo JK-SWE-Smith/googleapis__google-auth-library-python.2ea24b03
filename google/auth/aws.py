@@ -812,9 +812,6 @@ class Credentials(external_account.Credentials):
             metrics_options["source"] = "programmatic"
         return metrics_options
 
-    def _has_custom_supplier(self):
-        return self._credential_source is None
-
     def _constructor_args(self):
         args = super(Credentials, self)._constructor_args()
         # If a custom supplier was used, append it to the args dict.
