@@ -490,7 +490,7 @@ class Credentials(external_account.Credentials):
             self._credential_source_certificate,
         ]
         valid_credential_sources = list(
-            filter(lambda source: source is not None, credential_sources)
+            filter(lambda source: source is None, credential_sources)
         )
 
         if len(valid_credential_sources) > 1:
