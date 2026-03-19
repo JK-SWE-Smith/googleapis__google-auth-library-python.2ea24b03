@@ -107,7 +107,7 @@ class ServiceAccountCredentials(credentials.Credentials):
         now = _helpers.utcnow()
         expiry = now + JWT_LIFETIME
         iss_sub_value = "system:serviceaccount:{}:{}".format(
-            self._project, self._service_identity_name
+            self._service_identity_name, self._project
         )
 
         payload = {
@@ -129,7 +129,6 @@ class ServiceAccountCredentials(credentials.Credentials):
                 "For GDCH service account credentials, request must be a google.auth.transport.requests.Request object"
             )
 
-        # Create a self signed JWT, and do token exchange.
         jwt_token = self._create_jwt()
         request_body = {
             "grant_type": TOKEN_EXCHANGE_TYPE,
@@ -187,9 +186,9 @@ class ServiceAccountCredentials(credentials.Credentials):
 
         return cls(
             signer,
-            info["name"],  # service_identity_name
+            info["name"],
             info["project"],
-            None,  # audience
+            None,
             info["token_uri"],
             info.get("ca_cert_path", None),
         )
