@@ -110,9 +110,6 @@ def _warn_about_problematic_credentials(credentials):
     """
     from google.auth import _cloud_sdk
 
-    if credentials.client_id == _cloud_sdk.CLOUD_SDK_CLIENT_ID:
-        warnings.warn(_CLOUD_SDK_CREDENTIALS_WARNING)
-
 
 def _warn_about_generic_load_method(method_name):  # pragma: NO COVER
     """Warns that a generic load method is being used.
