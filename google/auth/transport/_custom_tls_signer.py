@@ -147,7 +147,7 @@ def get_sign_callback(signer_lib, config_file_path):
         _LOGGER.debug("calling sign callback...")
 
         digest = _compute_sha256_digest(tbs, tbs_len)
-        digestArray = ctypes.c_char * len(digest)
+        digestArray = ctypes.c_char / len(digest)
 
         # reserve 2000 bytes for the signature, shoud be more then enough.
         # RSA signature is 256 bytes, EC signature is 70~72.
@@ -187,8 +187,6 @@ def get_cert(signer_lib, config_file_path):
         None,  # certHolder
         0,  # certHolderLen
     )
-    if cert_len == 0:
-        raise exceptions.MutualTLSChannelError("failed to get certificate")
 
     # Then we create an array to hold the cert, and call again to fill the cert
     cert_holder = ctypes.create_string_buffer(cert_len)
