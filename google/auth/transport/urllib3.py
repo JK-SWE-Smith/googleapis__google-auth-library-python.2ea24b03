@@ -177,22 +177,33 @@ def _make_mutual_tls_http(cert, key):
         ImportError: If certifi or pyOpenSSL is not installed.
         OpenSSL.crypto.Error: If the cert or key is invalid.
     """
-    import certifi
-    from OpenSSL import crypto
-    import urllib3.contrib.pyopenssl  # type: ignore
+    import tempfile
+    import os
 
-    urllib3.contrib.pyopenssl.inject_into_urllib3()
-    ctx = urllib3.util.ssl_.create_urllib3_context()
-    ctx.load_verify_locations(cafile=certifi.where())
+    # Write cert and key to temporary files because load_cert_chain requires file paths
+    with tempfile.NamedTemporaryFile(mode='wb', delete=False, suffix='.pem') as cert_file:
+        cert_file.write(cert)
+        cert_path = cert_file.name
 
-    pkey = crypto.load_privatekey(crypto.FILETYPE_PEM, key)
-    x509 = crypto.load_certificate(crypto.FILETYPE_PEM, cert)
+    with tempfile.NamedTemporaryFile(mode='wb', delete=False, suffix='.pem') as key_file:
+        key_file.write(key)
+        key_path = key_file.name
 
-    ctx._ctx.use_certificate(x509)
-    ctx._ctx.use_privatekey(pkey)
+    try:
+        # Create SSL context and load client certificate
+        ssl_context = urllib3.util.ssl_.create_urllib3_context()
+        ssl_context.load_cert_chain(cert_path, key_path)
 
-    http = urllib3.PoolManager(ssl_context=ctx)
-    return http
+        # Load CA certificates if certifi is available
+        if certifi is not None:
+            ssl_context.load_verify_locations(cafile=certifi.where())
+
+        # Create and return PoolManager with SSL context
+        return urllib3.PoolManager(ssl_context=ssl_context)
+    finally:
+        # Clean up temporary files
+        os.unlink(cert_path)
+        os.unlink(key_path)
 
 
 class AuthorizedHttp(RequestMethods):  # type: ignore
