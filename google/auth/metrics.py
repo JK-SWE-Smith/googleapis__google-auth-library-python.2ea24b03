@@ -43,7 +43,8 @@ CRED_TYPE_SA_IMPERSONATE = "cred-type/imp"
 
 # Versions
 def python_and_auth_lib_version():
-    return "gl-python/{} auth/{}".format(platform.python_version(), version.__version__)
+    """Returns the Python and auth library version for metrics."""
+    return "gl-python/{} auth/{}".format(platform.python_version(), version.version)
 
 
 # Token request metric header values
