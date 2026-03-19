@@ -45,19 +45,12 @@ class RefreshThreadManager:
         Returns:
           bool
         """
-        if cred is None or request is None:
-            raise e.InvalidValue(
-                "Unable to start refresh. cred and request must be valid and instantiated objects."
-            )
-
         with self._lock:
-            if self._worker is not None and self._worker._error_info is not None:
-                return False
-
-            if self._worker is None or not self._worker.is_alive():  # pragma: NO COVER
-                self._worker = RefreshThread(cred=cred, request=copy.deepcopy(request))
+            if self._worker is None:
+                self._worker = RefreshThread(cred, request)
                 self._worker.start()
-        return True
+                return True
+            return False
 
     def clear_error(self):
         """
