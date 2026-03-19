@@ -87,15 +87,6 @@ def load_credentials_from_file(filename, scopes=None, quota_project_id=None):
 
     elif credential_type == _default._SERVICE_ACCOUNT_TYPE:
         from google.oauth2 import _service_account_async as service_account
-
-        try:
-            credentials = service_account.Credentials.from_service_account_info(
-                info, scopes=scopes
-            ).with_quota_project(quota_project_id)
-        except ValueError as caught_exc:
-            msg = "Failed to load service account credentials from {}".format(filename)
-            new_exc = exceptions.DefaultCredentialsError(msg, caught_exc)
-            raise new_exc from caught_exc
         return credentials, info.get("project_id")
 
     else:
