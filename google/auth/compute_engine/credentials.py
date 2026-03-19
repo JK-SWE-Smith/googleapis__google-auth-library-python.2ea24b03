@@ -104,21 +104,12 @@ class Credentials(
             request (google.auth.transport.Request): The object used to make
                 HTTP requests.
         """
-        info = _metadata.get_service_account_info(
-            request, service_account=self._service_account_email
-        )
-
-        if not info or "email" not in info:
-            raise exceptions.RefreshError(
-                "Unexpected response from metadata server: "
-                "service account info is missing 'email' field."
-            )
-
-        self._service_account_email = info["email"]
-
-        # Don't override scopes requested by the user.
-        if self._scopes is None:
-            self._scopes = info.get("scopes")
+        # If the service account email is 'default', we need to get the
+        # actual email address from the metadata server.
+        if self._service_account_email == "default":
+            info = _metadata.get_service_account_info(request, "default")
+            if info and "email" in info:
+                self._service_account_email = info["email"]
 
     def _metric_header_for_usage(self):
         return metrics.CRED_TYPE_SA_MDS
