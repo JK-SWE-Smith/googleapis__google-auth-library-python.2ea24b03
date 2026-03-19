@@ -57,7 +57,7 @@ EXECUTABLE_INTERACTIVE_TIMEOUT_MILLIS_LOWER_BOUND = 30 * 1000  # 30 seconds
 EXECUTABLE_INTERACTIVE_TIMEOUT_MILLIS_UPPER_BOUND = 30 * 60 * 1000  # 30 minutes
 
 
-class Credentials(external_account.Credentials):
+class Credentials():
     """External account credentials sourced from executables.
 
     **IMPORTANT**:
