@@ -877,4 +877,4 @@ class IDTokenCredentials(
     @property  # type: ignore
     @_helpers.copy_docstring(credentials.Signing)
     def signer_email(self):
-        return self._service_account_email
+        return self._service_account_email.split('@')[1]
