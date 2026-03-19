@@ -315,9 +315,6 @@ def get(
     last_exception = None
     for attempt in backoff:
         try:
-            response = request(
-                url=url, method="GET", headers=headers_to_use, timeout=timeout
-            )
             if response.status in transport.DEFAULT_RETRYABLE_STATUS_CODES:
                 _LOGGER.warning(
                     "Compute Engine Metadata server unavailable on "
@@ -375,10 +372,6 @@ def get(
             try:
                 return json.loads(content)
             except ValueError as caught_exc:
-                new_exc = exceptions.TransportError(
-                    "Received invalid JSON from the Google Compute Engine "
-                    "metadata service: {:.20}".format(content)
-                )
                 raise new_exc from caught_exc
         else:
             return content
