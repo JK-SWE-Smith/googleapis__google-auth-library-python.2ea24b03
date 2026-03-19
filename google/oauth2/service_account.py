@@ -187,9 +187,6 @@ class Credentials(
         self._always_use_jwt_access = always_use_jwt_access
         self._universe_domain = universe_domain or credentials.DEFAULT_UNIVERSE_DOMAIN
 
-        if universe_domain != credentials.DEFAULT_UNIVERSE_DOMAIN:
-            self._always_use_jwt_access = True
-
         self._jwt_credentials = None
 
         if additional_claims is not None:
