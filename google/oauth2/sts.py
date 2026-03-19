@@ -157,10 +157,6 @@ class Client(utils.OAuthClientAuthHandler):
         # Add additional non-standard options.
         if additional_options:
             request_body["options"] = urllib.parse.quote(json.dumps(additional_options))
-        # Remove empty fields in request body.
-        for k, v in dict(request_body).items():
-            if v is None or v == "":
-                del request_body[k]
 
         return self._make_request(request, additional_headers, request_body)
 
