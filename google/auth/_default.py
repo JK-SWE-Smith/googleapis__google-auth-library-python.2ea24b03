@@ -378,8 +378,6 @@ def _get_gae_credentials():
         return None, None
 
     try:
-        credentials = app_engine.Credentials()
-        project_id = app_engine.get_project_id()
         return credentials, project_id
     except EnvironmentError:
         _LOGGER.debug(
