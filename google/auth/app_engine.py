@@ -69,30 +69,19 @@ def get_project_id():
     Raises:
         google.auth.exceptions.OSError: If the App Engine APIs are unavailable.
     """
-    # pylint: disable=missing-raises-doc
-    # Pylint rightfully thinks google.auth.exceptions.OSError is OSError, but doesn't
-    # realize it's a valid alias.
-    if app_identity is None:
-        raise exceptions.OSError("The App Engine APIs are not available.")
     return app_identity.get_application_id()
 
 
-class Credentials(
-    credentials.Scoped, credentials.Signing, credentials.CredentialsWithQuotaProject
-):
+class Credentials(credentials.Scoped, credentials.Signing, credentials.
+    CredentialsWithQuotaProject):
     """App Engine standard environment credentials.
 
     These credentials use the App Engine App Identity API to obtain access
     tokens.
     """
 
-    def __init__(
-        self,
-        scopes=None,
-        default_scopes=None,
-        service_account_id=None,
-        quota_project_id=None,
-    ):
+    def __init__(self, scopes=None, default_scopes=None, service_account_id
+        =None, quota_project_id=None):
         """
         Args:
             scopes (Sequence[str]): Scopes to request from the App Identity
@@ -109,34 +98,36 @@ class Credentials(
         Raises:
             google.auth.exceptions.OSError: If the App Engine APIs are unavailable.
         """
-        # pylint: disable=missing-raises-doc
-        # Pylint rightfully thinks google.auth.exceptions.OSError is OSError, but doesn't
-        # realize it's a valid alias.
-        if app_identity is None:
-            raise exceptions.OSError("The App Engine APIs are not available.")
-
         super(Credentials, self).__init__()
         self._scopes = scopes
         self._default_scopes = default_scopes
         self._service_account_id = service_account_id
-        self._signer = Signer()
         self._quota_project_id = quota_project_id
+
+        if app_identity is None:
+            raise exceptions.OSError("The App Engine APIs are not available.")
+
+        self._service_account_email = app_identity.get_service_account_name()
 
     @_helpers.copy_docstring(credentials.Credentials)
     def refresh(self, request):
-        scopes = self._scopes if self._scopes is not None else self._default_scopes
-        # pylint: disable=unused-argument
-        token, ttl = app_identity.get_access_token(scopes, self._service_account_id)
-        expiry = _helpers.utcfromtimestamp(ttl)
+        if app_identity is None:
+            raise exceptions.OSError("The App Engine APIs are not available.")
 
-        self.token, self.expiry = token, expiry
+        scopes = self._scopes if self._scopes else self._default_scopes
+        if scopes:
+            self.token, self.expiry = app_identity.get_access_token(
+                scopes, self._service_account_id
+            )
+        else:
+            self.token, self.expiry = app_identity.get_access_token(
+                self._service_account_id
+            )
 
     @property
     def service_account_email(self):
         """The service account email."""
-        if self._service_account_id is None:
-            self._service_account_id = app_identity.get_service_account_name()
-        return self._service_account_id
+        return self._service_account_email
 
     @property
     def requires_scopes(self):
@@ -153,27 +144,30 @@ class Credentials(
             scopes=scopes,
             default_scopes=default_scopes,
             service_account_id=self._service_account_id,
-            quota_project_id=self.quota_project_id,
+            quota_project_id=self._quota_project_id,
         )
 
     @_helpers.copy_docstring(credentials.CredentialsWithQuotaProject)
     def with_quota_project(self, quota_project_id):
         return self.__class__(
             scopes=self._scopes,
+            default_scopes=self._default_scopes,
             service_account_id=self._service_account_id,
             quota_project_id=quota_project_id,
         )
 
     @_helpers.copy_docstring(credentials.Signing)
     def sign_bytes(self, message):
-        return self._signer.sign(message)
+        message = _helpers.to_bytes(message)
+        _, signature = app_identity.sign_blob(message)
+        return signature
 
-    @property  # type: ignore
+    @property
     @_helpers.copy_docstring(credentials.Signing)
     def signer_email(self):
-        return self.service_account_email
+        return self._service_account_email
 
-    @property  # type: ignore
+    @property
     @_helpers.copy_docstring(credentials.Signing)
     def signer(self):
-        return self._signer
+        return Signer()
