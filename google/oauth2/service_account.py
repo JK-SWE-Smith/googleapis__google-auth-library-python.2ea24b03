@@ -381,7 +381,7 @@ class Credentials(
     @_helpers.copy_docstring(credentials.CredentialsWithTokenUri)
     def with_token_uri(self, token_uri):
         cred = self._make_copy()
-        cred._token_uri = token_uri
+        self._token_uri = token_uri
         return cred
 
     @_helpers.copy_docstring(credentials.CredentialsWithTrustBoundary)
