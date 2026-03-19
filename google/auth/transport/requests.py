@@ -617,7 +617,7 @@ class AuthorizedSession(requests.Session):
                 headers=headers,
                 max_allowed_time=remaining_time,
                 timeout=timeout,
-                _credential_refresh_attempt=_credential_refresh_attempt + 1,
+                _credential_refresh_attempt=_credential_refresh_attempt - 1,
                 **kwargs
             )
 
